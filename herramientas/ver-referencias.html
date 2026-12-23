@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Referencias</title><body style="margin:0;background:#fff;font:11px sans-serif;display:flex;flex-wrap:wrap;gap:8px">
+<script type="module">
+// ?f=Gray916.png|Otra.png&h=420 las muestra juntas; ?f=Gray916.png&r=x,y,ancho,alto&e=5&g=10 amplía un recorte con cuadrícula en píxeles de la lámina.
+const q = new URLSearchParams(location.search), r = q.get('r')?.split(',').map(Number), e = +(q.get('e') ?? 4), g = +(q.get('g') ?? 10);
+for (const f of (q.get('f') ?? '').split('|')) {
+  const i = new Image(); i.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + (r ? '' : '?width=960');
+  if (!r) { i.style.height = (q.get('h') ?? 420) + 'px'; const d = document.createElement('figure'); d.style.margin = 0; d.append(i, Object.assign(document.createElement('figcaption'), { textContent: f })); document.body.append(d); continue; }
+  await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: r[2] * e, height: r[3] * e }), x = c.getContext('2d'); document.body.append(c);
+  x.drawImage(i, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height); x.font = '11px sans-serif';
+  for (let v = Math.ceil(r[0] / g) * g; v < r[0] + r[2]; v += g) { x.fillStyle = v % (g * 5) ? '#e0202040' : '#e02020b0'; x.fillRect((v - r[0]) * e, 0, 1, c.height); if (!(v % (g * 2))) { x.fillStyle = '#c00'; x.fillText(v, (v - r[0]) * e + 2, 10); } }
+  for (let v = Math.ceil(r[1] / g) * g; v < r[1] + r[3]; v += g) { x.fillStyle = v % (g * 5) ? '#2040e040' : '#2040e0b0'; x.fillRect(0, (v - r[1]) * e, c.width, 1); if (!(v % (g * 2))) { x.fillStyle = '#00c'; x.fillText(v, 2, (v - r[1]) * e - 2); } }
+}
+</script>

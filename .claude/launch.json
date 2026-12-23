@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "organ-ize",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5178
+    },
+    {
+      "name": "organ-ize-pruebas",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "herramientas/vite-quieto.mjs"
+      ],
+      "port": 5179
+    }
+  ]
+}

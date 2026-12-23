@@ -1,0 +1,1026 @@
+{
+ "encefalo": {
+  "partes": [
+   {
+    "n": "Lóbulo frontal",
+    "t": "El de más adelante; llega hasta el surco central."
+   },
+   {
+    "n": "Lóbulo parietal",
+    "t": "Detrás del surco central y por delante del lóbulo occipital."
+   },
+   {
+    "n": "Lóbulo temporal",
+    "t": "Al costado, por debajo del surco lateral."
+   },
+   {
+    "n": "Lóbulo occipital",
+    "t": "El extremo posterior del cerebro, apoyado sobre la tienda del cerebelo."
+   },
+   {
+    "n": "Surco lateral",
+    "t": "Hendidura del costado que separa el lóbulo temporal del frontal y el parietal."
+   },
+   {
+    "n": "Cerebelo",
+    "t": "Atrás y abajo, con pliegues finos; parece un cerebro en miniatura."
+   },
+   {
+    "n": "Puente",
+    "t": "Abultamiento del tronco encefálico, por delante del cerebelo."
+   }
+  ],
+  "relaciones": "Ocupa la cavidad craneal, envuelto por las meninges. La hoz del cerebro, un pliegue de la duramadre, entra en la fisura longitudinal; la tienda del cerebelo separa los lóbulos occipitales del cerebelo. Hacia abajo, el tronco sigue con la médula espinal.",
+  "irrigacion": "Arterias carótidas internas y vertebrales, conectadas en el polígono de Willis. De ahí salen las cerebrales anteriores, medias y posteriores. Las venas drenan en los senos de la duramadre.",
+  "inervacion": "Los nervios craneales se conectan con él, la mayoría a través del tronco encefálico. Llevan la sensibilidad y el movimiento de la cabeza y el cuello, incluidos casi todos los sentidos.",
+  "noConfundir": "Es la única pieza con giros y surcos. Los pliegues del intestino delgado son un tubo continuo; acá son relieves de una masa maciza. Para orientarlo, el cerebelo va atrás y abajo, y el tronco apunta hacia abajo.",
+  "medidas": "Unos 1.300 a 1.500 g en adultos. Mide cerca de 17 cm de largo, 14 cm de ancho y 9 cm de alto.",
+  "extra": [
+   {
+    "titulo": "Neuronas",
+    "texto": "Se calculan unas 86.000 millones. Cerca de 69.000 millones están en el cerebelo, que representa apenas alrededor del 10 % de la masa del encéfalo."
+   },
+   {
+    "titulo": "Consumo de oxígeno",
+    "texto": "En reposo usa cerca de un quinto del oxígeno que consume todo el cuerpo. Sin irrigación, sus células empiezan a morir en minutos."
+   },
+   {
+    "titulo": "Origen del nombre",
+    "texto": "Cerebelo significa \"cerebro pequeño\" y puente viene del latín pons: es la sustancia blanca que une el tronco encefálico con el cerebelo."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Cerebrum",
+    "url": "https://teachmeanatomy.info/neuroanatomy/structures/cerebrum/"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Arterial Supply to the CNS",
+    "url": "https://teachmeanatomy.info/neuroanatomy/vessels/arterial-supply/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 13.2 The Central Nervous System",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+   },
+   {
+    "titulo": "University of Washington, Brain Facts and Figures",
+    "url": "https://faculty.washington.edu/chudler/facts.html"
+   },
+   {
+    "titulo": "Herculano-Houzel S. The human brain in numbers. Frontiers in Human Neuroscience, 2009",
+    "url": "https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/neuro.09.031.2009/full"
+   }
+  ]
+ },
+ "corazon": {
+  "partes": [
+   {
+    "n": "Ápex",
+    "t": "La punta; se dirige hacia abajo y a la izquierda."
+   },
+   {
+    "n": "Orejuelas",
+    "t": "Dos salientes con forma de oreja, una por aurícula, en la parte alta."
+   },
+   {
+    "n": "Surco coronario",
+    "t": "Canal que rodea el corazón entre las aurículas y los ventrículos."
+   },
+   {
+    "n": "Surco interventricular anterior",
+    "t": "En la cara anterior, marca el límite entre los dos ventrículos."
+   },
+   {
+    "n": "Ventrículo izquierdo",
+    "t": "Forma el borde izquierdo; tiene la pared más gruesa."
+   },
+   {
+    "n": "Aorta",
+    "t": "Gran arteria que sale del ventrículo izquierdo."
+   },
+   {
+    "n": "Tronco pulmonar",
+    "t": "Sale del ventrículo derecho y se divide en las dos arterias pulmonares."
+   }
+  ],
+  "relaciones": "En el mediastino, dentro del pericardio. Adelante tiene el esternón y los cartílagos costales; atrás, los cuerpos vertebrales; a los lados, los pulmones con sus pleuras.",
+  "irrigacion": "Arterias coronarias derecha e izquierda, ramas de la aorta ascendente. La izquierda da la interventricular anterior y la circunfleja. Las venas drenan sobre todo en el seno coronario, que llega a la aurícula derecha.",
+  "inervacion": "Plexo cardíaco. El vago (parasimpático) baja la frecuencia; las fibras simpáticas de los ganglios cervicales y torácicos altos aumentan la frecuencia y la fuerza.",
+  "noConfundir": "Es la única pieza con grandes vasos saliendo de la base. Para orientarlo, el ápex va hacia abajo y a la izquierda, y el surco interventricular anterior queda en la cara de adelante.",
+  "medidas": "Del tamaño de un puño: unos 12 × 8 × 6 cm. Pesa cerca de 250-300 g en mujeres y 300-350 g en varones.",
+  "extra": [
+   {
+    "titulo": "Marcapasos natural",
+    "texto": "El nodo sinusal está en la pared alta de la aurícula derecha, donde llega la vena cava superior. Genera solo los impulsos que inician cada latido."
+   },
+   {
+    "titulo": "Fosa oval",
+    "texto": "Depresión del tabique interauricular: es el resto del foramen oval fetal. En alrededor del 20-25 % de las personas no se cierra del todo, casi siempre sin síntomas."
+   },
+   {
+    "titulo": "Se irriga en diástole",
+    "texto": "Las coronarias reciben la mayor parte de su flujo cuando el corazón se relaja, porque al contraerse el músculo las comprime. Se llaman así porque lo rodean como una corona."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 19.1 Heart Anatomy",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Structure of the Heart",
+    "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/structure.html"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Coronary Circulation",
+    "url": "https://teachmeanatomy.info/thorax/organs/heart/heart-vasculature/"
+   },
+   {
+    "titulo": "Kenhub, Innervation of the heart",
+    "url": "https://www.kenhub.com/en/library/anatomy/innervation-of-the-heart"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Conducting System of the Heart",
+    "url": "https://teachmeanatomy.info/thorax/organs/heart/conducting-system/"
+   }
+  ]
+ },
+ "pulmon_d": {
+  "partes": [
+   {
+    "n": "Vértice",
+    "t": "Extremo superior romo; sobrepasa la primera costilla hacia el cuello."
+   },
+   {
+    "n": "Base",
+    "t": "Cara inferior cóncava, apoyada sobre el diafragma."
+   },
+   {
+    "n": "Cisura oblicua",
+    "t": "Separa el lóbulo inferior de los otros dos."
+   },
+   {
+    "n": "Cisura horizontal",
+    "t": "Separa el lóbulo superior del medio; solo existe en el derecho."
+   },
+   {
+    "n": "Lóbulo medio",
+    "t": "Queda adelante, entre las dos cisuras."
+   },
+   {
+    "n": "Hilio",
+    "t": "En la cara medial: por ahí entran y salen el bronquio, los vasos y los nervios."
+   }
+  ],
+  "relaciones": "Lo envuelve la pleura. Su base se apoya en el diafragma, que lo separa del hígado. La cara costal mira a las costillas y la medial, al mediastino: cerca del hilio pasan la vena cava superior y la ácigos.",
+  "irrigacion": "La arteria pulmonar trae sangre poco oxigenada y dos venas pulmonares llevan la oxigenada a la aurícula izquierda. Las arterias bronquiales nutren los bronquios y el tejido de sostén.",
+  "inervacion": "Plexo pulmonar. El vago contrae el músculo bronquial y estimula la secreción; el simpático dilata los bronquios.",
+  "noConfundir": "Con el izquierdo. El derecho tiene tres lóbulos y dos cisuras, y es más corto y ancho; el izquierdo tiene dos lóbulos y la escotadura cardíaca. En ambos, el hilio mira a la línea media y el vértice va arriba.",
+  "medidas": "Alrededor de 625 g, algo más que el izquierdo. Varía mucho: suele pesar más en varones y en personas altas.",
+  "extra": [
+   {
+    "titulo": "Cuerpos extraños",
+    "texto": "El bronquio principal derecho es más ancho, más corto y más vertical que el izquierdo. Por eso, un objeto aspirado suele terminar de este lado."
+   },
+   {
+    "titulo": "Superficie de intercambio",
+    "texto": "Entre los dos pulmones hay unos 300 millones de alvéolos, con cerca de 70 m² de superficie para el intercambio de gases."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Lungs",
+    "url": "https://teachmeanatomy.info/thorax/organs/lungs/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 22.2 The Lungs",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+   },
+   {
+    "titulo": "Kenhub, Lung",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-lung"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Tracheobronchial Tree",
+    "url": "https://teachmeanatomy.info/thorax/organs/tracheobronchial-tree/"
+   },
+   {
+    "titulo": "Post-Mortem Diagnosis and Autopsy Findings in SARS-CoV-2 Infection. Diagnostics, 2020 (rangos normales de peso pulmonar)",
+    "url": "https://www.mdpi.com/2075-4418/10/12/1070"
+   }
+  ]
+ },
+ "pulmon_i": {
+  "partes": [
+   {
+    "n": "Vértice",
+    "t": "Extremo superior romo; sobrepasa la primera costilla hacia el cuello."
+   },
+   {
+    "n": "Base",
+    "t": "Cara inferior cóncava, apoyada sobre el diafragma."
+   },
+   {
+    "n": "Cisura oblicua",
+    "t": "La única de este pulmón: separa los lóbulos superior e inferior."
+   },
+   {
+    "n": "Escotadura cardíaca",
+    "t": "Entrante del borde anterior que deja lugar al corazón."
+   },
+   {
+    "n": "Língula",
+    "t": "Saliente del lóbulo superior, junto a la escotadura cardíaca."
+   },
+   {
+    "n": "Impresión cardíaca",
+    "t": "Hueco que deja el corazón en la cara medial."
+   },
+   {
+    "n": "Hilio",
+    "t": "En la cara medial: por ahí entran y salen el bronquio, los vasos y los nervios."
+   }
+  ],
+  "relaciones": "Lo envuelve la pleura. Su base se apoya en el diafragma, que lo separa del estómago y el bazo. La cara medial mira al corazón; el arco aórtico pasa por encima del hilio y la aorta torácica, por detrás.",
+  "irrigacion": "La arteria pulmonar trae sangre poco oxigenada y dos venas pulmonares llevan la oxigenada a la aurícula izquierda. Las arterias bronquiales, ramas de la aorta torácica, nutren los bronquios.",
+  "inervacion": "Plexo pulmonar. El vago contrae el músculo bronquial y estimula la secreción; el simpático dilata los bronquios.",
+  "noConfundir": "Con el derecho. El izquierdo tiene dos lóbulos, una sola cisura y la escotadura cardíaca, y es más largo y angosto; el derecho tiene tres lóbulos. En ambos, el hilio mira a la línea media y el vértice va arriba.",
+  "medidas": "Alrededor de 565 g, algo menos que el derecho. Varía mucho: suele pesar más en varones y en personas altas.",
+  "extra": [
+   {
+    "titulo": "El hilio como pista",
+    "texto": "En el pulmón izquierdo, la arteria pulmonar es la estructura más alta del hilio y el bronquio principal queda justo debajo."
+   },
+   {
+    "titulo": "Pleura",
+    "texto": "Entre sus dos hojas hay una película de líquido que reduce el roce y las mantiene unidas. Así, cuando el tórax se expande, el pulmón lo acompaña."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Lungs",
+    "url": "https://teachmeanatomy.info/thorax/organs/lungs/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 22.2 The Lungs",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+   },
+   {
+    "titulo": "Kenhub, Lung",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-lung"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Bronchi, Bronchial Tree, & Lungs",
+    "url": "https://training.seer.cancer.gov/anatomy/respiratory/passages/bronchi.html"
+   },
+   {
+    "titulo": "Post-Mortem Diagnosis and Autopsy Findings in SARS-CoV-2 Infection. Diagnostics, 2020 (rangos normales de peso pulmonar)",
+    "url": "https://www.mdpi.com/2075-4418/10/12/1070"
+   }
+  ]
+ },
+ "traquea": {
+  "partes": [
+   {
+    "n": "Cartílagos traqueales",
+    "t": "Entre 16 y 20 anillos en forma de C, apilados."
+   },
+   {
+    "n": "Pared posterior",
+    "t": "Membranosa y plana; el músculo traqueal cierra los anillos por detrás."
+   },
+   {
+    "n": "Bifurcación",
+    "t": "Donde se divide en dos, a la altura del ángulo del esternón. Adentro está la carina."
+   },
+   {
+    "n": "Bronquio principal derecho",
+    "t": "Más ancho, corto y vertical que el izquierdo."
+   },
+   {
+    "n": "Bronquio principal izquierdo",
+    "t": "Más largo y oblicuo; pasa por debajo del arco aórtico."
+   }
+  ],
+  "relaciones": "Empieza en el cuello, debajo del cartílago cricoides, y baja al mediastino superior. Atrás tiene el esófago; adelante, el istmo de la tiroides en el cuello y el arco aórtico y sus ramas en el tórax.",
+  "irrigacion": "Ramas traqueales de la arteria tiroidea inferior. Las venas drenan en el plexo tiroideo inferior y de ahí a las venas braquiocefálicas.",
+  "inervacion": "Nervios laríngeos recurrentes, ramas del vago, que también llevan la sensibilidad. Las fibras simpáticas vienen de los troncos simpáticos.",
+  "noConfundir": "Con el esófago, que corre justo detrás. La tráquea tiene anillos, se mantiene abierta y termina en dos bronquios; el esófago es un tubo muscular liso y colapsado. La cara plana, sin cartílago, va hacia atrás.",
+  "medidas": "Unos 10 a 13 cm de largo, en general más en varones. Algunas fuentes amplían el rango a 9-15 cm.",
+  "extra": [
+   {
+    "titulo": "Escalera mucociliar",
+    "texto": "El epitelio tiene cilias y células caliciformes que producen moco. El moco atrapa partículas y las cilias lo empujan hacia la faringe, donde se traga o se expulsa."
+   },
+   {
+    "titulo": "Por qué anillos abiertos",
+    "texto": "La pared posterior blanda deja lugar para que el esófago se expanda al tragar; el cartílago evita que la vía aérea se cierre."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Tracheobronchial Tree",
+    "url": "https://teachmeanatomy.info/thorax/organs/tracheobronchial-tree/"
+   },
+   {
+    "titulo": "Kenhub, Trachea",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-trachea"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 22.1 Organs and Structures of the Respiratory System",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Larynx & Trachea",
+    "url": "https://training.seer.cancer.gov/anatomy/respiratory/passages/larynx.html"
+   },
+   {
+    "titulo": "Drevet G y col. Surgical anatomy of the tracheobronchial tree. Journal of Thoracic Disease",
+    "url": "https://jtd.amegroups.org/article/view/6635/6351"
+   }
+  ]
+ },
+ "higado": {
+  "partes": [
+   {
+    "n": "Lóbulo derecho",
+    "t": "El más voluminoso; ocupa el lado derecho de la pieza."
+   },
+   {
+    "n": "Lóbulo izquierdo",
+    "t": "Más chico y afinado; cruza hacia la izquierda del abdomen."
+   },
+   {
+    "n": "Lóbulo caudado",
+    "t": "En la cara visceral, arriba, junto a la vena cava inferior."
+   },
+   {
+    "n": "Lóbulo cuadrado",
+    "t": "En la cara visceral, abajo, al lado de la vesícula."
+   },
+   {
+    "n": "Porta hepático",
+    "t": "Surco transversal de la cara visceral por donde entran los vasos y sale la bilis."
+   },
+   {
+    "n": "Cara diafragmática",
+    "t": "La superior: lisa y convexa, amoldada al diafragma."
+   }
+  ],
+  "relaciones": "Intraperitoneal, salvo el área desnuda, que toca el diafragma. Su cara visceral contacta con el riñón y la suprarrenal derechos, el ángulo cólico derecho, el duodeno, la vesícula, el esófago y el estómago.",
+  "irrigacion": "Doble: la vena porta aporta cerca del 75 % de la sangre y la arteria hepática propia, el 25 %. Las venas hepáticas drenan en la vena cava inferior.",
+  "inervacion": "Plexo hepático, con fibras simpáticas del plexo celíaco y parasimpáticas del vago. La cápsula recibe ramas de los nervios intercostales inferiores.",
+  "noConfundir": "Es la pieza maciza más grande del abdomen y tiene forma de cuña. El bazo es mucho más chico y no tiene lóbulos. Para orientarlo, el lóbulo grande va a la derecha y la cara lisa, hacia arriba.",
+  "medidas": "Alrededor de 1,4 a 1,5 kg en adultos.",
+  "extra": [
+   {
+    "titulo": "Hepatocitos y células de Kupffer",
+    "texto": "Los hepatocitos ocupan cerca del 80 % del volumen y producen la bilis. Las células de Kupffer, en los sinusoides, limpian la sangre de bacterias y glóbulos viejos."
+   },
+   {
+    "titulo": "Un resto de la vida fetal",
+    "texto": "El ligamento redondo, en el borde libre del ligamento falciforme, es lo que queda de la vena umbilical."
+   },
+   {
+    "titulo": "Fondo de saco de Morison",
+    "texto": "Espacio entre el hígado y el riñón derecho. Al estar acostado es el punto más bajo de la cavidad peritoneal, por eso ahí suele juntarse líquido o sangre."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Liver",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/liver/"
+   },
+   {
+    "titulo": "Kenhub, Liver",
+    "url": "https://www.kenhub.com/en/library/anatomy/liver"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.6 Accessory Organs in Digestion",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+   }
+  ]
+ },
+ "vesicula": {
+  "partes": [
+   {
+    "n": "Fondo",
+    "t": "Extremo redondeado y ancho, el más alejado del conducto."
+   },
+   {
+    "n": "Cuerpo",
+    "t": "La parte más grande, apoyada contra el hígado."
+   },
+   {
+    "n": "Cuello",
+    "t": "Se afina y se continúa con el conducto cístico."
+   },
+   {
+    "n": "Bolsa de Hartmann",
+    "t": "Bolsita del cuello, no siempre presente; ahí suelen trabarse los cálculos."
+   }
+  ],
+  "relaciones": "Está en una fosa de la cara inferior del hígado, entre el lóbulo derecho y el cuadrado, cubierta por peritoneo. Por detrás y abajo tiene el duodeno y el colon transverso; por delante, la pared abdominal.",
+  "irrigacion": "Arteria cística, rama habitual de la hepática derecha. La sangre venosa va a la vena porta por venas císticas o directamente al hígado.",
+  "inervacion": "Fibras simpáticas y sensitivas del plexo celíaco, y parasimpáticas del vago. El estímulo principal para vaciarse es hormonal: la colecistoquinina.",
+  "noConfundir": "Con la vejiga: las dos son bolsas. La vesícula es alargada, con forma de pera, y termina en un solo conducto angosto; la vejiga es mucho más grande, redondeada, y recibe dos uréteres.",
+  "medidas": "Entre 7,5 y 12 cm de largo. Guarda unos 25 a 50 ml de bilis.",
+  "extra": [
+   {
+    "titulo": "Concentra la bilis",
+    "texto": "Su mucosa absorbe agua y sales, y puede concentrar la bilis hasta diez veces."
+   },
+   {
+    "titulo": "Colecistoquinina",
+    "texto": "Cuando la comida llega al intestino delgado, este libera colecistoquinina. La hormona contrae la vesícula y la bilis sale hacia el duodeno."
+   },
+   {
+    "titulo": "Color real",
+    "texto": "En una persona viva se ve gris azulada. En láminas y maquetas se la suele pintar de verde."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Gallbladder",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/gallbladder/"
+   },
+   {
+    "titulo": "Kenhub, Gallbladder",
+    "url": "https://www.kenhub.com/en/library/anatomy/gallbladder"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.6 Accessory Organs in Digestion",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+   }
+  ]
+ },
+ "estomago": {
+  "partes": [
+   {
+    "n": "Cardias",
+    "t": "Zona de entrada, donde llega el esófago."
+   },
+   {
+    "n": "Fondo",
+    "t": "Cúpula redondeada, arriba y a la izquierda del cardias; suele tener gas."
+   },
+   {
+    "n": "Cuerpo",
+    "t": "La porción central y más grande."
+   },
+   {
+    "n": "Píloro",
+    "t": "Extremo angosto que se continúa con el duodeno."
+   },
+   {
+    "n": "Curvatura mayor",
+    "t": "Borde largo y convexo, hacia la izquierda."
+   },
+   {
+    "n": "Curvatura menor",
+    "t": "Borde corto y cóncavo, hacia la derecha."
+   },
+   {
+    "n": "Incisura angular",
+    "t": "Muesca de la curvatura menor, entre el cuerpo y la zona pilórica."
+   }
+  ],
+  "relaciones": "Intraperitoneal. Arriba tiene el diafragma; adelante, el lóbulo izquierdo del hígado y la pared abdominal; atrás, la bolsa omental, el páncreas, el bazo, el riñón y la suprarrenal izquierdos.",
+  "irrigacion": "Ramas del tronco celíaco: gástricas derecha e izquierda en la curvatura menor, gastroomentales en la mayor y gástricas cortas en el fondo. Las venas drenan en el sistema porta.",
+  "inervacion": "Parasimpática por los troncos vagales anterior y posterior, que estimulan el movimiento y la secreción. Simpática por el plexo celíaco, que los frena.",
+  "noConfundir": "Con la vejiga, que también es una bolsa. El estómago tiene forma de J, dos curvaturas y una abertura en cada extremo. El fondo va arriba y a la izquierda; el píloro apunta a la derecha.",
+  "medidas": "Vacío es como un puño. Lleno puede llegar a unos 4 litros; otras fuentes dan 1,5 litros.",
+  "extra": [
+   {
+    "titulo": "Células parietales",
+    "texto": "Producen ácido clorhídrico, que lleva el contenido a un pH de 1,5 a 3,5, y factor intrínseco, necesario para absorber la vitamina B12 en el intestino."
+   },
+   {
+    "titulo": "Pliegues gástricos",
+    "texto": "Cuando está vacío, la mucosa forma pliegues o rugosidades. A medida que se llena, se estiran y desaparecen."
+   },
+   {
+    "titulo": "Hernia de hiato",
+    "texto": "Parte del estómago pasa al tórax por el hiato esofágico del diafragma. La forma por deslizamiento suele acompañarse de reflujo."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Stomach",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/stomach/"
+   },
+   {
+    "titulo": "Kenhub, Stomach",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-stomach"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.4 The Stomach",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-4-the-stomach"
+   },
+   {
+    "titulo": "BioNumbers (Harvard Medical School), Maximal volume of stomach",
+    "url": "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=109067"
+   }
+  ]
+ },
+ "esofago": {
+  "partes": [
+   {
+    "n": "Porción cervical",
+    "t": "El comienzo, en el cuello, a la altura de la vértebra C6."
+   },
+   {
+    "n": "Porción torácica",
+    "t": "El tramo más largo; baja por el mediastino."
+   },
+   {
+    "n": "Porción abdominal",
+    "t": "El final, muy corto: poco más de 1 cm, debajo del diafragma."
+   },
+   {
+    "n": "Unión gastroesofágica",
+    "t": "Extremo inferior, donde se abre en el cardias del estómago."
+   }
+  ],
+  "relaciones": "Baja entre la tráquea y la columna; más abajo queda detrás del pericardio y junto a la aorta. Cruza el diafragma por el hiato esofágico, a la altura de T10. Solo la porción abdominal está cubierta por peritoneo.",
+  "irrigacion": "Por tramos: tiroidea inferior en el cuello, ramas de la aorta torácica en el tórax, y gástrica izquierda y frénica inferior izquierda en el abdomen. Drena en las venas tiroideas inferiores, ácigos y gástrica izquierda.",
+  "inervacion": "Plexo esofágico, con fibras parasimpáticas del vago y simpáticas de los troncos cervical y torácico. En el cuello participa el nervio laríngeo recurrente.",
+  "noConfundir": "Con la tráquea, que va por delante. El esófago no tiene anillos de cartílago, está colapsado cuando no pasa comida y no se divide en dos.",
+  "medidas": "Unos 25 cm de largo, desde C6 hasta T11.",
+  "extra": [
+   {
+    "titulo": "Cuatro estrecheces",
+    "texto": "Se angosta a la altura del cartílago cricoides, el arco aórtico, el bronquio principal izquierdo y el hiato del diafragma. Ahí es más fácil que se trabe un bocado."
+   },
+   {
+    "titulo": "El músculo cambia",
+    "texto": "El tercio superior tiene músculo estriado; el medio, una mezcla; el inferior, solo músculo liso."
+   },
+   {
+    "titulo": "Esófago de Barrett",
+    "texto": "El reflujo crónico puede reemplazar el epitelio del tramo final por uno de tipo intestinal. Se controla porque aumenta el riesgo de adenocarcinoma."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Oesophagus",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/oesophagus/"
+   },
+   {
+    "titulo": "Kenhub, Esophagus",
+    "url": "https://www.kenhub.com/en/library/anatomy/esophagus"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.3 The Mouth, Pharynx, and Esophagus",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-3-the-mouth-pharynx-and-esophagus"
+   }
+  ]
+ },
+ "intestino_delgado": {
+  "partes": [
+   {
+    "n": "Duodeno",
+    "t": "Primer tramo, con forma de C; rodea la cabeza del páncreas."
+   },
+   {
+    "n": "Ángulo duodenoyeyunal",
+    "t": "Curva cerrada donde termina el duodeno y empieza el yeyuno."
+   },
+   {
+    "n": "Yeyuno",
+    "t": "Asas de arriba a la izquierda, de pared más gruesa."
+   },
+   {
+    "n": "Íleon",
+    "t": "Asas de abajo a la derecha, de pared más fina; es el tramo más largo."
+   },
+   {
+    "n": "Unión ileocecal",
+    "t": "Extremo final, donde el íleon desemboca en el ciego."
+   }
+  ],
+  "relaciones": "El duodeno es casi todo retroperitoneal. El yeyuno y el íleon son intraperitoneales y cuelgan del mesenterio, que los une a la pared posterior. El colon los enmarca y el omento mayor los cubre por delante.",
+  "irrigacion": "Arteria mesentérica superior para el yeyuno y el íleon; el duodeno recibe además ramas del tronco celíaco. La vena mesentérica superior lleva la sangre a la vena porta.",
+  "inervacion": "Nervio vago y nervios esplácnicos torácicos. En la pared están los plexos submucoso (de Meissner) y mientérico (de Auerbach).",
+  "noConfundir": "Con el intestino grueso. El delgado es más angosto y muy plegado, y no tiene tenias, haustras ni apéndices omentales. Se llama delgado por el diámetro: es bastante más largo que el grueso.",
+  "medidas": "Unos 3 m en vida según OpenStax; otras fuentes dan 6 a 6,5 m. El duodeno mide unos 25 cm.",
+  "extra": [
+   {
+    "titulo": "Doce dedos",
+    "texto": "Duodeno viene del latín y alude a su largo: doce dedos. Yeyuno significa \"vacío\", porque así solían encontrarlo después de la muerte."
+   },
+   {
+    "titulo": "Papila duodenal mayor",
+    "texto": "En la segunda porción del duodeno se abre la ampolla de Vater, por donde llegan juntos la bilis y el jugo pancreático. La regula el esfínter de Oddi."
+   },
+   {
+    "titulo": "Placas de Peyer",
+    "texto": "Son acúmulos de tejido linfático en la pared del íleon. Forman parte de las defensas del intestino."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Small Intestine",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/small-intestine/"
+   },
+   {
+    "titulo": "Kenhub, Small intestine",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-small-intestine"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.5 The Small and Large Intestines",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines"
+   }
+  ]
+ },
+ "intestino_grueso": {
+  "partes": [
+   {
+    "n": "Ciego",
+    "t": "Bolsa inicial, abajo a la derecha; ahí desemboca el íleon."
+   },
+   {
+    "n": "Colon ascendente",
+    "t": "Sube por el lado derecho hasta el hígado."
+   },
+   {
+    "n": "Colon transverso",
+    "t": "Cruza de derecha a izquierda, desde el hígado hasta el bazo."
+   },
+   {
+    "n": "Colon descendente",
+    "t": "Baja por el lado izquierdo."
+   },
+   {
+    "n": "Colon sigmoide",
+    "t": "Tramo con forma de S que entra en la pelvis."
+   },
+   {
+    "n": "Recto",
+    "t": "Tramo final, delante del sacro; no tiene haustras."
+   },
+   {
+    "n": "Haustras",
+    "t": "Abolsaduras que le dan al colon su aspecto fruncido."
+   }
+  ],
+  "relaciones": "Ciego, colon transverso y sigmoide son intraperitoneales; el ascendente y el descendente, retroperitoneales, delante de los riñones. El recto está en la pelvis: su tercio inferior no tiene peritoneo.",
+  "irrigacion": "Mesentérica superior hasta los dos tercios iniciales del transverso; mesentérica inferior para el resto. El recto recibe además ramas de la ilíaca interna. La mayor parte drena en la vena porta.",
+  "inervacion": "Plexo mesentérico superior hasta los dos tercios del transverso y plexo mesentérico inferior desde ahí. El parasimpático del tramo final llega por los nervios esplácnicos pélvicos.",
+  "noConfundir": "Con el intestino delgado. El grueso es más ancho, forma un marco y tiene tres señas propias: tenias, haustras y apéndices omentales. Para orientarlo, el ciego va abajo a la derecha y el sigmoide, a la izquierda.",
+  "medidas": "Entre 1 y 1,5 m de largo. Es claramente más ancho que el delgado.",
+  "extra": [
+   {
+    "titulo": "Tenias del colon",
+    "texto": "Son tres bandas de músculo longitudinal que recorren el colon. Su contracción frunce la pared y forma las haustras. En el recto desaparecen."
+   },
+   {
+    "titulo": "Punto de McBurney",
+    "texto": "Está a un tercio de la distancia entre la espina ilíaca anterosuperior derecha y el ombligo. En la apendicitis suele ser el lugar de mayor dolor."
+   },
+   {
+    "titulo": "Arteria marginal",
+    "texto": "La arteria marginal de Drummond recorre el colon y conecta las dos mesentéricas. Si una se obstruye, puede mantener el riego."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Colon",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/colon/"
+   },
+   {
+    "titulo": "Kenhub, Large intestine",
+    "url": "https://www.kenhub.com/en/library/anatomy/large-intestine"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.5 The Small and Large Intestines",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Rectum",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/rectum/"
+   },
+   {
+    "titulo": "TeachMeAnatomy, Appendix",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/appendix/"
+   }
+  ]
+ },
+ "pancreas": {
+  "partes": [
+   {
+    "n": "Cabeza",
+    "t": "El extremo más ancho; encaja en la C del duodeno."
+   },
+   {
+    "n": "Proceso uncinado",
+    "t": "Gancho que sale de la parte baja de la cabeza."
+   },
+   {
+    "n": "Cuello",
+    "t": "Tramo corto, de unos 2 cm, entre la cabeza y el cuerpo."
+   },
+   {
+    "n": "Cuerpo",
+    "t": "Porción central; cruza la línea media por detrás del estómago."
+   },
+   {
+    "n": "Cola",
+    "t": "El extremo fino, a la izquierda; llega hasta el hilio del bazo."
+   }
+  ],
+  "relaciones": "Retroperitoneal, salvo la cola. Adelante tiene el estómago, separado por la bolsa omental; atrás, la aorta, la vena cava inferior y el origen de la vena porta. El duodeno abraza la cabeza.",
+  "irrigacion": "Ramas de la arteria esplénica para el cuerpo y la cola; pancreaticoduodenales superiores e inferiores para la cabeza. Drena en las venas esplénica, mesentérica superior y porta.",
+  "inervacion": "Parasimpática por el vago, que estimula la secreción. Simpática por los nervios esplácnicos torácicos, que la inhibe. Llegan por los plexos celíaco y mesentérico superior.",
+  "noConfundir": "Es alargado y macizo, no hueco: eso lo separa del esófago y del intestino. Para orientarlo, la cabeza ancha va a la derecha, contra el duodeno, y la cola fina, a la izquierda, contra el bazo.",
+  "medidas": "Unos 15 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Islotes pancreáticos",
+    "texto": "Son grupos de células endocrinas dispersos entre el tejido exocrino. Las células beta producen insulina y las alfa, glucagón."
+   },
+   {
+    "titulo": "Salida compartida",
+    "texto": "El conducto pancreático suele unirse al colédoco en la ampolla de Vater y desemboca en el duodeno. Los cálculos biliares son una de las causas de pancreatitis."
+   },
+   {
+    "titulo": "Dolor en la espalda",
+    "texto": "La pancreatitis produce un dolor fuerte en el epigastrio que con frecuencia se irradia hacia la espalda."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Pancreas",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/pancreas/"
+   },
+   {
+    "titulo": "Kenhub, Pancreas",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-pancreas"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 23.6 Accessory Organs in Digestion",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 17.9 The Endocrine Pancreas",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-9-the-endocrine-pancreas"
+   }
+  ]
+ },
+ "bazo": {
+  "partes": [
+   {
+    "n": "Cara diafragmática",
+    "t": "Lisa y convexa; mira hacia afuera, contra el diafragma y las costillas."
+   },
+   {
+    "n": "Cara visceral",
+    "t": "Mira hacia adentro, con huellas de los órganos vecinos."
+   },
+   {
+    "n": "Hilio",
+    "t": "En el centro de la cara visceral; por ahí pasan los vasos esplénicos."
+   },
+   {
+    "n": "Borde superior",
+    "t": "Tiene escotaduras, útiles para reconocerlo."
+   },
+   {
+    "n": "Impresión gástrica",
+    "t": "Huella del estómago en la cara visceral."
+   },
+   {
+    "n": "Impresión renal",
+    "t": "Huella del riñón izquierdo en la cara visceral."
+   }
+  ],
+  "relaciones": "Intraperitoneal, salvo en el hilio. Está bajo el diafragma, protegido por las costillas 9 a 11. Contacta con el estómago, el riñón izquierdo, la cola del páncreas y el ángulo cólico izquierdo.",
+  "irrigacion": "Arteria esplénica, rama del tronco celíaco, que corre por el borde superior del páncreas. La vena esplénica se une a la mesentérica superior y forma la vena porta.",
+  "inervacion": "Plexo celíaco. Sus fibras forman el plexo esplénico y llegan al hilio acompañando a la arteria.",
+  "noConfundir": "Con el riñón, por el tamaño. El bazo tiene el hilio en medio de la cara visceral y un borde con escotaduras; el riñón tiene forma de poroto, con el hilio en el borde cóncavo.",
+  "medidas": "Cerca de 12 × 7 × 4 cm. Pesa unos 150 g, con un rango habitual de 100 a 200 g.",
+  "extra": [
+   {
+    "titulo": "Pulpa roja y pulpa blanca",
+    "texto": "La roja filtra la sangre y retira glóbulos rojos viejos. La blanca es tejido linfático: linfocitos agrupados alrededor de las arterias."
+   },
+   {
+    "titulo": "Cuándo se palpa",
+    "texto": "Normalmente no se palpa, porque queda detrás de las costillas. Si aumenta de tamaño, su borde superior avanza hacia abajo y adentro, y pueden sentirse las escotaduras."
+   },
+   {
+    "titulo": "Se puede vivir sin bazo",
+    "texto": "El hígado y la médula ósea asumen parte de sus funciones, pero aumenta el riesgo de algunas infecciones bacterianas."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Spleen",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/spleen/"
+   },
+   {
+    "titulo": "Kenhub, Spleen",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-spleen"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Spleen",
+    "url": "https://training.seer.cancer.gov/anatomy/lymphatic/components/spleen.html"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+   },
+   {
+    "titulo": "Development of a method for measuring spleen stiffness by transient elastography. PLOS One, 2021",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0246315"
+   }
+  ]
+ },
+ "rinon_d": {
+  "partes": [
+   {
+    "n": "Hilio",
+    "t": "Hendidura del borde medial por donde pasan la arteria, la vena y el uréter."
+   },
+   {
+    "n": "Borde lateral",
+    "t": "Convexo; mira hacia afuera."
+   },
+   {
+    "n": "Borde medial",
+    "t": "Cóncavo; mira hacia la columna."
+   },
+   {
+    "n": "Polo superior",
+    "t": "Se inclina hacia la línea media; sobre él está la suprarrenal."
+   },
+   {
+    "n": "Polo inferior",
+    "t": "Queda más separado de la columna que el superior."
+   }
+  ],
+  "relaciones": "Retroperitoneales, entre T12 y L3, sobre el psoas y el cuadrado lumbar. El derecho toca el hígado, el duodeno y el ángulo cólico derecho; el izquierdo, el estómago, el bazo, el páncreas y el ángulo cólico izquierdo.",
+  "irrigacion": "Arterias renales, ramas directas de la aorta abdominal; la derecha es más larga y pasa por detrás de la vena cava inferior. Las venas renales drenan en la cava; la izquierda es más larga.",
+  "inervacion": "Plexo renal, con fibras simpáticas de los nervios esplácnicos y parasimpáticas del vago. El dolor viaja hasta T10-T11 y por eso se siente en el flanco.",
+  "noConfundir": "Con el bazo, que no tiene forma de poroto. Para saber el lado: el hilio mira a la columna y el polo más cercano a ella va arriba. Si se ven los vasos, de adelante hacia atrás van vena, arteria y uréter.",
+  "medidas": "Entre 11 y 14 cm de largo, 6 cm de ancho y 3 a 4 cm de espesor. Pesa unos 115 a 175 g.",
+  "extra": [
+   {
+    "titulo": "Nefronas",
+    "texto": "Cada riñón tiene más de un millón. En cada una, un ovillo de capilares llamado glomérulo filtra la sangre y un túbulo ajusta lo que termina siendo orina."
+   },
+   {
+    "titulo": "Subieron desde la pelvis",
+    "texto": "Los riñones se forman en la pelvis y ascienden durante el desarrollo. Si se fusionan por abajo, el riñón en herradura queda frenado por la arteria mesentérica inferior."
+   },
+   {
+    "titulo": "Cuánta sangre reciben",
+    "texto": "En reposo, entre los dos reciben cerca del 25 % de la sangre que bombea el corazón."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Kidneys",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/kidney/"
+   },
+   {
+    "titulo": "Kenhub, Kidneys",
+    "url": "https://www.kenhub.com/en/library/anatomy/kidneys"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 25.3 Gross Anatomy of the Kidney",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Kidneys",
+    "url": "https://training.seer.cancer.gov/anatomy/urinary/components/kidney.html"
+   },
+   {
+    "titulo": "Kenhub, Kidney: Blood supply, innervation and lymphatics",
+    "url": "https://www.kenhub.com/en/library/anatomy/neurovascular-supply-of-the-kidney"
+   }
+  ]
+ },
+ "vejiga": {
+  "partes": [
+   {
+    "n": "Ápex",
+    "t": "Punta anterior; apunta hacia la parte alta de la sínfisis del pubis."
+   },
+   {
+    "n": "Cuerpo",
+    "t": "La parte principal, entre el ápex y el fondo."
+   },
+   {
+    "n": "Fondo o base",
+    "t": "Cara posterior, con forma de triángulo; ahí llegan los dos uréteres."
+   },
+   {
+    "n": "Cuello",
+    "t": "Zona inferior que se afina y se continúa con la uretra."
+   },
+   {
+    "n": "Cara superior",
+    "t": "La única cubierta por peritoneo; se eleva cuando la vejiga se llena."
+   }
+  ],
+  "relaciones": "Está en la pelvis, detrás del pubis y debajo del peritoneo, que solo cubre su cara superior. Atrás tiene el recto en el varón y el útero en la mujer. En el varón, la próstata queda debajo.",
+  "irrigacion": "Ramas de la arteria ilíaca interna: vesicales superiores en ambos sexos, vesicales inferiores en el varón y vaginales en la mujer. El plexo venoso vesical drena en las venas ilíacas internas.",
+  "inervacion": "Simpática (nervio hipogástrico): relaja el detrusor y retiene. Parasimpática (S2-S4): lo contrae y vacía. El nervio pudendo controla el esfínter externo, que es voluntario.",
+  "noConfundir": "Con la vesícula biliar. La vejiga es más grande y redondeada, recibe dos uréteres por atrás y se continúa abajo con la uretra; la vesícula tiene forma de pera y un solo conducto.",
+  "medidas": "Capacidad habitual de 400 a 600 ml; en algunas personas puede acercarse a 1 litro.",
+  "extra": [
+   {
+    "titulo": "Trígono vesical",
+    "texto": "Triángulo liso del interior de la base, entre la llegada de los dos uréteres y la salida de la uretra. El resto de la mucosa forma pliegues cuando está vacía."
+   },
+   {
+    "titulo": "Epitelio de transición",
+    "texto": "Sus células cambian de forma cuando la pared se estira. Así la vejiga puede aumentar mucho de volumen."
+   },
+   {
+    "titulo": "Un resto embrionario",
+    "texto": "El ligamento umbilical medio une el ápex con el ombligo. Es lo que queda del uraco, una estructura embrionaria."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Urinary Bladder",
+    "url": "https://teachmeanatomy.info/pelvis/viscera/bladder/"
+   },
+   {
+    "titulo": "Kenhub, Urinary bladder",
+    "url": "https://www.kenhub.com/en/library/anatomy/urinary-bladder"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 25.2 Gross Anatomy of Urine Transport",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-2-gross-anatomy-of-urine-transport"
+   },
+   {
+    "titulo": "SEER Training (National Cancer Institute), Urinary Bladder",
+    "url": "https://training.seer.cancer.gov/anatomy/urinary/components/bladder.html"
+   }
+  ]
+ },
+ "suprarrenal": {
+  "partes": [
+   {
+    "n": "Cara anterior",
+    "t": "La única cubierta por peritoneo; en la izquierda, mira al estómago y al páncreas."
+   },
+   {
+    "n": "Cara posterior",
+    "t": "Apoyada sobre el pilar izquierdo del diafragma."
+   },
+   {
+    "n": "Hilio",
+    "t": "Por donde sale la vena suprarrenal; las arterias entran por varios puntos."
+   },
+   {
+    "n": "Corteza",
+    "t": "Capa externa amarillenta; es lo que se ve desde afuera."
+   },
+   {
+    "n": "Médula",
+    "t": "Centro marrón oscuro; solo se ve si la glándula está cortada."
+   }
+  ],
+  "relaciones": "Retroperitoneal, sobre la parte medial del polo superior del riñón y dentro de la fascia renal. La izquierda tiene adelante el estómago, el páncreas y el bazo, y atrás el pilar izquierdo del diafragma.",
+  "irrigacion": "Tres grupos de arterias: superiores (de la frénica inferior), media (de la aorta) e inferior (de la renal). La vena izquierda drena en la vena renal izquierda; la derecha, en la vena cava inferior.",
+  "inervacion": "Plexo celíaco y nervios esplácnicos mayores. Las fibras simpáticas preganglionares llegan directo a la médula, que funciona como un ganglio modificado.",
+  "noConfundir": "Para saber el lado, mirá la forma: la izquierda es semilunar y la derecha, piramidal. La pieza del juego es la izquierda. Es mucho más chica que el riñón y no tiene su forma de poroto.",
+  "medidas": "Alrededor de 5 × 3 × 1 cm y 4 a 6 g cada una.",
+  "extra": [
+   {
+    "titulo": "Dos glándulas en una",
+    "texto": "La corteza deriva del mesodermo y la médula, de la cresta neural. Por eso fabrican hormonas de tipos distintos."
+   },
+   {
+    "titulo": "Feocromocitoma",
+    "texto": "Tumor de la médula que libera adrenalina y noradrenalina sin control. Puede dar presión muy alta, palpitaciones, dolor de cabeza y sudoración."
+   },
+   {
+    "titulo": "Grandes al nacer",
+    "texto": "En el recién nacido miden casi un tercio del tamaño del riñón. Después se achican y vuelven a crecer desde los 2 años."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, Adrenal Glands",
+    "url": "https://teachmeanatomy.info/abdomen/viscera/adrenal-glands/"
+   },
+   {
+    "titulo": "Kenhub, Adrenal glands",
+    "url": "https://www.kenhub.com/en/library/anatomy/adrenal-glands"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 17.6 The Adrenal Glands",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-6-the-adrenal-glands"
+   },
+   {
+    "titulo": "University of Michigan, Department of Pathology, guía de macroscopía de la glándula suprarrenal (documento Word) (archivo de Word)",
+    "url": "https://www.pathology.med.umich.edu/static/apps/cutting/Endocrine-%20Adrenal.docx"
+   }
+  ]
+ }
+}

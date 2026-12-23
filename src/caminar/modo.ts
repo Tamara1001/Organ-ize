@@ -1,0 +1,760 @@
+import * as THREE from 'three';
+import { conLado, PIEZA, type DatosPieza } from '../contenido/piezas';
+import { Efectos } from '../escena/efectos';
+import { MODELOS } from '../escena/modelos';
+import { Post } from '../escena/post';
+import { azar, clamp } from '../escena/util';
+import type { Partida } from '../guardado';
+import type { Sonido } from '../sonido';
+import { nivelDe, PUNTOS, REGALO, sanear, tiempoPara, type Ajustes, type Nivel } from './ajustes';
+import { Cine, tomas } from './cine';
+import { abierto, CUPO, MEJORAS, SALAS, salaPara, TURNOS, turnoLibre } from './contenido';
+import { armarHub, type CosaHub, type Hub } from './hub';
+import { HudDeposito, type Tecla } from './interfaz/hud';
+import { Jugador } from './jugador';
+import { premiar, SIN_CUENTAS } from './logros';
+import { armarMueble } from './muebles';
+import { crearCarrito, crearRastro } from './rastros';
+import { acepta, armar, errores, horas, lugaresDe, notaTurno, puntosFinales, puntosPieza, type Armado } from './reglas';
+import { construirSala } from './salas';
+import { Suelta } from './suelta';
+import { Desorden } from './desorden';
+import { cargarManiqui, cargarPedazo, type Maniqui } from './maniqui';
+import { PASOS, type IdPaso } from './tutorial';
+import { ESCALA, type Caja, type DefRastro, type DefSala, type DefTurno, type IdMejora, type Lugar, type Mueble, type PartidaDeposito, type Sala, type TipoMira } from './tipos';
+
+const ALCANCE = 2.7, MANO = 0.34, MITAD = new THREE.Vector2(0, 0);
+type Blanco = { que: 'pieza'; p: Suelta } | { que: 'lugar'; l: Lugar } | { que: 'carrito' } | { que: 'rastro'; r: Olvido } | { que: 'planilla' } | { que: 'puerta' } | { que: 'perdidos' } | { que: 'maniqui'; id: string } | { que: 'hub'; q: CosaHub };
+interface Olvido { def: DefRastro; o: THREE.Object3D; caja: THREE.Box3 }
+interface Dependencias { r: THREE.WebGLRenderer; lienzo: HTMLCanvasElement; son: Sonido; partida: Partida; guardar(): void; foto(id: string): string; salir(): void }
+/** Completa lo guardado por versiones anteriores. */
+function completar(p: Partial<PartidaDeposito> | undefined): PartidaDeposito {
+  const r = { mejoras: {}, horas: 0, rastros: [], libre: false, logros: {}, presentado: false, tutorial: false, sabe: {}, carteles: 'principio' as const, mapita: true, ...p, turnos: { ...p?.turnos }, cuentas: { ...SIN_CUENTAS(), ...p?.cuentas }, ajustes: sanear(p?.ajustes) };
+  for (const h of Object.values(r.turnos)) h.nivel ??= h.dificil ? 2 : 1;
+  return r;
+}
+const ALLA = 3; // veces que hay que hacer algo para que su cartel deje de salir
+const movimientoReducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const minuscula = (s: string) => s[0].toLowerCase() + s.slice(1);
+const giroY = (a: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
+
+/** Modo Depósito: primera persona, una sala por vez, muchas piezas repetidas. */
+export class ModoDeposito {
+  private escena = new THREE.Scene();
+  private cam = new THREE.PerspectiveCamera(70, 1, 0.03, 45);
+  private post: Post;
+  private fx = new Efectos();
+  private jug = new Jugador();
+  private hud: HudDeposito;
+  private save: PartidaDeposito;
+  private manosG = new THREE.Group();
+
+  private turno: DefTurno = TURNOS[0];
+  private def: DefSala = salaPara(SALAS[0].id, { lados: 'algunos', rotulos: 'es' });
+  private aj: Ajustes = sanear(undefined);
+  private nivelJuego: Nivel = 1;
+  private sala?: Sala;
+  private muebles: Mueble[] = [];
+  private lugares: Lugar[] = [];
+  private cajas: Caja[] = [];
+  private carro?: THREE.Group;
+  private carroCaja: Caja = { x0: 0, x1: 0, z0: 0, z1: 0, alto: 1 };
+  private piezas: Suelta[] = [];
+  /** Lo que ya estaba guardado al empezar: no se puede sacar. */
+  private fijas: Suelta[] = [];
+  private hub: Hub | null = null;
+  private pendientes = new Set<Lugar>();
+  private orden: Suelta[] = [];
+  private contadas = new Set<Suelta>();
+  private premiados = new Set<Lugar>();
+  private puntos = 0; private rachaMax = 0; private resto = 0; private seAcabo = false; private usoCarro = false;
+  private cine: Cine | null = null;
+  private lluvia: { t: number; p: Suelta; q: THREE.Vector3; giro: number }[] = [];
+  private paso: number | null = null;
+  private andado = 0;
+  private musicaSi = true;
+  private flecha = new THREE.Group();
+  private manos: Suelta[] = [];
+  private enCarro: Suelta[] = [];
+  private olvidos: Olvido[] = [];
+  private hallados: DefRastro[] = [];
+  private activa = 0;
+  private fallos = 0;
+  private pistas = 0;
+  private pistasDe = new Map<string, number>();
+  private segundos = 0;
+  private estado: 'fuera' | 'cine' | 'jugando' | 'cierre' = 'fuera';
+
+  private hora = 0;
+  private antes = 0;
+  private agenda: { t: number; f: () => void }[] = [];
+  private ray = new THREE.Raycaster();
+  private blanco: Blanco | null = null;
+  private apretado = false;
+  private con: 'e' | 'clic' = 'clic';
+  private repetir = 0;
+  private racha = 0;
+  private gesto: string | null = null;
+  private examen: { p: Suelta; de: 'manos' | 'sala' | 'lugar' | 'carrito'; q: THREE.Quaternion } | null = null;
+  private atrapado = false;
+  private arrastra = false;
+  private nivel = 0;
+  private automatica = true;
+  private altaPedida = true;
+  private ritmo = { t: -0.6, n: 0, antes: 0 };
+  private sombras = true;
+  private vivo = false;
+  private maniqui: Maniqui | null = null;
+  private trayendo: Promise<void> = Promise.resolve();
+  /** El navegador dio el mouse alguna vez: si no lo da nunca, se juega arrastrando y no hace falta avisar. */
+  private tuvoMouse = false;
+
+  constructor(private d: Dependencias) {
+    const p = d.partida;
+    this.save = p.deposito = completar(p.deposito);
+    this.post = new Post(d.r, this.escena, this.cam);
+    this.hud = new HudDeposito({
+      empezar: (i) => void this.empezar(TURNOS[i]), extra: (sala) => void this.empezar(turnoLibre(SALAS.find((s) => s.id === sala)!, 80)),
+      siguiente: () => { const i = TURNOS.indexOf(this.turno) + 1; if (i < TURNOS.length) void this.empezar(TURNOS[i]); else this.mapa(); },
+      repetir: () => void this.empezar(this.turno, true), seguir: () => this.atrapar(), salir: () => void this.salir(), mapa: () => { this.manosG.visible = false; this.mapa(); },
+      comprar: (id) => this.comprar(id), opciones: () => { this.opciones(); this.d.guardar(); }, guardar: () => this.d.guardar(),
+      tutorial: () => { this.save.tutorial = false; this.d.guardar(); this.empezarTutorial(); },
+      foto: d.foto, sonar: (q) => { d.son.iniciar(); d.son[q](); },
+    }, this.save, p);
+    // los efectos de la mesa están en otra escala; el polvo ambiental lo pone cada sala
+    this.fx.grupo.scale.setScalar(ESCALA); this.fx.grupo.children[1].visible = this.fx.grupo.children[2].visible = false;
+    // lo que se lleva se achica hacia el ojo: se ve igual, pero nunca atraviesa un mueble
+    this.manosG.scale.setScalar(MANO); this.manosG.visible = false;
+    this.cam.add(this.manosG); this.armarFlecha(); this.escena.add(this.cam, this.fx.grupo, this.flecha);
+    this.jug.alPisar = (c) => { if (this.sala) this.d.son.paso(this.sala.piso, c); };
+    this.escuchar();
+  }
+
+  // ---------- entrar y salir ----------
+  entrar() {
+    this.vivo = true; this.d.r.shadowMap.autoUpdate = false; this.opciones(); this.tamano();
+    this.antes = performance.now(); this.d.r.setAnimationLoop((t) => this.cuadro(t));
+    this.d.lienzo.style.cursor = 'default';
+    if (!this.sala) this.montar(salaPara(TURNOS[this.proximo()].sala, this.save.ajustes));
+    this.colocarInicio(); if (this.save.presentado) this.mapa(); else { this.estado = 'fuera'; this.hud.jugando(false); this.hud.bienvenida(); }
+  }
+  private proximo() { const i = TURNOS.findIndex((t) => !(t.id in this.save.turnos)); return i < 0 ? 0 : i; }
+  private mapa() { this.estado = 'fuera'; this.soltarMouse(); this.hud.jugando(false); this.hud.mapa(this.proximo()); }
+  private async salir() {
+    this.soltarMouse(); await this.hud.telon(true);
+    this.estado = 'fuera'; this.vivo = false; this.hud.cerrar(); this.hud.jugando(false);
+    this.d.son.ruedas(0); this.d.son.ambiente(null); this.limpiar(); this.desmontar();
+    this.d.r.shadowMap.autoUpdate = true;
+    this.d.salir(); await this.hud.telon(false);
+  }
+  private opciones() {
+    const p = this.d.partida; this.d.son.volumenEfectos = p.efectos; this.d.son.volumenMusica = p.musica;
+    this.jug.sensibilidad = p.sensibilidad; if (p.alta !== this.altaPedida) { this.altaPedida = p.alta; this.automatica = true; this.ritmo.antes = 0; this.aplicarCalidad(p.alta ? 0 : 1); }
+  }
+  private comprar(id: IdMejora) {
+    const m = MEJORAS.find((x) => x.id === id)!, n = this.save.mejoras[id] ?? 0, precio = m.precios[n];
+    if (precio === undefined || this.save.horas < precio) { this.d.son.error(); return; }
+    this.save.horas -= precio; this.save.mejoras[id] = n + 1; this.d.son.compra(); this.d.guardar();
+  }
+  private nivelDe(id: IdMejora) { return this.save.mejoras[id] ?? 0; }
+  private get cupoManos() { return CUPO.brazos + CUPO.porBrazos * this.nivelDe('brazos'); }
+  private get cupoCarro() { return CUPO.carrito + CUPO.porCarrito * this.nivelDe('carrito'); }
+
+  // ---------- armar la sala y el turno ----------
+  private desmontar() {
+    this.sala?.soltar(); for (const m of this.muebles) { m.grupo.removeFromParent(); m.soltar(); }
+    this.maniqui?.grupo.removeFromParent(); this.maniqui?.soltar(); this.maniqui = null; this.hub?.soltar(); this.hub = null;
+    this.carro?.removeFromParent(); this.sala = undefined; this.muebles = []; this.lugares = [];
+  }
+  private montar(def: DefSala, a?: Armado) {
+    // la sala se reaprovecha si los muebles ocupan lo mismo; los muebles se rearman siempre, con los huecos justos
+    const planta = (d: DefSala) => d.id + d.muebles.map((m) => m.columnas).join();
+    if (!this.sala || planta(def) !== planta(this.def)) {
+      this.desmontar(); this.sala = construirSala(def, this.d.r, this.escena); this.sala.calidad(this.post.alta);
+      this.carro = crearCarrito(); this.escena.add(this.carro);
+      this.hub = armarHub(def); this.escena.add(this.hub.grupo);
+      const q = def.maniqui;
+      // si no se pudo traer se juega igual, sin maniquí
+      this.trayendo = cargarManiqui().then((m) => {
+        if (this.def.id !== def.id || this.maniqui || !this.sala) { m.soltar(); return; }
+        this.maniqui = m; m.grupo.position.set(q.x, 0, q.z); m.grupo.rotation.y = q.giro; this.escena.add(m.grupo); m.grupo.updateMatrixWorld(true); this.sombras = true;
+      }).catch((e) => console.warn('Sin maniquí:', e));
+    }
+    this.def = def;
+    for (const m of this.muebles) { m.grupo.removeFromParent(); m.soltar(); }
+    let k = 0;
+    this.muebles = def.muebles.map((m) => armarMueble(m, m.lugares.map((l) => { const i = k++; return { cupo: Math.max(1, a?.cupos[i] ?? 4), tam: this.tamPara(a ? [...a.puestas[i], ...a.sueltas.filter((p) => acepta(p, l))] : []) }; }), this.sala!.estilo));
+    this.lugares = this.muebles.flatMap((m) => m.lugares);
+    this.escena.add(...this.muebles.map((m) => m.grupo));
+    const muebles = this.muebles;
+    this.trayendo = this.trayendo.then(() => Promise.all(muebles.map(async (m) => {
+      if (!m.def.pedazo) return;
+      const g = await cargarPedazo(m.def.pedazo); if (this.muebles !== muebles) return;
+const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: number }; g.position.set(q.x, q.y, q.z); g.scale.setScalar(q.lado > 0.6 ? 1.25 : 0.9); m.grupo.add(g); this.sombras = true;
+    }))).then(() => {}).catch((e) => console.warn('Sin pedazos:', e));
+    const q = def.maniqui, c = Math.abs(Math.cos(q.giro)), s = Math.abs(Math.sin(q.giro)), w = (0.66 * c + 0.48 * s) / 2, d = (0.66 * s + 0.48 * c) / 2;
+    this.cajas = [...this.sala.cajas, ...this.muebles.map((m) => m.caja), this.hub!.caja, { x0: q.x - w, x1: q.x + w, z0: q.z - d, z1: q.z + d, alto: 1.77 }];
+    this.sombras = true;
+  }
+  private tamPara(piezas: DatosPieza[]) {
+    const t = { w: 0.08, h: 0.06, d: 0.08 };
+    for (const id of new Set(piezas.map((d) => d.id))) { const b = MODELOS.get(id)!.boundingBox!; t.w = Math.max(t.w, (b.max.x - b.min.x) * ESCALA); t.h = Math.max(t.h, (b.max.y - b.min.y) * ESCALA); t.d = Math.max(t.d, (b.max.z - b.min.z) * ESCALA); }
+    return t;
+  }
+  /** Las que ya estaban guardadas, cada una en su hueco. */
+  private precargar(a: Armado) {
+    this.fijas = [];
+    this.lugares.forEach((l, i) => a.puestas[i].forEach((d, h) => {
+      const p = new Suelta(d), s = l.hueco(h); p.donde = 'lugar'; p.lugar = l; p.hueco = h; p.nodo.position.set(s.x, s.y, s.z); p.nodo.quaternion.copy(giroY(s.giro)); l.nodo.add(p.nodo); this.fijas.push(p);
+    }));
+    this.pendientes = new Set(this.lugares.filter((_, i) => a.sueltas.some((p) => acepta(p, this.lugares[i].def))));
+    for (const l of this.lugares) { this.verDentro(l, false); if (!this.pendientes.has(l)) l.sellar(true); }
+  }
+  /** Lo que hay en un cajón cerrado no se dibuja. */
+  private verDentro(l: Lugar, si: boolean) { if (l.mueble.def.tipo === 'cajonera') for (const p of [...this.fijas, ...this.piezas]) if (p.lugar === l && p.donde === 'lugar') p.nodo.visible = si; }
+  private limpiar() {
+    for (const p of [...this.piezas, ...this.fijas]) p.quitar();
+    for (const o of this.olvidos) o.o.removeFromParent();
+    this.piezas = []; this.fijas = []; this.orden = []; this.lluvia = []; this.contadas.clear(); this.premiados.clear(); this.pendientes.clear(); this.manos = []; this.enCarro = []; this.olvidos = []; this.hallados = []; this.agenda = []; this.pistasDe.clear();
+    this.activa = this.fallos = this.pistas = this.segundos = this.racha = this.rachaMax = this.puntos = this.resto = 0; this.seAcabo = this.usoCarro = false; this.cine = null; this.paso = null; this.blanco = null; this.examen = null; this.apretado = false; this.jug.carro = null;
+  }
+  private colocarInicio() {
+    this.jug.colocar(0, this.def.fondo / 2 - 1.15, 0); this.jug.carro = null;
+    this.carro!.position.set(this.def.carrito.x, 0, this.def.carrito.z); this.carro!.rotation.y = 0; this.cajaCarro();
+  }
+  private cajaCarro() {
+    const c = this.carro!, s = Math.abs(Math.sin(c.rotation.y)), k = Math.abs(Math.cos(c.rotation.y)), w = (0.62 * k + 0.95 * s) / 2, d = (0.62 * s + 0.95 * k) / 2;
+    Object.assign(this.carroCaja, { x0: c.position.x - w, x1: c.position.x + w, z0: c.position.z - d, z1: c.position.z + d });
+  }
+  private async empezar(t: DefTurno, repite = false) {
+    // el mouse se pide ahora, mientras el clic todavía cuenta como gesto
+    this.atrapar(); this.estado = 'fuera';
+    const a = (this.aj = { ...this.save.ajustes }), def = salaPara(t.sala, a), plan = armar(t, def, a);
+    this.nivelJuego = nivelDe(a); this.turno = t;
+    await this.hud.telon(true, def.nombre);
+    this.hud.cerrar(); this.limpiar(); this.montar(def, plan); this.precargar(plan);
+    this.piezas = plan.sueltas.sort(() => Math.random() - 0.5).map((d) => new Suelta(d));
+    const lio = new Desorden(def, this.cajas, this.sala!.rincones, t.reparto);
+    // primero lo grande: lo chico queda arriba y a la vista
+    for (const p of [...this.piezas].sort((a, b) => b.tam.x * b.tam.z - a.tam.x * a.tam.z)) {
+      const q = lio.poner({ w: p.tam.x, d: p.tam.z, h: p.tam.y }); p.nodo.position.set(q.x, q.y, q.z); p.nodo.quaternion.copy(giroY(q.giro)); this.escena.add(p.nodo);
+      this.lluvia.push({ t: 0, p, q: p.nodo.position.clone(), giro: q.giro });
+    }
+    this.olvidos = t.rastros.map((r) => {
+      const o = crearRastro(r.tipo), q = lio.enPiso({ w: 0.45, d: 0.45, h: 0.3 });
+      o.position.set(q.x, q.y, q.z); o.rotation.y = q.giro; this.escena.add(o); o.updateMatrixWorld(true);
+      return { def: r, o, caja: new THREE.Box3().setFromObject(o).expandByScalar(0.06) };
+    });
+    this.jug.velocidad = 1 + 0.14 * this.nivelDe('zapatillas');
+    this.resto = a.meta === 'tiempo' ? tiempoPara(this.piezas.length, this.nivelJuego) : 0;
+    this.colocarInicio(); this.anotar(); this.hud.empezar(def, this.save.mapita);
+    this.d.son.iniciar(); this.d.son.musica(this.musicaSi); this.d.son.ambiente(def.id);
+    await this.trayendo;
+    await this.d.r.compileAsync(this.escena, this.cam);
+    this.sombras = true; this.antes = performance.now(); this.ritmo.t = -0.6; this.ritmo.n = 0;
+    if (repite || movimientoReducido()) { this.lluvia = []; this.jugar(); await this.hud.telon(false); return; }
+    // el desorden cae mientras la cámara recorre la sala
+    const orden = [...this.lluvia].sort((a, b) => a.q.y - b.q.y); orden.forEach((x, i) => { x.t = 0.35 + (i / orden.length) * 2.9 + azar(0, 0.18); x.p.nodo.visible = false; });
+    this.lluvia = orden; this.cine = new Cine(tomas(def)); this.caido = 0; this.estado = 'cine'; this.hud.cine(def.nombre, t.titulo);
+    await this.hud.telon(false);
+  }
+  /** Termina la presentación, sola o porque la saltearon. */
+  private jugar() {
+    for (const x of this.lluvia) { x.p.nodo.visible = true; x.p.irA(this.escena, x.q, giroY(x.giro), ESCALA, 0.01, 0); }
+    this.lluvia = []; this.cine = null; this.hud.cine(null);
+    this.colocarInicio(); this.sombras = true; this.hud.jugando(true); this.manosG.visible = true; this.estado = 'jugando'; this.refrescar();
+    const x = this.aj.revisa === 'final' ? ' Cuando termines, firmá la planilla junto a la puerta.' : '';
+    if (this.save.tutorial) this.hud.consigna(this.turno.titulo, this.turno.consigna + x); else this.empezarTutorial();
+    this.d.son.papel();
+  }
+
+  // ---------- primeros pasos ----------
+  private empezarTutorial() { if (this.estado !== 'jugando') return; this.paso = 0; this.andado = 0; this.verPaso(); }
+  private verPaso() {
+    const k = this.paso; if (k === null) { this.hud.paso(null); return; }
+    const p = PASOS[k], act = this.manos[this.activa], l = act && this.destino(act);
+    this.hud.paso({ n: k + 1, de: PASOS.length, titulo: p.titulo, texto: p.texto({ mueble: l ? l.mueble.def.cartel : '' }), teclas: p.teclas });
+  }
+  private terminarTutorial(texto: string) { this.paso = null; this.save.tutorial = true; this.d.guardar(); this.hud.paso(null); this.hud.aviso(texto, 'bien', 6); }
+  /** Anota que ya sabe hacer algo, y avanza el tutorial si era lo que se pedía. */
+  private hizo(que: string) {
+    this.save.sabe[que] = Math.min(9, (this.save.sabe[que] ?? 0) + 1);
+    if (this.paso === null) return;
+    const espera: IdPaso = PASOS[this.paso].id;
+    // si se adelantó un paso, el que se salteó se da por hecho
+    if (que === espera || que === PASOS[this.paso + 1]?.id) {
+      this.d.son.nota(Math.min(7, this.paso)); this.paso += que === espera ? 1 : 2; if (this.paso >= PASOS.length) { this.terminarTutorial('Listo, ya sabés todo lo necesario. A ordenar.'); return; }
+    }
+    this.verPaso();
+  }
+  private luego(t: number, f: () => void) { this.agenda.push({ t: this.hora + t, f }); }
+  private anotar() {
+    const g = this.piezas.filter((p) => p.donde === 'lugar').length;
+    this.sala!.anotar([this.turno.titulo, `Guardadas: ${g} de ${this.piezas.length}`, this.aj.revisa === 'final' ? 'Firmar al terminar' : 'Se revisa al cerrar']);
+    this.hub?.dibujar(this.faltantes());
+  }
+  /** Cuántas faltan en cada mueble, por orden. */
+  private faltantes() { return this.muebles.map((m) => m.lugares.reduce((a, l) => a + (this.pendientes.has(l) ? this.faltanEn(l) : 0), 0)); }
+
+  // ---------- acciones ----------
+  private get enJuego() { return this.estado === 'jugando' && !this.hud.abierto; }
+  /** El lado se dice solo si en esta sala importa. */
+  private nombre(d: DatosPieza) { return this.lugares.some((l) => l.def.pide.lado && acepta(d, l.def)) ? conLado(d) : d.nombre; }
+  private destino(p: Suelta) { return this.lugares.find((l) => !l.sellado && acepta(p.datos, l.def)); }
+  private refrescar() {
+    this.activa = clamp(this.activa, 0, Math.max(0, this.manos.length - 1));
+    this.hud.carga(this.manos.map((p) => ({ id: p.datos.id, nombre: this.nombre(p.datos), latin: p.datos.latin })), this.activa, this.cupoManos, this.jug.carro ? { n: this.enCarro.length, cupo: this.cupoCarro } : null, !this.aj.nombreMano);
+    const listos = [...this.pendientes].filter((l) => (this.aj.revisa === 'final' ? !l.abierto && !this.faltanEn(l) : l.sellado)).length;
+    this.hud.avance(this.piezas.filter((p) => p.donde === 'lugar').length, this.piezas.length, listos, this.pendientes.size);
+    this.hud.muebles(this.faltantes());
+  }
+  /** Saca la pieza de donde esté, sin moverla. */
+  private desligar(p: Suelta) {
+    this.manos = this.manos.filter((x) => x !== p); this.enCarro = this.enCarro.filter((x) => x !== p);
+    p.lugar = null; p.hueco = -1; p.nodo.visible = true; p.cerca(false); p.resaltar(false); this.orden = this.orden.filter((x) => x !== p);
+  }
+  private aManos(p: Suelta): boolean {
+    if (this.manos.length >= this.cupoManos) { this.hud.aviso('No te entra nada más en los brazos.', 'mal', 2); this.d.son.error(); return false; }
+    this.desligar(p); p.donde = 'manos'; p.cerca(true); this.manos.push(p); this.activa = this.manos.length - 1;
+    const s = this.sitioMano(this.activa, true); p.irA(this.manosG, s.p, s.q, s.s, 0.24, 0.12);
+    this.d.son.agarrar(p.material); this.jug.golpe(0.5); this.sombras = true; this.refrescar(); this.hizo('agarrar'); return true;
+  }
+  private aCarro(p: Suelta): boolean {
+    if (this.enCarro.length >= this.cupoCarro) { this.hud.aviso('El carrito está lleno.', 'mal', 2); this.d.son.error(); return false; }
+    this.desligar(p); p.donde = 'carrito'; this.enCarro.push(p);
+    const s = this.sitioCarro(this.enCarro.length - 1, p); 
+    p.irA(this.carro!, s.p, s.q, s.s, 0.3, 0.22, () => { this.d.son.soltarMesa(p.material, 0.5); this.sombras = true; });
+    this.d.son.agarrar(p.material); this.refrescar(); this.hizo('cargar'); return true;
+  }
+  private guardarEn(p: Suelta, l: Lugar): boolean {
+    const usados = new Set([...this.fijas, ...this.piezas].filter((x) => x.lugar === l).map((x) => x.hueco)); let h = 0; while (usados.has(h)) h++;
+    if (h >= l.cupo) { this.hud.aviso('Acá no entra nada más.', 'mal', 2); this.d.son.error(); l.sacudir('mal'); return false; }
+    const i = this.activa; this.desligar(p); p.donde = 'lugar'; p.lugar = l; p.hueco = h; this.orden.push(p);
+    const s = l.hueco(h);
+    p.irA(l.nodo, new THREE.Vector3(s.x, s.y, s.z), giroY(s.giro), ESCALA, 0.26, 0.16, () => { this.d.son.encastrar(p.material); l.sacudir('bien'); this.jug.golpe(0.35); this.sombras = true; });
+    // sigue con otra igual, si queda
+    const otra = this.manos.findIndex((x) => x.datos.id === p.datos.id); this.activa = otra >= 0 ? otra : Math.min(i, this.manos.length - 1);
+    this.refrescar(); this.hizo('guardar'); return true;
+  }
+  private dejar() {
+    const p = this.manos[this.activa]; if (!p) return;
+    const r = this.ray.ray, q = new THREE.Vector3(); let mejor = 2.3, y = 0;
+    for (const a of this.def.apoyos) {
+      const t = (a.alto - r.origin.y) / r.direction.y; if (!(t > 0.3 && t < mejor)) continue;
+      r.at(t, q); if (Math.abs(q.x - a.x) < a.w / 2 - 0.05 && Math.abs(q.z - a.z) < a.d / 2 - 0.05) { mejor = t; y = a.alto; }
+    }
+    r.at(mejor, q);
+    if (y === 0) { const f = this.jug.frente, l = r.direction.y < -0.1 ? clamp((-r.origin.y / r.direction.y) * Math.hypot(r.direction.x, r.direction.z), 0.6, 1.8) : 1.1; q.set(this.jug.p.x + f.x * l, 0, this.jug.p.z + f.z * l); }
+    if (y === 0 && [...this.cajas, this.carroCaja].some((c) => q.x > c.x0 - 0.1 && q.x < c.x1 + 0.1 && q.z > c.z0 - 0.1 && q.z < c.z1 + 0.1)) q.set(this.jug.p.x, 0, this.jug.p.z);
+    q.y = y; this.tirar(p, q, 0.3); this.refrescar(); this.hizo('soltar');
+  }
+  private tirar(p: Suelta, q: THREE.Vector3, arco: number) {
+    this.desligar(p); p.donde = 'sala';
+    p.irA(this.escena, q, giroY(azar(0, 6.28)), ESCALA, 0.3 + arco * 0.35, arco, () => { this.d.son.soltarMesa(p.material, 0.8); this.sombras = true; });
+  }
+  private abrir(l: Lugar) { l.abrir(); this.verDentro(l, true); this.sonarMueble(l, true); this.sombras = true; this.hizo('abrir'); }
+  private cerrar(l: Lugar) {
+    l.cerrar(); this.sonarMueble(l, false); this.sombras = true; this.refrescar(); this.luego(0.7, () => { if (!l.abierto) this.verDentro(l, false); });
+    const dentro = this.piezas.filter((p) => p.lugar === l);
+    if (this.aj.revisa === 'final') { if (!this.faltanEn(l)) this.regalar(l); this.anotar(); } else if (dentro.length) this.luego(0.42, () => this.revisar(l));
+    this.hizo('cerrar');
+  }
+  /** Contra reloj, cada lugar completo devuelve unos segundos, una sola vez. */
+  private regalar(l: Lugar) {
+    if (this.aj.meta !== 'tiempo' || this.premiados.has(l) || !this.pendientes.has(l)) return;
+    this.premiados.add(l); this.resto += REGALO; this.hud.suma(`+${REGALO} s`);
+  }
+  /** Suma una pieza bien guardada, una sola vez. */
+  private contar(p: Suelta) {
+    if (this.contadas.has(p)) return 0;
+    this.contadas.add(p); this.racha++; this.rachaMax = Math.max(this.rachaMax, this.racha); const n = puntosPieza(this.racha); this.puntos += n; return n;
+  }
+  private fallar(n: number) { this.fallos += n; this.racha = 0; this.puntos = Math.max(0, this.puntos + PUNTOS.mal * n); }
+  private revisar(l: Lugar) {
+    if (l.abierto || l.sellado || this.estado !== 'jugando') return;
+    const dentro = this.orden.filter((p) => p.lugar === l), mal = dentro.filter((p) => !acepta(p.datos, l.def));
+    let suma = 0; for (const p of dentro) if (!mal.includes(p)) suma += this.contar(p);
+    if (mal.length) {
+      this.fallar(mal.length); l.abrir(); this.verDentro(l, true); this.sonarMueble(l, true); l.sacudir('mal'); this.d.son.error(); if (this.aj.meta === 'puntaje') this.hud.suma(String(PUNTOS.mal * mal.length), true);
+      mal.forEach((p, k) => this.luego(0.22 + k * 0.13, () => { if (p.lugar !== l) return; const q = l.frente(); q.x += azar(-0.35, 0.35); q.z += azar(-0.35, 0.35); this.tirar(p, q, 0.75); this.refrescar(); }));
+      const p = mal[0], quien = this.aj.nombreMano ? this.nombre(p.datos) : 'La que saltó';
+      this.hud.aviso(`Acá no va. ${quien}: ${p.datos.nombre === l.def.pide.nombre && p.datos.lado ? 'es del otro lado del cuerpo.' : minuscula(p.datos.pistas[1])}`, 'mal', 7);
+      return;
+    }
+    const n = this.faltanEn(l); if (suma && this.aj.meta === 'puntaje') this.hud.suma('+' + (suma + (n ? 0 : PUNTOS.lugar)));
+    if (n > 0) { this.d.son.nota(1); this.hud.aviso(`Está bien. Todavía ${n === 1 ? 'falta 1' : 'faltan ' + n}.`, 'pista', 3); this.anotar(); return; }
+    this.puntos += PUNTOS.lugar; this.regalar(l);
+    const c = this.centro(l); l.sellar(true); this.d.son.sello(); this.d.son.nota(this.selladas++ % 12); this.fx.marcar(c.clone().divideScalar(ESCALA), 'bien'); this.fx.papelitos(c.divideScalar(ESCALA), 16, 0.8); this.fx.sacudir(0.2);
+    this.sombras = true; this.refrescar(); this.anotar();
+    if ([...this.pendientes].every((x) => x.sellado)) this.terminar();
+  }
+  private selladas = 0;
+  private faltanEn(l: Lugar): number { return Math.max(0, l.cupo - [...this.fijas, ...this.piezas].filter((p) => p.lugar === l).length); }
+  private centro(l: Lugar) { const c = new THREE.Vector3(); new THREE.Box3().setFromObject(l.blancos[0]).getCenter(c); return c; }
+  private sonarMueble(l: Lugar, abre: boolean) {
+    const s = this.d.son, t = l.mueble.def.tipo;
+    if (t === 'heladera') s.heladera(abre); else if (t === 'vitrina') s.vidrio(abre); else if (abre) s.cajonDesliza(true); else { s.cajonDesliza(false); this.luego(0.2, () => s.cajonCierra()); }
+  }
+  private firmar() {
+    const sueltas = this.piezas.filter((p) => p.donde !== 'lugar').length;
+    if (this.aj.revisa === 'cerrar' && !sueltas) { this.hud.aviso('Está todo guardado. Falta cerrar los lugares que quedaron abiertos.', 'pista', 5); return; }
+    this.soltarMouse();
+    this.hud.confirmar(sueltas ? `${sueltas === 1 ? 'Queda 1 pieza' : `Quedan ${sueltas} piezas`} sin guardar. ¿Firmás igual?` : '¿Firmás el fin del turno? Se va a revisar todo.', () => this.terminar());
+  }
+  private terminar() {
+    if (this.estado !== 'jugando') return;
+    if (this.paso !== null) this.terminarTutorial('Lo esencial ya lo sabés. El resto está en la pausa.');
+    this.estado = 'cierre'; this.jug.carro = null; this.flecha.visible = false; this.d.son.ruedas(0); this.hud.mira('nada', null); this.hud.teclas([]);
+    let k = 0;
+    for (const l of this.lugares) {
+      const dentro = this.piezas.filter((p) => p.lugar === l); if (l.abierto) l.cerrar();
+      if (this.aj.revisa === 'final' && !l.sellado && dentro.length && dentro.every((p) => acepta(p.datos, l.def))) this.luego(0.5 + k * 0.13, ((n) => () => { l.sellar(true); this.d.son.nota(n); this.sombras = true; })(k++));
+    }
+    if (this.aj.revisa === 'final') for (const p of this.orden) if (acepta(p.datos, p.lugar!.def)) this.contar(p); else this.fallarFinal();
+    if (this.aj.revisa === 'final') this.puntos += PUNTOS.lugar * [...this.pendientes].filter((l) => { const d = this.piezas.filter((p) => p.lugar === l); return !this.faltanEn(l) && d.every((p) => acepta(p.datos, l.def)); }).length;
+    if (this.seAcabo) this.luego(0.4, () => { this.d.son.error(); this.hud.aviso('Se acabó el tiempo.', 'mal', 3); });
+    else this.luego(0.9 + k * 0.13, () => { this.d.son.victoria(); this.d.son.cotillon(); const f = this.jug.frente; this.fx.papelitos(this.jug.p.clone().addScaledVector(f, 1.8).setY(1.5).divideScalar(ESCALA), 70, 1); });
+    this.luego(2.6 + k * 0.13, () => this.resultado());
+  }
+  /** En la revisión final los errores ya bajan la nota: acá solo cortan la racha y restan puntos. */
+  private fallarFinal() { this.racha = 0; this.puntos = Math.max(0, this.puntos + PUNTOS.mal); }
+  private resultado() {
+    const t = this.turno, p = this.save, n = this.nivelJuego, meta = this.aj.meta, malas = errores(this.piezas.map((p) => ({ pieza: p.datos, en: p.lugar?.def ?? null })), lugaresDe(this.def));
+    // al cerrar, cada rechazo pesa la mitad, porque se pudo corregir
+    const nota = notaTurno(this.piezas.length, malas.length + this.fallos * 0.5, this.pistas), previa = p.turnos[t.id], nuevas = this.hallados.filter((r) => !p.rastros.includes(r.id));
+    const h = this.seAcabo ? nuevas.length : horas(nota, n, nuevas.length, !!previa || !!t.libre, this.aj.cantidad);
+    const puntos = puntosFinales(this.puntos + this.pistas * PUNTOS.pista, meta === 'tiempo' && !this.seAcabo ? this.resto : 0, n), cual = meta === 'tiempo' ? 'tiempo' : 'puntos', antes = previa?.[cual] ?? null, record = meta !== 'tranquilo' && !t.libre && !this.seAcabo && puntos > (antes ?? 0);
+    const i = TURNOS.indexOf(t), sig = t.libre ? undefined : TURNOS[i + 1], abre = !previa && !p.libre && !this.seAcabo && sig && sig.sala !== t.sala ? SALAS.find((s) => s.id === sig.sala)!.nombre : null;
+    if (!t.libre && !this.seAcabo) {
+      const mejor = !previa || n > (previa.nivel ?? 1) || (n === previa.nivel && nota >= previa.nota);
+      p.turnos[t.id] = { ...(mejor ? { ...previa, nota, dificil: n === 3, nivel: n } : previa!), ...(record ? { [cual]: puntos } : {}) };
+    }
+    p.horas += h; for (const r of nuevas) p.rastros.push(r.id);
+    const bien = new Set(this.piezas.filter((x) => x.lugar && acepta(x.datos, x.lugar.def)).map((x) => x.datos.id));
+    for (const id of bien) if (!this.d.partida.fichas.includes(id)) this.d.partida.fichas.push(id);
+    const r = { turno: t, ajustes: this.aj, nivel: n, meta, nota, segundos: Math.round(this.segundos), guardadas: this.piezas.length - malas.length, total: this.piezas.length, pistas: this.pistas, rechazos: this.fallos, rachaMax: this.rachaMax, puntos, antes, record, seAcabo: this.seAcabo, errores: malas, horasGanadas: h, rastros: this.hallados, abreSala: abre, haySiguiente: !this.seAcabo && !!sig && abierto(p, i + 1), logros: [] as string[] };
+    r.logros = premiar({ r, p, bien, usoCarro: this.usoCarro, sobra: meta === 'tiempo' ? this.resto : 0 });
+    this.d.guardar(); this.estado = 'fuera'; this.soltarMouse(); this.manosG.visible = false; this.hud.jugando(false);
+    this.hud.resultado(r);
+  }
+  private pista() {
+    if (this.aj.pistas === 'no') { this.hud.aviso('En esta partida no hay pistas.', 'pista', 3); return; }
+    const p = this.examen?.p ?? this.manos[this.activa] ?? (this.blanco?.que === 'pieza' ? this.blanco.p : undefined);
+    if (!p) { this.hud.aviso('Agarrá o mirá una pieza y pedí la pista de nuevo.', 'pista', 3); return; }
+    const id = p.datos.id, k = this.pistasDe.get(id) ?? 0, n = this.aj.nombreMano ? p.datos.nombre : 'Esta';
+    this.pistasDe.set(id, k + 1); if (k < 3) this.cobrarPista(); this.d.son.pista();
+    const l = this.lugares.find((x) => acepta(p.datos, x.def))!;
+    this.hud.aviso(k < 2 ? `${n}: ${minuscula(p.datos.pistas[k])}` : `${n} va en «${l.def.rotulo}», en el mueble ${l.mueble.def.cartel}.`, 'pista', 8); this.hizo('pista');
+  }
+  private cobrarPista() { if (this.aj.pistas === 'cuestan') this.pistas++; }
+  private usarCarro() {
+    if (this.jug.carro) { this.jug.carro = null; this.d.son.ruedas(0); this.cajaCarro(); this.d.son.soltarMesa('hueso', 0.7); this.sombras = true; }
+    else { const g = this.carro!, a = Math.atan2(this.jug.p.x - g.position.x, this.jug.p.z - g.position.z); g.rotation.y = a; this.jug.carro = { grupo: g, yaw: a, v: 0 }; this.usoCarro = true; this.jug.yaw = Math.round((this.jug.yaw - a) / (Math.PI * 2)) * Math.PI * 2 + a; this.d.son.cajonDesliza(true); this.hizo('empujar'); }
+    this.refrescar();
+  }
+  private leer(o: Olvido) {
+    this.olvidos = this.olvidos.filter((x) => x !== o); this.hallados.push(o.def); o.o.removeFromParent(); this.sombras = true;
+    this.d.son.papel(); this.soltarMouse(); this.hud.rastro(o.def);
+  }
+  /** E o clic sobre lo que se está mirando. Devuelve qué hizo, para poder repetirlo si sigue apretado. */
+  private actuar(repite: boolean): string | null {
+    const b = this.blanco, act = this.manos[this.activa], sigue = (g: string) => !repite || this.gesto === g;
+    if (!b) {
+      if (repite || this.con !== 'e') return null;
+      // E sin apuntar a nada: suelta lo que se lleva, o el carrito
+      if (act) { this.dejar(); return 'soltar'; }
+      if (this.jug.carro) this.usarCarro();
+      return null;
+    }
+    if (b.que === 'pieza' && b.p.donde !== 'carrito') {
+      const p = b.p, l = p.lugar;
+      if (l && act) return this.meter(act, l, repite);
+      return sigue('agarrar') && (this.jug.carro ? this.aCarro(p) : this.aManos(p)) ? 'agarrar' : null;
+    }
+    if (b.que === 'lugar') {
+      if (b.l.sellado) { if (!repite) this.d.son.hover(); return null; }
+      if (!b.l.abierto) { if (repite) return null; this.abrir(b.l); return 'abrir'; }
+      if (act) return this.meter(act, b.l, repite);
+      if (repite) return null;
+      this.cerrar(b.l); return 'cerrar';
+    }
+    if (b.que === 'carrito' || b.que === 'pieza') {
+      if (act) return sigue('cargar') && this.aCarro(act) ? 'cargar' : null;
+      if (repite && this.gesto !== 'agarrar') return null;
+      if (b.que === 'pieza' && !this.jug.carro) return this.aManos(b.p) ? 'agarrar' : null;
+      if (!repite) this.usarCarro();
+      return null;
+    }
+    if (repite) return null;
+    if (b.que === 'maniqui') this.abrirCuaderno(b.id);
+    else if (b.que === 'rastro') this.leer(b.r);
+    else if (b.que === 'hub') this.usarHub(b.q);
+    else if (b.que === 'planilla' || b.que === 'puerta') this.firmar();
+    else if (b.que === 'perdidos') this.hud.aviso(this.hallados.length ? `Objetos perdidos: ${this.hallados.map((r) => minuscula(r.titulo)).join(', ')}.` : 'La caja de objetos perdidos está vacía.', 'pista', 4);
+    return null;
+  }
+  /** Guarda en un lugar abierto; si ya no entra nada, lo cierra. */
+  private meter(p: Suelta, l: Lugar, repite: boolean): string | null {
+    const g = 'guardar ' + p.datos.id;
+    if (!this.faltanEn(l)) { if (repite) return null; this.cerrar(l); return 'cerrar'; }
+    return (!repite || this.gesto === g) && this.guardarEn(p, l) ? g : null;
+  }
+  /** F: cerrar con las manos ocupadas, o tomar y dejar el carrito. */
+  private segunda() {
+    const b = this.blanco, l = b?.que === 'lugar' ? b.l : b?.que === 'pieza' ? b.p.lugar : null;
+    if (l) { if (l.sellado) return; if (l.abierto) this.cerrar(l); else this.abrir(l); }
+    else if (this.jug.carro || b?.que === 'carrito' || (b?.que === 'pieza' && b.p.donde === 'carrito')) this.usarCarro();
+  }
+  private usarHub(q: CosaHub) {
+    if (q === 'cuaderno') this.abrirCuaderno(undefined, true);
+    else if (q === 'pizarron') this.abrirMapa();
+    else if (q === 'logros') { this.soltarMouse(); this.d.son.papel(); this.hud.logros(); }
+    else { this.musicaSi = !this.musicaSi; this.d.son.musica(this.musicaSi); this.d.son.encastrar('hueso'); this.hud.aviso(this.musicaSi ? 'Radio prendida.' : 'Radio apagada.', 'pista', 2); }
+  }
+  private abrirMapa() { const j = this.jug.p; this.soltarMouse(); this.d.son.papel(); this.hud.plano(this.faltantes(), { x: j.x, z: j.z, yaw: this.jug.yaw }); this.hizo('mapa'); }
+  private sacar() {
+    const b = this.blanco; if (b?.que === 'pieza' && b.p.donde !== 'sala') this.aManos(b.p); else if (b?.que === 'carrito') this.deCarro();
+  }
+  /** La pieza del carrito que se está mirando o, si no, la última que se cargó. */
+  private deCarro(): boolean {
+    const b = this.blanco, p = b?.que === 'pieza' && b.p.donde === 'carrito' ? b.p : this.enCarro[this.enCarro.length - 1]; return !!p && this.aManos(p);
+  }
+
+  // ---------- dónde se apoya lo que se lleva ----------
+  private sitioMano(i: number, activa: boolean) {
+    if (activa) return { p: new THREE.Vector3(0.36, -0.29, -0.8), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0.75, 0.35 + Math.sin(this.hora * 0.9) * 0.06, 0)), s: ESCALA * 0.82 };
+    // no se dibujan las manos: el resto espera fuera de cuadro, y se ve en la barra de abajo
+    return { p: new THREE.Vector3(-0.1 + (i % 4) * 0.07, -0.95, -0.8), q: new THREE.Quaternion(), s: ESCALA * 0.5 };
+  }
+  private sitioCarro(i: number, p: Suelta) {
+    const porBandeja = Math.ceil(this.cupoCarro / 2), alta = i < porBandeja, j = alta ? i : i - porBandeja, cols = 3, filas = 4, capa = Math.floor(j / (cols * filas)), k = j % (cols * filas), s = Math.min(1, 0.36 / Math.max(p.tam.x, p.tam.z));
+    return { p: new THREE.Vector3(((k % cols) - 1) * 0.175, (alta ? 0.795 : 0.335) + capa * 0.12 + Math.floor(k / cols) % 2 * 0.004, 0.3 - Math.floor(k / cols) * 0.2), q: giroY(0.25 * ((k % 3) - 1)), s: ESCALA * s };
+  }
+
+  // ---------- mirar ----------
+  private buscar(): Blanco | null {
+    this.cam.updateMatrixWorld(); this.ray.setFromCamera(MITAD, this.cam); this.ray.far = ALCANCE;
+    const r = this.ray.ray; let mejor: Blanco | null = null, t = ALCANCE;
+    const probar = (d: number, b: () => Blanco) => { if (d < t) { t = d; mejor = b(); } };
+    const L = this.ray.intersectObjects(this.lugares.flatMap((l) => (l.mueble.grupo.position.distanceTo(this.jug.p) < 5 ? l.blancos : [])), false)[0];
+    if (L) probar(L.distance, () => ({ que: 'lugar', l: L.object.userData.lugar as Lugar }));
+    if (this.carro) { const h = this.ray.intersectObject(this.carro, true).find((x) => !x.object.userData.pieza && !this.enCarro.some((p) => p.nodo === x.object.parent)); if (h) probar(h.distance, () => ({ que: 'carrito' })); }
+    for (const [que, o] of [['planilla', this.sala!.planilla], ['puerta', this.sala!.puerta], ['perdidos', this.sala!.perdidos]] as const) { const h = this.ray.intersectObject(o, true)[0]; if (h) probar(h.distance, () => ({ que })); }
+    if (this.maniqui && this.maniqui.grupo.position.distanceTo(this.jug.p) < 4) { const h = this.maniqui.apuntar(this.ray); if (h) probar(h.d, () => ({ que: 'maniqui', id: h.id })); }
+    { const h = this.hub?.apuntar(this.ray); if (h) probar(h.d, () => ({ que: 'hub', q: h.que })); }
+    const q = new THREE.Vector3();
+    for (const o of this.olvidos) if (r.intersectBox(o.caja, q)) probar(q.distanceTo(r.origin), () => ({ que: 'rastro', r: o }));
+    // las piezas ganan los empates: están apoyadas sobre lo demás
+    let tp = Infinity, cerca: Suelta | null = null;
+    for (const p of this.piezas) {
+      if (p.donde === 'manos' || p.viajando || p === this.examen?.p || (p.lugar && !p.lugar.abierto)) continue;
+      const w = p.nodo.getWorldPosition(q); if (w.distanceToSquared(r.origin) > (ALCANCE + 0.5) ** 2) continue;
+      const d = p.alcance(r, 0.018 + 0.012 * w.distanceTo(r.origin)); if (d < tp) { tp = d; cerca = p; }
+    }
+    // el fondo de un cajón o de una heladera queda lejos del frente, así que ahí se da más margen
+    const b = mejor as Blanco | null, dentro = b?.que === 'lugar' && cerca && (cerca as Suelta).lugar === b.l;
+    if (cerca && tp < ALCANCE && tp < t + (dentro ? 0.9 : 0.28)) return { que: 'pieza', p: cerca };
+    return mejor;
+  }
+  private resaltada: Suelta | null = null;
+  private mirado: Lugar | null = null;
+  private guiar() {
+    this.hud.libre(this.enJuego && this.tuvoMouse && !this.atrapado && !this.arrastra);
+    const juega = this.enJuego && !this.examen; this.blanco = juega ? this.buscar() : null;
+    const b = this.blanco, p = b?.que === 'pieza' ? b.p : null, l = b?.que === 'lugar' ? b.l : p?.lugar ?? null, act = this.manos[this.activa];
+    if (p !== this.resaltada) { this.resaltada?.resaltar(false); this.resaltada = p; if (p) this.d.son.hover(); }
+    p?.resaltar(!(act && p.donde !== 'sala'));
+    this.maniqui?.resaltar(b?.que === 'maniqui' ? b.id : null); this.hub?.resaltar(b?.que === 'hub' ? b.q : null);
+    if (l !== this.mirado) { this.mirado?.mirar(false); this.mirado = l; l?.mirar(true); }
+    this.apuntarFlecha(act);
+    if (!juega) { if (this.estado === 'jugando') { this.hud.mira('nada', null); this.hud.teclas(this.examen ? this.filtrar([['girar', 'Mouse', 'girar'], ['pista', 'H', 'pista']]) : []); } return; }
+    let tipo: TipoMira = 'nada', n: string | null = null, latin = ''; const T: [string, string, string][] = [];
+    if (l) {
+      const f = this.faltanEn(l), cuenta = l.abierto || this.nivelDe('lector') || l.mueble.def.tipo !== 'cajonera';
+      n = l.def.rotulo + (l.sellado ? ', completo' : cuenta ? ` (${l.cupo - f} de ${l.cupo})` : '');
+      if (l.sellado) { /* no se abre más */ } else if (!l.abierto) { tipo = 'abrir'; T.push(['abrir', 'E', 'abrir']); }
+      else if (act) {
+        if (f) { tipo = 'guardar'; T.push(['guardar', 'E', 'guardar'], ['cerrarF', 'F', 'cerrar']); } else { tipo = 'cerrar'; T.push(['cerrar', 'E', 'cerrar']); }
+        if (p) T.push(['sacar', 'R', 'sacar']);
+      } else if (p) { tipo = 'agarrar'; n = this.aj.nombreMirada ? this.nombre(p.datos) : n; T.push(['agarrar', 'E', 'sacar'], ['cerrarF', 'F', 'cerrar']); } else { tipo = 'cerrar'; T.push(['cerrar', 'E', 'cerrar']); }
+    } else if (b?.que === 'carrito' || p?.donde === 'carrito') {
+      n = p && !act && this.aj.nombreMirada ? this.nombre(p.datos) : `Carrito (${this.enCarro.length} de ${this.cupoCarro})`;
+      if (act) { tipo = 'guardar'; T.push(['cargar', 'E', 'cargar'], ['empujar', 'F', this.jug.carro ? 'soltar el carrito' : 'empujar']); if (this.enCarro.length) T.push(['sacar', 'R', 'sacar']); }
+      else if (p && !this.jug.carro) { tipo = 'agarrar'; T.push(['agarrar', 'E', 'agarrar'], ['empujar', 'F', 'empujar']); }
+      else { tipo = 'usar'; T.push(['empujar', 'E', this.jug.carro ? 'soltar el carrito' : 'empujar']); }
+    } else if (p) {
+      const lleno = this.jug.carro ? this.enCarro.length >= this.cupoCarro : this.manos.length >= this.cupoManos;
+      if (this.aj.nombreMirada) { n = this.nombre(p.datos); latin = p.datos.latin; }
+      tipo = lleno ? 'lleno' : 'agarrar'; T.push(['agarrar', 'E', this.jug.carro ? 'al carrito' : 'agarrar'], ['cerca', 'Clic derecho', 'mirar de cerca']);
+    } else if (b?.que === 'rastro') { tipo = 'usar'; n = b.r.def.titulo; T.push(['leer', 'E', 'mirar']); }
+    else if (b?.que === 'planilla' || b?.que === 'puerta') { tipo = 'usar'; n = b.que === 'puerta' ? 'Terminar el turno' : 'Planilla: firmar y terminar'; }
+    else if (b?.que === 'perdidos') { tipo = 'usar'; n = 'Objetos perdidos'; }
+    else if (b?.que === 'maniqui') { const d = PIEZA.get(b.id)!; tipo = 'usar'; n = conLado(d); latin = d.latin; T.push(['ficha', 'E', 'ver la ficha']); }
+    else if (b?.que === 'hub') { tipo = 'usar'; n = b.q === 'cuaderno' ? this.cartelCuaderno(act) : { pizarron: 'Mapa de la sala', radio: this.musicaSi ? 'Apagar la radio' : 'Prender la radio', logros: 'Tus logros' }[b.q]; }
+    if (!b && act) { T.push(['soltar', 'Q', 'soltar']); if (this.manos.length > 1) T.push(['elegir', 'Rueda', 'elegir']); }
+    else if (!b && this.jug.carro) T.push(['empujar', 'E', 'soltar el carrito']);
+    this.hud.mira(tipo, n, latin); this.hud.teclas(this.filtrar(T));
+  }
+  /** Los carteles de teclas salen solo hasta que se aprenden, salvo que se pidan siempre. */
+  private filtrar(T: [string, string, string][]): Tecla[] {
+    const c = this.save.carteles; if (c === 'nunca') return [];
+    return T.filter(([k]) => c === 'siempre' || (this.save.sabe[k === 'cerrarF' ? 'cerrar' : k] ?? 0) < ALLA).map(([, tecla, texto]) => ({ tecla, texto }));
+  }
+  private cartelCuaderno(act?: Suelta) {
+    if (!act) return 'Tu cuaderno';
+    return this.aj.nombreMano || this.aj.pistas === 'libres' ? 'Cuaderno: buscar esta pieza' : this.puedeBuscar ? 'Cuaderno: buscar esta pieza (cuenta como pista)' : 'Tu cuaderno';
+  }
+  private get puedeBuscar() { return this.aj.nombreMano || this.aj.pistas === 'libres' || (this.aj.pistas === 'cuestan' && this.nivelJuego < 3); }
+  /** Con una pieza a la vista se abre en su página, si se le puede ver el nombre. En el escritorio también se puede buscar a cambio de una pista. */
+  private abrirCuaderno(id?: string, enEscritorio = false) {
+    const act = this.manos[this.activa];
+    if (!id && enEscritorio && act && this.puedeBuscar) { id = act.datos.id; if (!this.aj.nombreMano) this.cobrarPista(); }
+    if (!id && !enEscritorio) { const p = this.blanco?.que === 'pieza' ? this.blanco.p : null; id = p && this.aj.nombreMirada ? p.datos.id : act && this.aj.nombreMano ? act.datos.id : undefined; }
+    this.soltarMouse(); this.d.son.papel(); this.hud.cuaderno(id); this.hizo('cuaderno');
+  }
+
+  // ---------- la flecha de ayuda ----------
+  private armarFlecha() {
+    const m = new THREE.MeshBasicMaterial({ color: '#d8323f', depthTest: false, transparent: true, opacity: 0.92, toneMapped: false }), b = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true, toneMapped: false });
+    for (const [k, mat] of [[1.22, b], [1, m]] as const) {
+      const punta = new THREE.Mesh(new THREE.ConeGeometry(0.075 * k, 0.12 * k, 20), mat), palo = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * (k * 1.25 - 0.25), 0.03 * (k * 1.25 - 0.25), 0.13 * k, 14), mat);
+      punta.position.y = 0.06; palo.position.y = 0.18; punta.rotation.x = Math.PI; for (const o of [punta, palo]) { o.renderOrder = k > 1 ? 20 : 21; this.flecha.add(o); }
+    }
+    this.flecha.visible = false;
+  }
+  private apuntarFlecha(act?: Suelta) {
+    const pide = this.paso !== null && ['abrir', 'guardar'].includes(PASOS[this.paso].id), l = this.enJuego && act && (this.aj.guia || pide) ? this.destino(act) : undefined;
+    this.hud.marcarMueble(l ? l.mueble.def.id : null); this.flecha.visible = !!l; if (!l) return;
+    const c = this.centro(l), g = (l.mueble.def.giro * Math.PI) / 2; c.x += Math.sin(g) * 0.16; c.z += Math.cos(g) * 0.16;
+    this.flecha.position.copy(c); this.flecha.position.y += 0.1 + Math.abs(Math.sin(this.hora * 3.4)) * 0.07;
+  }
+  private examinar() {
+    const b = this.blanco, p = b?.que === 'pieza' ? b.p : this.manos[this.activa]; if (!p || p.viajando || this.examen) return;
+    this.examen = { p, de: p.donde, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(1.15, 0, 0)) };
+    const w = p.nodo.getWorldPosition(new THREE.Vector3()), q = p.nodo.getWorldQuaternion(new THREE.Quaternion());
+    p.nodo.userData.vuelve = { padre: p.nodo.parent, p: p.nodo.position.clone(), q: p.nodo.quaternion.clone(), s: p.nodo.scale.x, w, qw: q };
+    p.resaltar(false); p.cerca(true); this.sombras = true;
+    const m = Math.max(p.tam.x, p.tam.y, p.tam.z); p.irA(this.manosG, new THREE.Vector3(0, -0.02, -0.95), this.examen.q, (ESCALA * 0.5) / m, 0.22, 0.05);
+    this.d.son.girar(); this.hizo('cerca'); if (this.aj.nombreMano || this.aj.nombreMirada) this.hud.aviso(`${this.nombre(p.datos)}, ${p.datos.latin}. ${p.datos.dato}`, 'pista', 6);
+  }
+  private dejarExamen() {
+    const e = this.examen; if (!e) return; this.examen = null;
+    const v = e.p.nodo.userData.vuelve as { padre: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion; s: number };
+    if (e.de !== 'manos') e.p.cerca(false);
+    e.p.irA(v.padre, v.p, v.q, v.s, 0.24, 0.05, () => { this.sombras = true; }); this.d.son.agarrar(e.p.material);
+  }
+
+  // ---------- entrada ----------
+  private atrapar() { try { void Promise.resolve(this.d.lienzo.requestPointerLock()).catch(() => {}); } catch { /* sin captura se mira arrastrando */ } }
+  private soltarMouse() { this.apretado = false; this.jug.teclas.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
+  private escuchar() {
+    const l = this.d.lienzo;
+    addEventListener('resize', () => { if (this.vivo) this.tamano(); });
+    document.addEventListener('pointerlockchange', () => {
+      const si = document.pointerLockElement === l, tenia = this.atrapado; this.atrapado = si; if (si) this.tuvoMouse = true;
+      if (this.vivo && tenia && !si && this.enJuego) { this.dejarExamen(); this.jug.teclas.clear(); this.apretado = false; }
+    });
+    addEventListener('blur', () => { this.jug.teclas.clear(); this.apretado = false; });
+    l.addEventListener('pointerdown', (e) => {
+      if (this.vivo && this.estado === 'cine') { this.jugar(); return; }
+      if (!this.vivo || !this.enJuego) return;
+      this.d.son.iniciar();
+      if (!this.atrapado && e.isTrusted) { this.atrapar(); this.arrastra = true; }
+      if (e.button === 2) { this.examinar(); return; }
+      if (!e.button) this.principal('clic');
+    });
+    addEventListener('pointerup', (e) => { if (!this.vivo) return; this.arrastra = false; if (e.button === 2) this.dejarExamen(); else if (this.con === 'clic') this.apretado = false; });
+    addEventListener('mousemove', (e) => {
+      if (!this.vivo || !this.enJuego || !(this.atrapado || this.arrastra)) return;
+      // algunos navegadores mandan saltos enormes al recuperar el mouse
+      const dx = clamp(e.movementX, -250, 250), dy = clamp(e.movementY, -250, 250);
+      if (this.examen) this.examen.q.premultiply(giroY(dx * 0.008)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.008)); else this.jug.mirar(dx, dy);
+    });
+    l.addEventListener('wheel', (e) => {
+      if (!this.vivo || !this.enJuego || this.manos.length < 2) return;
+      this.activa = (this.activa + (e.deltaY > 0 ? 1 : -1) + this.manos.length) % this.manos.length; this.d.son.hover(); this.refrescar(); this.hizo('elegir');
+    }, { passive: true });
+    addEventListener('keydown', (e) => {
+      if (this.vivo && this.estado === 'cine' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.jugar(); return; }
+      if (!this.vivo || !this.enJuego || e.ctrlKey || e.metaKey) return;
+      const k = e.key.toLowerCase(); this.jug.teclas.add(k); if (k.startsWith('arrow') || k === ' ' || k === 'tab') e.preventDefault();
+      if (e.repeat) return;
+      if (k === 'e') this.principal('e'); else if (this.examen && k !== 'h') return;
+      else if (k === 'q') this.dejar(); else if (k === 'f') this.segunda(); else if (k === 'r') this.sacar(); else if (k === 'c') this.abrirCuaderno(); else if (k === 'm') this.abrirMapa(); else if (k === 'h') this.pista();
+      else if (k === 't' && this.paso !== null) this.terminarTutorial('Tutorial salteado. Se puede repetir desde la pausa.');
+      else if (/^(Digit|Numpad)\d$/.test(e.code)) { const i = (+e.code.slice(-1) + 9) % 10; if (i < this.manos.length && i !== this.activa) { this.activa = i; this.d.son.hover(); this.refrescar(); this.hizo('elegir'); } }
+      else if (k === 'escape' && !this.atrapado) this.hud.pausa();
+    });
+    addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); this.jug.teclas.delete(k); if (k === 'e' && this.con === 'e') this.apretado = false; });
+  }
+  private principal(con: 'e' | 'clic') {
+    if (this.examen) return;
+    this.con = con; this.guiar(); this.gesto = this.actuar(false); this.apretado = !!this.gesto; this.repetir = 0.32;
+  }
+
+  // ---------- bucle ----------
+  private tamano() {
+    const pr = Math.min(devicePixelRatio, this.nivel ? 1 : 1.75) * (this.nivel > 1 ? 0.75 : 1); this.d.r.setPixelRatio(pr); this.d.r.setSize(innerWidth, innerHeight, false); this.post.tam(innerWidth, innerHeight, pr);
+    this.cam.aspect = innerWidth / innerHeight; this.cam.fov = this.cam.aspect < 1.5 ? 74 : 68; this.cam.updateProjectionMatrix();
+  }
+  /** 0: todo; 1: sin efectos de pantalla ni aire; 2: además, menos resolución. */
+  private aplicarCalidad(n: number) {
+    this.nivel = n; const alta = n === 0; if (this.post.alta !== alta) { this.post.alta = alta; this.sala?.calidad(alta); this.sombras = true; }
+    this.tamano();
+  }
+  /** Si la compu no llega baja un escalón, y si eso no ayudó lo deshace: el problema era otro. */
+  private cuidar(real: number) {
+    const v = this.ritmo;
+    if (!this.enJuego || !this.automatica || document.hidden || !document.hasFocus() || real > 0.2) { v.t = -0.6; v.n = 0; return; }
+    v.t += real; if (v.t <= 0) return;
+    v.n++; if (v.t < 3) return;
+    const medio = v.t / v.n; v.t = -0.6; v.n = 0;
+    if (v.antes) { if (medio > v.antes * 0.87) { this.aplicarCalidad(this.nivel - 1); this.automatica = false; } v.antes = 0; }
+    else if (medio > 1 / 40 && this.nivel < 2) { v.antes = medio; this.aplicarCalidad(this.nivel + 1); }
+  }
+  private cuadro(t: number) {
+    const real = Math.min(0.25, (t - this.antes) / 1000); this.antes = t; if (real <= 0) return;
+    this.cuidar(real);
+    const dt = Math.min(real, 1 / 15), n = Math.ceil(dt / (1 / 60)); for (let i = 0; i < n; i++) this.avanzar(dt / n);
+    this.guiar(); this.pintar(dt);
+  }
+  private avanzar(dt: number) {
+    this.hora += dt;
+    if (this.agenda.length) { const ya = this.agenda.filter((a) => a.t <= this.hora); this.agenda = this.agenda.filter((a) => a.t > this.hora); for (const a of ya) a.f(); }
+    if (this.estado === 'cine') this.presentar(dt);
+    if (this.enJuego) {
+      this.segundos += dt; const x = this.jug.p.x, z = this.jug.p.z;
+      if (this.aj.meta === 'tiempo') { const a = Math.ceil(this.resto); this.resto = Math.max(0, this.resto - dt); if (this.resto < 10 && Math.ceil(this.resto) < a) this.d.son.hover(); if (!this.resto) { this.seAcabo = true; this.terminar(); return; } }
+      this.jug.avanzar(dt, this.jug.carro ? this.cajas : [...this.cajas, this.carroCaja], !this.examen);
+      if (this.paso === 0 && (this.andado += Math.hypot(this.jug.p.x - x, this.jug.p.z - z)) > 3) this.hizo('caminar');
+      if (this.apretado) { this.repetir -= dt; if (this.repetir <= 0) { this.repetir = 0.15; this.guiar(); if (!this.actuar(true) && this.gesto !== 'agarrar') this.apretado = false; } }
+    }
+    const c = this.jug.carro; if (c) { this.cajaCarro(); if (c.v > 0.05) this.sombras = true; this.d.son.ruedas(this.enJuego ? Math.min(1, c.v / 3) : 0); }
+    for (const p of this.piezas) if (p.paso(dt) && p.donde !== 'manos') this.sombras = true;
+    for (const m of this.muebles) m.paso(dt, this.hora);
+    this.manos.forEach((p, i) => { if (p === this.examen?.p) return; const s = this.sitioMano(i, i === this.activa); p.ajustar(s.p, s.q, s.s, dt); });
+    if (this.examen && !this.examen.p.viajando) this.examen.p.nodo.quaternion.copy(this.examen.q);
+    this.sala?.paso(dt, this.hora); this.hub?.paso(dt, this.hora, this.musicaSi && this.vivo); this.fx.paso(dt, this.hora);
+  }
+  /** La cámara recorre la sala y el desorden cae de a poco. */
+  private presentar(dt: number) {
+    const c = this.cine!; c.paso(dt); this.caido += dt;
+    while (this.lluvia.length && this.lluvia[0].t <= this.caido) {
+      const x = this.lluvia.shift()!; x.p.nodo.visible = true; x.p.nodo.position.y += 1.5;
+      x.p.irA(this.escena, x.q, giroY(x.giro), ESCALA, 0.34, 0, () => { if (this.hora - this.sono > 0.07) { this.sono = this.hora; this.d.son.soltarMesa(x.p.material, 0.45); } });
+    }
+    if (c.listo) this.jugar();
+  }
+  private caido = 0; private sono = 0;
+  private pintar(dt: number) {
+    if (this.cine) this.cine.poner(this.cam);
+    else if (this.estado === 'fuera') {
+      // de fondo del mapa, la sala se recorre sola muy despacio
+      const a = Math.sin(this.hora * 0.07) * 0.5; this.cam.position.set(Math.sin(a) * 2, 2.1, this.def.fondo / 2 - 1.6); this.cam.rotation.set(-0.13, a * 0.6, 0, 'YXZ');
+    } else this.jug.camara(this.cam, dt, false, this.fx.trauma, this.hora);
+    this.manosG.position.set(clamp(-this.jug.v.x * 0.0012, -0.01, 0.01), -Math.abs(this.jug.v.length()) * 0.0008, 0);
+    if (this.estado === 'jugando') { this.hud.yo(this.jug.p.x, this.jug.p.z, this.jug.yaw); this.hud.marcador(this.aj.meta, this.aj.meta === 'tiempo' ? this.resto : this.puntos, this.aj.revisa === 'final', this.racha); }
+    if (this.sombras) { this.d.r.shadowMap.needsUpdate = true; this.sombras = false; }
+    this.post.dibujar(this.hora, this.examen ? 0.7 : 0, 0);
+  }
+}

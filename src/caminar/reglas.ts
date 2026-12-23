@@ -1,0 +1,63 @@
+// Reglas puras del modo Depósito: no conocen la escena ni la interfaz.
+import { PIEZA, PIEZAS, conLado, type DatosPieza } from '../contenido/piezas';
+import { acepta as aceptaDef } from '../reglas/clasificar';
+import { FACTOR, PUNTOS, type Ajustes, type Nivel } from './ajustes';
+import type { DefLugar, DefSala, DefTurno, Resultado } from './tipos';
+
+export const acepta = (d: DatosPieza, l: DefLugar) => aceptaDef(d, l);
+export const lugaresDe = (s: { muebles: { lugares: DefLugar[] }[] }): DefLugar[] => s.muebles.flatMap((m) => m.lugares);
+/** El lugar de una pieza, o -1 si no tiene o si podría ir en más de uno. */
+export function lugarDe(p: DatosPieza, lugares: DefLugar[]): number {
+  let k = -1; for (let i = 0; i < lugares.length; i++) if (acepta(p, lugares[i])) { if (k >= 0) return -1; k = i; } return k;
+}
+
+export const TOPE = 14;
+/** Cuántas piezas sueltas trae el turno con esa cantidad. */
+export const cuantasPiezas = (t: DefTurno, cantidad: number) => Object.values(t.piezas).reduce((a, n) => a + cuanto(n, cantidad), 0);
+const cuanto = (n: number, c: number) => Math.min(TOPE, Math.max(1, Math.round(n * c)));
+
+export interface Armado {
+  sueltas: DatosPieza[];
+  /** Lo que ya está guardado en cada lugar. */
+  puestas: DatosPieza[][];
+  /** Huecos de cada lugar: exactamente las que ya están más las que faltan. */
+  cupos: number[];
+}
+/** Reparte el turno: qué queda tirado y qué ya está guardado. En cada lugar falta justo lo que está suelto. */
+export function armar(t: DefTurno, sala: DefSala, a: Pick<Ajustes, 'lados' | 'cantidad'>, azar: () => number = Math.random): Armado {
+  const lugares = lugaresDe(sala), sueltas: DatosPieza[] = [], entre = (n: number, m: number) => n + Math.floor(azar() * (m - n + 1));
+  for (const [id, n] of Object.entries(t.piezas)) {
+    const p = PIEZA.get(id); if (!p || lugarDe(p, lugares) < 0) continue;
+    // con todos los pares separados, las que el turno trae de un solo lado se reparten entre los dos
+    const par = a.lados === 'todos' && p.lado ? PIEZAS.find((q) => q.nombre === p.nombre && q !== p && !(q.id in t.piezas)) : undefined, m = cuanto(n, a.cantidad), otro = par ? Math.floor((m + entre(0, 1)) / 2) : 0;
+    for (let i = 0; i < m; i++) sueltas.push(par && i < otro ? par : p);
+  }
+  const puestas = lugares.map((l, i) => {
+    const faltan = sueltas.filter((p) => acepta(p, l)), sirven = PIEZAS.filter((p) => acepta(p, l) && lugarDe(p, lugares) === i && (a.lados === 'todos' || !p.espejo));
+    if (!sirven.length) return [];
+    const n = faltan.length ? entre(1, faltan.length > 9 ? 1 : 3) : entre(2, 4), deAhi = [...new Set(faltan)];
+    // si el lugar junta varias piezas distintas, se muestran varias
+    return Array.from({ length: n }, (_, k) => (sirven.length === 1 ? sirven[0] : (deAhi.length && k === 0 ? deAhi : sirven)[entre(0, (deAhi.length && k === 0 ? deAhi : sirven).length - 1)]));
+  });
+  return { sueltas, puestas, cupos: lugares.map((l, i) => puestas[i].length + sueltas.filter((p) => acepta(p, l)).length) };
+}
+
+export function notaTurno(total: number, mal: number, pistas: number): number {
+  if (!total) return 10;
+  return Math.max(4, Math.round((10 - (mal / total) * 14 - pistas * 0.2) * 2) / 2);
+}
+/** Horas de ayudantía que paga el turno. La primera vez paga entero; repetirlo, la mitad. */
+export function horas(nota: number, nivel: Nivel, rastros: number, repetido: boolean, cantidad = 1): number {
+  const h = Math.round((nota - 2) * [0.4, 0.6, 0.75, 1][nivel] * Math.min(1.25, 0.5 + cantidad / 2)) + rastros;
+  return Math.max(1, repetido ? Math.ceil(h / 2) : h);
+}
+/** Puntos de una pieza bien guardada, según cuántas seguidas van. */
+export const puntosPieza = (racha: number) => PUNTOS.pieza + Math.min(PUNTOS.rachaMax, Math.floor(racha / 3) * PUNTOS.racha);
+export const puntosFinales = (base: number, sobra: number, nivel: Nivel) => Math.max(0, Math.round((base + Math.max(0, Math.floor(sobra)) * PUNTOS.segundo) * FACTOR[nivel]));
+
+export function errores(estado: { pieza: DatosPieza; en: DefLugar | null }[], lugares: DefLugar[]): Resultado['errores'] {
+  return estado.filter((e) => !e.en || !acepta(e.pieza, e.en)).map((e) => ({
+    id: e.pieza.id, nombre: lugares.some((l) => l.pide.lado && l.pide.nombre === e.pieza.nombre) ? conLado(e.pieza) : e.pieza.nombre,
+    estaba: e.en ? e.en.rotulo : 'Sin guardar', iba: lugares.filter((l) => acepta(e.pieza, l)).map((l) => l.rotulo).join(' o '),
+  }));
+}

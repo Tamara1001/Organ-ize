@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>Piezas</title><body style="margin:0;background:#e9e4d8;font:12px sans-serif"><canvas id="c"></canvas><div id="t"></div>
+<script type="module">
+// ?muestra: mira arte/prueba.glb (lo que deja `npm run modelos utero,trompa`) desde seis lados
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { cargarModelos, MODELOS, materialPieza } from '/src/escena/modelos.ts';
+const q = new URLSearchParams(location.search), muestra = q.has('muestra'), M = new Map();
+if (muestra) { const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/arte/prueba.glb'); g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (!o.isMesh) return; const b = o.geometry, p = b.attributes.position, f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) f.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3); b.setAttribute('position', new THREE.BufferAttribute(f, 3)); b.applyMatrix4(o.matrixWorld); b.computeBoundingSphere(); for (let v = 0; v < 6; v++) M.set(o.name + ' ' + 'arriba,abajo,cerca,lejos,izq,der'.split(',')[v], b); }); }
+else { await cargarModelos(() => {}); for (const [i, g] of MODELOS) M.set(i, g); }
+const ids = [...M.keys()].filter((i) => !i.startsWith('deco')).slice(+(q.get('de') ?? 0), +(q.get('a') ?? 99));
+const N = +(q.get('n') ?? (muestra ? 6 : 10)), L = innerWidth / N, F = Math.ceil(ids.length / N), H = L * 0.92, r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, F * H); r.setScissorTest(true); r.setClearColor('#e9e4d8');
+const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(24, L / H, 0.01, 50); s.add(new THREE.HemisphereLight('#fff', '#a08a70', 1.8)); const d = new THREE.DirectionalLight('#fff', 2.4); d.position.set(-2, 4, 2); s.add(d);
+ids.forEach((id, i) => { const g = M.get(id), m = new THREE.Mesh(g, materialPieza(false)), b = g.boundingSphere; s.add(m); const D = b.radius * 5.2; k.position.copy(b.center).add(muestra ? new THREE.Vector3(...[[0, 1, 0.01], [0, -1, 0.01], [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]][i % 6]).multiplyScalar(D) : new THREE.Vector3(0, D * 0.93, D * 0.42)); k.lookAt(b.center);
+const x = (i % N) * L, y = (F - 1 - Math.floor(i / N)) * H; r.setViewport(x, y, L, H); r.setScissor(x, y, L, H); r.render(s, k); s.remove(m);
+const e = document.createElement('b'); e.textContent = id; e.style.cssText = `position:absolute;left:${x + 4}px;top:${Math.floor(i / N) * H + 2}px`; t.append(e); }); document.title = 'listo ' + ids.length;
+</script>

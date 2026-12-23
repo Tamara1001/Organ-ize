@@ -1,0 +1,1711 @@
+{
+  "femur_d": {
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Esfera lisa que encaja en el acetábulo; tiene un hoyuelo, la fóvea, para su ligamento."
+      },
+      {
+        "n": "Cuello",
+        "t": "Une la cabeza con la diáfisis en un ángulo cercano a 130° en el adulto."
+      },
+      {
+        "n": "Trocánter mayor",
+        "t": "Saliente grande y lateral, junto a la base del cuello. Se puede palpar."
+      },
+      {
+        "n": "Trocánter menor",
+        "t": "Saliente más chica y cónica, hacia atrás y adentro, debajo del cuello."
+      },
+      {
+        "n": "Línea áspera",
+        "t": "Cresta rugosa que recorre la cara posterior de la diáfisis."
+      },
+      {
+        "n": "Cóndilos",
+        "t": "Dos superficies redondeadas del extremo distal, apoyadas sobre la tibia."
+      },
+      {
+        "n": "Fosa intercondílea",
+        "t": "Hueco profundo entre los cóndilos, visto desde atrás; ahí se fijan los cruzados."
+      }
+    ],
+    "relaciones": "Coxofemoral: cabeza con el acetábulo del coxal. Rodilla: cóndilos con la tibia (femorotibial) y cara patelar con la rótula (femororrotuliana).",
+    "musculos": "Trocánter mayor: glúteos medio y menor, y piriforme. Trocánter menor: iliopsoas. Tuberosidad glútea: glúteo mayor. Tubérculo del aductor: aductor mayor. Línea intertrocantérica: ligamento iliofemoral.",
+    "irrigacion": "Cabeza y cuello: sobre todo la circunfleja femoral medial, con aporte de la lateral y uno menor de la obturatriz. Diáfisis: nutricias de la femoral profunda.",
+    "noConfundir": "Con el húmero: el fémur tiene un cuello largo y trocánteres; el húmero, cabeza casi sin cuello y dos tubérculos. Lado: cabeza hacia adentro y línea áspera atrás.",
+    "extra": [
+      {
+        "titulo": "Fractura de cuello y necrosis",
+        "texto": "Si la fractura queda dentro de la cápsula, puede dañar los vasos que suben por el cuello y dejar sin sangre a la cabeza. En las extracapsulares ese riesgo es bajo."
+      },
+      {
+        "titulo": "Pierna corta y rotada",
+        "texto": "En la fractura de cuello desplazada, los músculos tiran del fragmento distal: el miembro se ve acortado y rotado hacia afuera."
+      },
+      {
+        "titulo": "Línea áspera",
+        "texto": "Su nombre viene del latín y describe lo que se toca: una línea rugosa. Abajo se abre en dos y deja entre ambas ramas la cara poplítea."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Femur",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/femur/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Femur",
+        "url": "https://www.kenhub.com/en/library/anatomy/femur",
+        "para": [
+          "partes",
+          "relaciones",
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Hip Joint",
+        "url": "https://teachmeanatomy.info/lower-limb/joints/hip-joint/",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Manual MSD (profesionales), Hip Fractures",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/hip-fractures",
+        "para": [
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Humerus",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-humerus",
+        "para": [
+          "noConfundir"
+        ]
+      }
+    ]
+  },
+  "tibia": {
+    "partes": [
+      {
+        "n": "Cóndilos medial y lateral",
+        "t": "Ensanchan el extremo proximal; su cara superior plana es la meseta tibial."
+      },
+      {
+        "n": "Eminencia intercondílea",
+        "t": "Dos picos chicos en el centro de la meseta, entre las superficies articulares."
+      },
+      {
+        "n": "Tuberosidad tibial",
+        "t": "Relieve anterior debajo de la rodilla, donde termina el ligamento rotuliano."
+      },
+      {
+        "n": "Borde anterior",
+        "t": "Arista que baja desde la tuberosidad; se palpa bajo la piel (la canilla)."
+      },
+      {
+        "n": "Línea del sóleo",
+        "t": "Cresta oblicua en la parte alta de la cara posterior."
+      },
+      {
+        "n": "Maléolo medial",
+        "t": "Saliente del extremo distal que forma el relieve interno del tobillo."
+      },
+      {
+        "n": "Escotadura peronea",
+        "t": "Surco lateral del extremo distal donde se apoya el peroné."
+      }
+    ],
+    "relaciones": "Rodilla: cóndilos tibiales con los del fémur, meniscos de por medio. Tobillo: extremo distal y maléolo medial con el astrágalo. Con el peroné: tibioperoneas proximal y distal, y membrana interósea.",
+    "musculos": "Tuberosidad: cuádriceps, por el ligamento rotuliano. Cara medial alta, pata de ganso: sartorio, grácil y semitendinoso. Cóndilo medial: semimembranoso. Tubérculo de Gerdy: tracto iliotibial.",
+    "irrigacion": "Principalmente la arteria nutricia de la tibia, por lo común rama de la tibial posterior; entra por la cara posterior. Suman vasos metafisarios y del periostio.",
+    "noConfundir": "Con el peroné: la tibia es mucho más gruesa y tiene meseta ancha. Lado: tuberosidad y borde anterior adelante, maléolo hacia la línea media y escotadura peronea hacia afuera.",
+    "extra": [
+      {
+        "titulo": "Origen del nombre",
+        "texto": "Tibia es la palabra latina para un instrumento de viento parecido a la flauta; algunos se fabricaban con tibias de animales."
+      },
+      {
+        "titulo": "Acceso intraóseo",
+        "texto": "En una emergencia sin acceso venoso se puede infundir líquido en la médula ósea. Un sitio usual es la cara anteromedial, 2 a 3 cm debajo de la tuberosidad."
+      },
+      {
+        "titulo": "Platillos tibiales",
+        "texto": "Las fracturas de la meseta pueden lesionar también meniscos y ligamentos. Se ordenan con la clasificación de Schatzker."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Tibia",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/tibia/",
+        "para": [
+          "partes",
+          "relaciones",
+          "irrigacion",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Tibia",
+        "url": "https://www.kenhub.com/en/library/anatomy/tibia",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.4 Bones of the Lower Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb",
+        "para": [
+          "partes",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Anatomical Science International (2021), Anatomic characterization of the tibial and fibular nutrient arteries in humans",
+        "url": "https://link.springer.com/article/10.1007/s12565-020-00600-9",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Journal of Clinical Medicine (2020), The Anatomy of the Tibial Nutrient Artery Canal",
+        "url": "https://www.mdpi.com/2077-0383/9/4/1135",
+        "para": [
+          "irrigacion"
+        ]
+      }
+    ]
+  },
+  "perone": {
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Extremo proximal en perilla, con una carilla para el cóndilo lateral de la tibia."
+      },
+      {
+        "n": "Vértice de la cabeza",
+        "t": "Punta que sube desde la parte posterolateral de la cabeza (apófisis estiloides)."
+      },
+      {
+        "n": "Cuello",
+        "t": "Tramo corto y angosto, justo debajo de la cabeza."
+      },
+      {
+        "n": "Diáfisis",
+        "t": "Larga y fina, de sección triangular, con tres bordes y tres caras."
+      },
+      {
+        "n": "Borde interóseo",
+        "t": "Cresta angosta del lado medial, donde se fija la membrana interósea."
+      },
+      {
+        "n": "Maléolo lateral",
+        "t": "Extremo distal que forma el relieve externo del tobillo."
+      }
+    ],
+    "relaciones": "Tibioperonea proximal: cabeza con el cóndilo lateral de la tibia (sinovial plana). Tibioperonea distal: sindesmosis con la tibia. Tobillo: maléolo lateral con el astrágalo. No llega al fémur.",
+    "musculos": "Bíceps femoral en la cabeza, junto al ligamento colateral peroneo. En la cara lateral se originan los peroneos largo y corto. En el maléolo: ligamentos peroneoastragalino posterior y calcaneoperoneo.",
+    "irrigacion": "La arteria nutricia es rama de la arteria peronea (fibular) y entra por la diáfisis.",
+    "noConfundir": "Con la tibia: el peroné es fino y no tiene meseta. Extremos: la cabeza es una perilla, el maléolo es aplanado. Lado: carilla del maléolo hacia adentro y surco ancho hacia atrás.",
+    "extra": [
+      {
+        "titulo": "Nervio en el cuello",
+        "texto": "El nervio peroneo común rodea el cuello del peroné. Una lesión ahí puede debilitar la dorsiflexión y dejar el pie caído."
+      },
+      {
+        "titulo": "Clasificación de Weber",
+        "texto": "Ordena las fracturas del maléolo lateral según su altura respecto del tobillo: por debajo (A), a su nivel (B) o por encima (C) de la articulación."
+      },
+      {
+        "titulo": "Fractura de Maisonneuve",
+        "texto": "Una lesión del tobillo transmite la fuerza hacia arriba y rompe el peroné cerca de la rodilla. Por eso conviene pedir radiografías de toda la pierna."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Fibula",
+        "url": "https://www.kenhub.com/en/library/anatomy/fibula",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.4 Bones of the Lower Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb",
+        "para": [
+          "partes",
+          "relaciones",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Lateral Leg Muscles",
+        "url": "https://teachmeanatomy.info/lower-limb/muscles/leg/lateral-compartment/",
+        "para": [
+          "musculos"
+        ]
+      },
+      {
+        "titulo": "Anatomical Science International (2021), Anatomic characterization of the tibial and fibular nutrient arteries in humans",
+        "url": "https://link.springer.com/article/10.1007/s12565-020-00600-9",
+        "para": [
+          "irrigacion"
+        ]
+      }
+    ]
+  },
+  "rotula": {
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Borde superior ancho, donde llega el tendón del cuádriceps."
+      },
+      {
+        "n": "Vértice",
+        "t": "Punta inferior, de donde sale el ligamento rotuliano."
+      },
+      {
+        "n": "Cara anterior",
+        "t": "La que se palpa; la cubren fibras del cuádriceps y tiene orificios para los vasos."
+      },
+      {
+        "n": "Carilla lateral",
+        "t": "Parte externa de la cara posterior; suele ser la más grande."
+      },
+      {
+        "n": "Carilla medial",
+        "t": "Parte interna de la cara posterior; mira al cóndilo medial del fémur."
+      }
+    ],
+    "relaciones": "Femororrotuliana: sus dos carillas posteriores se deslizan sobre la cara patelar del fémur. No articula con la tibia; se une a ella por el ligamento rotuliano.",
+    "musculos": "Base: tendón del cuádriceps. Bordes: vastos lateral y medial. Vértice: ligamento rotuliano, que termina en la tuberosidad de la tibia.",
+    "irrigacion": "Anastomosis alrededor de la rótula formada por las arterias geniculares, en su mayoría ramas de la poplítea.",
+    "noConfundir": "Es la única pieza triangular chica con una cara posterior lisa. Lado: vértice abajo y carillas hacia atrás; la carilla más grande suele indicar el lado externo.",
+    "extra": [
+      {
+        "titulo": "Rótula bipartita",
+        "texto": "A veces los centros de osificación no se fusionan y la rótula queda en dos partes. En un estudio radiográfico fue cerca del 2 %. Puede parecer una fractura."
+      },
+      {
+        "titulo": "Aparece después de nacer",
+        "texto": "Se osifica a partir de varios centros que surgen entre los 3 y los 6 años y se unen rápido."
+      },
+      {
+        "titulo": "Luxación",
+        "texto": "Casi siempre se desplaza hacia afuera, por un golpe o un giro brusco de la rodilla."
+      }
+    ],
+    "correcciones": "Kenhub se contradice sobre qué cóndilo femoral sobresale más hacia adelante; TeachMeAnatomy (Femur) indica que es el lateral y que frena la luxación. No lo incluí en la ficha. La ficha actual está bien.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Patella",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/patella/",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Patella",
+        "url": "https://www.kenhub.com/en/library/anatomy/patella",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Knee Joint",
+        "url": "https://teachmeanatomy.info/lower-limb/joints/knee-joint/",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.4 Bones of the Lower Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb",
+        "para": [
+          "relaciones"
+        ]
+      },
+      {
+        "titulo": "Anatomy & Cell Biology (2021), Fabella and patella variants",
+        "url": "https://acbjournal.org/journal/view.html?doi=10.5115/acb.20.217",
+        "para": [
+          "extra"
+        ]
+      }
+    ]
+  },
+  "calcaneo": {
+    "partes": [
+      {
+        "n": "Tuberosidad",
+        "t": "Extremo posterior grueso y rugoso: el talón."
+      },
+      {
+        "n": "Carilla talar posterior",
+        "t": "Superficie ovalada y convexa de la cara superior; la mayor de las tres para el astrágalo."
+      },
+      {
+        "n": "Sustentaculum tali",
+        "t": "Repisa horizontal que sobresale hacia adentro y sostiene al astrágalo."
+      },
+      {
+        "n": "Surco del calcáneo",
+        "t": "Canal rugoso de la cara superior, delante de la carilla posterior."
+      },
+      {
+        "n": "Carilla para el cuboides",
+        "t": "Superficie articular del extremo anterior."
+      },
+      {
+        "n": "Surco del flexor largo del hallux",
+        "t": "Canal en la cara inferior del sustentaculum tali."
+      }
+    ],
+    "relaciones": "Subastragalina: arriba, con el astrágalo, mediante tres carillas. Calcaneocuboidea: adelante, con el cuboides.",
+    "musculos": "Tuberosidad: tendón de Aquiles (gastrocnemio y sóleo) atrás; aponeurosis plantar, abductor del hallux y flexor corto de los dedos abajo. Cara lateral: ligamento calcaneoperoneo.",
+    "irrigacion": "Ramas calcáneas de la arteria tibial posterior, entre otras. Los vasos entran sobre todo por las caras medial y lateral.",
+    "noConfundir": "Con el astrágalo: ese articula con tibia y peroné y no recibe músculos; el calcáneo tiene la gran tuberosidad del talón. Lado: tuberosidad atrás y sustentaculum hacia adentro.",
+    "extra": [
+      {
+        "titulo": "Caída de altura",
+        "texto": "Suele fracturarse al caer sobre los talones. Como la fuerza sube por el cuerpo, también hay que revisar la columna: cerca del 10 % tiene una fractura vertebral asociada."
+      },
+      {
+        "titulo": "Fascitis plantar",
+        "texto": "La fascia plantar se inserta en la parte medial de la tuberosidad. Su irritación es la causa más común de dolor de talón."
+      }
+    ],
+    "correcciones": "La pista «parecido en alto, ancho y largo» repite la definición de hueso corto (OpenStax 6.2), pero la pieza se ve claramente alargada de adelante hacia atrás. Sugiero: «Es del tarso y se clasifica como hueso corto, aunque es alargado».",
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Calcaneus",
+        "url": "https://www.kenhub.com/en/library/anatomy/calcaneus",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/",
+        "para": [
+          "relaciones",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Posterior tibial artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/posterior-tibial-artery",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Cureus (2026), Morphological Evaluation of Vascular Foramina in Dry Adult Human Calcanei",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13474541/fullTextXML",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Manual MSD (profesionales), Calcaneal Fractures",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/calcaneal-fractures",
+        "para": [
+          "extra"
+        ]
+      }
+    ]
+  },
+  "humero_d": {
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Media esfera lisa que mira hacia adentro, arriba y atrás."
+      },
+      {
+        "n": "Tubérculo mayor",
+        "t": "Relieve lateral del extremo proximal."
+      },
+      {
+        "n": "Tubérculo menor",
+        "t": "Relieve anterior, más chico, separado del mayor por el surco intertubercular."
+      },
+      {
+        "n": "Cuello quirúrgico",
+        "t": "Zona angosta debajo de los tubérculos, donde empieza la diáfisis."
+      },
+      {
+        "n": "Tuberosidad deltoidea",
+        "t": "Zona rugosa en la mitad de la cara lateral de la diáfisis."
+      },
+      {
+        "n": "Tróclea y capítulo",
+        "t": "Superficies distales: la polea es medial (cúbito); la bolita, lateral (radio)."
+      },
+      {
+        "n": "Fosa del olécranon",
+        "t": "Hueco profundo atrás, encima de la tróclea."
+      }
+    ],
+    "relaciones": "Glenohumeral: cabeza con la cavidad glenoidea de la escápula. Codo: tróclea con la escotadura troclear del cúbito y capítulo con la cabeza del radio.",
+    "musculos": "Tubérculo mayor: supraespinoso, infraespinoso y redondo menor. Menor: subescapular. Labios del surco: pectoral mayor y redondo mayor, con el dorsal ancho entre ambos. Deltoides en su tuberosidad.",
+    "irrigacion": "La arteria nutricia suele venir de la braquial y entra por la cara anteromedial de la diáfisis; puede haber accesorias de la braquial profunda.",
+    "noConfundir": "Con el fémur: el húmero no tiene cuello largo ni trocánteres. Lado: cabeza hacia adentro, fosa del olécranon atrás. El epicóndilo medial es el más saliente.",
+    "extra": [
+      {
+        "titulo": "Tres nervios pegados al hueso",
+        "texto": "Axilar en el cuello quirúrgico, radial en el surco de la diáfisis y cubital detrás del epicóndilo medial. El sitio de la fractura orienta sobre cuál puede dañarse."
+      },
+      {
+        "titulo": "Mano caída",
+        "texto": "Una fractura de la diáfisis puede lesionar el nervio radial: se pierde la extensión de la muñeca."
+      },
+      {
+        "titulo": "Fractura supracondílea",
+        "texto": "Más común en chicos, por caer con la mano extendida. Puede dañar la arteria braquial y comprometer la circulación del antebrazo."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Humerus",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/humerus/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Humerus",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-humerus",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Scientific Reports (2025), Topographic and morphometric characterization of the humerii nutrient foramina",
+        "url": "https://www.nature.com/articles/s41598-024-83505-1",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Deep brachial artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/deep-brachial-artery",
+        "para": [
+          "irrigacion"
+        ]
+      }
+    ]
+  },
+  "radio": {
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Disco del extremo proximal, con la cara superior cóncava."
+      },
+      {
+        "n": "Cuello",
+        "t": "Tramo angosto debajo de la cabeza."
+      },
+      {
+        "n": "Tuberosidad radial",
+        "t": "Relieve ovalado hacia adentro, justo debajo del cuello."
+      },
+      {
+        "n": "Borde interóseo",
+        "t": "Arista filosa que mira al cúbito."
+      },
+      {
+        "n": "Apófisis estiloides",
+        "t": "Punta que baja del lado lateral del extremo distal."
+      },
+      {
+        "n": "Escotadura cubital",
+        "t": "Concavidad medial del extremo distal, para la cabeza del cúbito."
+      },
+      {
+        "n": "Tubérculo dorsal (de Lister)",
+        "t": "Relieve posterior del extremo distal, entre surcos de tendones."
+      }
+    ],
+    "relaciones": "Codo: cabeza con el capítulo del húmero. Radiocubitales proximal y distal, con el cúbito. Muñeca: extremo distal con el escafoides y el semilunar.",
+    "musculos": "Tuberosidad radial: bíceps braquial. Mitad de la cara lateral: pronador redondo. El ligamento anular rodea la cabeza y la membrana interósea lo une al cúbito.",
+    "irrigacion": "Ramas de las arterias radial, cubital e interóseas anterior y posterior, que entran por orificios nutricios.",
+    "noConfundir": "Con el cúbito: el radio es chico arriba y ancho abajo; el cúbito, al revés. Lado: estiloides hacia afuera, cara distal lisa adelante y tubérculo dorsal atrás.",
+    "extra": [
+      {
+        "titulo": "Colles y Smith",
+        "texto": "Son fracturas del extremo distal. En la de Colles el fragmento se va hacia atrás (deformidad en dorso de tenedor); en la de Smith, hacia adelante."
+      },
+      {
+        "titulo": "Fractura de Galeazzi",
+        "texto": "Se rompe el radio en su parte distal y se luxa la cabeza del cúbito en la articulación radiocubital distal."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Radius",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/radius/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Radius and ulna",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-radius-and-the-ulna",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Manual MSD (profesionales), Distal Radius Fractures",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/distal-radius-fractures",
+        "para": [
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.2 Bones of the Upper Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb",
+        "para": [
+          "extra"
+        ]
+      }
+    ]
+  },
+  "cubito": {
+    "partes": [
+      {
+        "n": "Olécranon",
+        "t": "Saliente proximal y posterior: la punta del codo."
+      },
+      {
+        "n": "Escotadura troclear",
+        "t": "Superficie en C que abraza la tróclea del húmero."
+      },
+      {
+        "n": "Apófisis coronoides",
+        "t": "Labio anterior e inferior de la escotadura troclear."
+      },
+      {
+        "n": "Escotadura radial",
+        "t": "Carilla lateral donde gira la cabeza del radio."
+      },
+      {
+        "n": "Tuberosidad cubital",
+        "t": "Zona rugosa justo debajo de la apófisis coronoides."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Extremo distal, chico y redondeado. En este hueso la cabeza está abajo."
+      },
+      {
+        "n": "Apófisis estiloides",
+        "t": "Punta corta del extremo distal."
+      }
+    ],
+    "relaciones": "Codo: escotadura troclear con la tróclea del húmero. Radiocubital proximal: escotadura radial con la cabeza del radio. Radiocubital distal: cabeza del cúbito con el radio.",
+    "musculos": "Olécranon: tríceps braquial. Tuberosidad cubital: braquial. Tercio distal de la cara anterior: pronador cuadrado. La membrana interósea lo une al radio.",
+    "irrigacion": "Ramas de las arterias cubital, radial e interóseas anterior y posterior, que entran por orificios nutricios.",
+    "noConfundir": "Con el radio: el cúbito es grande arriba, con forma de llave inglesa, y fino abajo. Lado: escotadura troclear hacia adelante y escotadura radial hacia afuera.",
+    "extra": [
+      {
+        "titulo": "Fractura de Monteggia",
+        "texto": "Se rompe la parte proximal del cúbito y se luxa la cabeza del radio. La membrana interósea ayuda a que la fuerza pase de un hueso al otro."
+      },
+      {
+        "titulo": "Se palpa entero",
+        "texto": "Su borde posterior está bajo la piel y se puede seguir con el dedo desde el olécranon hasta la muñeca."
+      },
+      {
+        "titulo": "Fractura de olécranon",
+        "texto": "Suele ocurrir al caer sobre el codo flexionado. El tríceps puede tirar del fragmento hacia arriba."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Ulna",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/ulna/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Radius and ulna",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-radius-and-the-ulna",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.2 Bones of the Upper Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb",
+        "para": [
+          "partes"
+        ]
+      }
+    ]
+  },
+  "escapula_d": {
+    "partes": [
+      {
+        "n": "Espina",
+        "t": "Cresta que cruza la cara posterior y la divide en dos fosas."
+      },
+      {
+        "n": "Acromion",
+        "t": "Extremo lateral de la espina; forma el techo del hombro."
+      },
+      {
+        "n": "Apófisis coracoides",
+        "t": "Gancho que sale hacia adelante, debajo de la clavícula."
+      },
+      {
+        "n": "Cavidad glenoidea",
+        "t": "Superficie poco profunda, lateral, para la cabeza del húmero."
+      },
+      {
+        "n": "Fosas supraespinosa e infraespinosa",
+        "t": "Arriba y abajo de la espina; la inferior es mucho más grande."
+      },
+      {
+        "n": "Fosa subescapular",
+        "t": "Gran concavidad de la cara anterior, la que mira a las costillas."
+      },
+      {
+        "n": "Escotadura supraescapular",
+        "t": "Muesca del borde superior, junto a la base de la coracoides."
+      }
+    ],
+    "relaciones": "Glenohumeral: cavidad glenoidea con la cabeza del húmero. Acromioclavicular: acromion con la clavícula. Se desliza sobre las costillas 2 a 7 sin articulación ósea con el tórax.",
+    "musculos": "Manguito rotador: supraespinoso, infraespinoso, redondo menor y subescapular. Coracoides: pectoral menor, coracobraquial y cabeza corta del bíceps. Borde medial: serrato anterior y romboides.",
+    "irrigacion": "Red de anastomosis alrededor de la escápula, con ramas supraescapular, circunfleja escapular y cervical transversa.",
+    "noConfundir": "Con el coxal: la escápula es una lámina triangular con una espina atrás y no tiene un gran agujero. Lado: espina atrás, ángulo inferior abajo y glenoidea hacia afuera.",
+    "extra": [
+      {
+        "titulo": "Escápula alada",
+        "texto": "Si se lesiona el nervio torácico largo, falla el serrato anterior y el hueso se despega del tórax, como un ala."
+      },
+      {
+        "titulo": "De muesca a agujero",
+        "texto": "Un ligamento cierra la escotadura supraescapular. En cerca del 6 % de las escápulas estudiadas está osificado y puede comprimir el nervio supraescapular."
+      },
+      {
+        "titulo": "Difícil de romper",
+        "texto": "Sus fracturas son poco frecuentes y hacen pensar en un traumatismo de tórax importante."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Scapula",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/scapula/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Scapula",
+        "url": "https://www.kenhub.com/en/library/anatomy/scapula",
+        "para": [
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.1 The Pectoral Girdle",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle",
+        "para": [
+          "partes",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Anatomy & Cell Biology, Systematic review of the suprascapular ligament morphology",
+        "url": "https://acbjournal.org/journal/view.html?doi=10.5115/acb.25.321",
+        "para": [
+          "partes",
+          "extra"
+        ]
+      }
+    ]
+  },
+  "clavicula": {
+    "partes": [
+      {
+        "n": "Extremo esternal",
+        "t": "Medial, redondeado y de contorno triangular; se apoya en el manubrio."
+      },
+      {
+        "n": "Extremo acromial",
+        "t": "Lateral, ancho y aplanado, con una carilla chica para el acromion."
+      },
+      {
+        "n": "Diáfisis",
+        "t": "Tiene forma de S: convexa hacia adelante en la parte medial y cóncava en la lateral."
+      },
+      {
+        "n": "Tubérculo conoideo",
+        "t": "Relieve de la cara inferior, cerca del extremo acromial."
+      },
+      {
+        "n": "Línea trapezoidea",
+        "t": "Cresta que sigue hacia afuera desde el tubérculo conoideo."
+      },
+      {
+        "n": "Impresión costoclavicular",
+        "t": "Zona rugosa en la cara inferior del extremo esternal."
+      }
+    ],
+    "relaciones": "Esternoclavicular: con el manubrio, con un disco articular en el medio; es la única unión ósea entre el miembro superior y el tronco. Acromioclavicular: con el acromion.",
+    "musculos": "Tercio lateral: trapecio y deltoides. Parte medial: esternocleidomastoideo y pectoral mayor. Cara inferior: subclavio y ligamento coracoclavicular (conoideo y trapezoideo).",
+    "noConfundir": "Con una costilla: la clavícula tiene forma de S y no tiene cabeza, tubérculo ni surco costal. Lado: extremo plano hacia afuera, cara rugosa abajo y convexidad medial hacia adelante.",
+    "extra": [
+      {
+        "titulo": "La primera en osificarse",
+        "texto": "Empieza alrededor de la quinta semana del desarrollo y lo hace sin molde de cartílago, a diferencia del resto de los huesos de los miembros."
+      },
+      {
+        "titulo": "Dónde se rompe",
+        "texto": "Cerca del 80 % de las fracturas ocurre en el tercio medio. El esternocleidomastoideo levanta el fragmento interno y el peso del brazo baja el externo."
+      }
+    ],
+    "correcciones": "La ficha dice que se fractura sobre todo «entre su parte media y la lateral» (OpenStax 8.1). TeachMeAnatomy y el Manual MSD dan cerca de 80 % en el tercio medio y 15 % en el lateral. Sugiero: «sobre todo en el tercio medio».",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Clavicle",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/clavicle/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Clavicle",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-clavicle",
+        "para": [
+          "partes",
+          "musculos",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.1 The Pectoral Girdle",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle",
+        "para": [
+          "relaciones",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.5 Development of the Appendicular Skeleton",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-5-development-of-the-appendicular-skeleton",
+        "para": [
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Manual MSD (profesionales), Clavicle Fractures",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/clavicle-fractures",
+        "para": [
+          "extra",
+          "correcciones"
+        ]
+      }
+    ]
+  },
+  "escafoides": {
+    "partes": [
+      {
+        "n": "Cara proximal",
+        "t": "Superficie articular que se apoya en el radio."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Superficie articular para el trapecio y el trapezoide."
+      },
+      {
+        "n": "Tubérculo",
+        "t": "Relieve de la cara palmar, del lado del pulgar. Se puede palpar."
+      },
+      {
+        "n": "Cintura",
+        "t": "Parte media del hueso; es un sitio clave cuando se fractura."
+      }
+    ],
+    "relaciones": "Radiocarpiana: con el radio. Dentro del carpo articula con el semilunar, el hueso grande, el trapecio y el trapezoide.",
+    "musculos": "Tubérculo: abductor corto del pulgar y retináculo flexor. Cara lateral: ligamento colateral radial de la muñeca.",
+    "irrigacion": "La sangre entra por la parte distal y avanza hacia la proximal (flujo retrógrado).",
+    "noConfundir": "Con el navicular del pie, que también se nombra por su forma de barco pero está en el tarso. En la mano, es el más grande de la fila proximal y el más cercano al pulgar.",
+    "extra": [
+      {
+        "titulo": "Por qué puede necrosarse",
+        "texto": "Una fractura de la cintura puede cortar el flujo hacia el fragmento proximal, que queda sin irrigación."
+      },
+      {
+        "titulo": "Tabaquera anatómica",
+        "texto": "Forma parte de su piso. Dolor en ese hueco después de caer sobre la mano extendida hace sospechar una fractura."
+      },
+      {
+        "titulo": "Puede no verse al principio",
+        "texto": "A veces la fractura se confunde con un esguince y recién aparece en una radiografía hecha semanas después."
+      }
+    ],
+    "correcciones": "La ficha dice que «recibe poca sangre». OpenStax lo expresa así, pero TeachMeAnatomy precisa el motivo: la irrigación es retrógrada y el polo proximal queda en riesgo. Sugiero ajustar la frase.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/bones-of-the-hand-carpals-metacarpals-and-phalanges/",
+        "para": [
+          "partes",
+          "relaciones",
+          "irrigacion",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones",
+        "para": [
+          "partes",
+          "relaciones",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Scaphoid",
+        "url": "https://www.kenhub.com/en/library/anatomy/scaphoid-bone",
+        "para": [
+          "partes",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.2 Bones of the Upper Limb",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb",
+        "para": [
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Navicular bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/navicular-bone",
+        "para": [
+          "noConfundir"
+        ]
+      }
+    ]
+  },
+  "esternon": {
+    "partes": [
+      {
+        "n": "Manubrio",
+        "t": "Parte superior, la más ancha."
+      },
+      {
+        "n": "Escotadura yugular",
+        "t": "Muesca del borde superior; se palpa en la base del cuello."
+      },
+      {
+        "n": "Escotaduras claviculares",
+        "t": "A los lados de la yugular, para las clavículas."
+      },
+      {
+        "n": "Ángulo esternal (de Louis)",
+        "t": "Reborde donde se unen manubrio y cuerpo."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Parte central, larga y plana, con muescas laterales para los cartílagos."
+      },
+      {
+        "n": "Apófisis xifoides",
+        "t": "Punta inferior, la parte más chica. Su forma varía mucho."
+      }
+    ],
+    "relaciones": "Esternoclaviculares: manubrio con las clavículas. A los costados recibe los cartílagos de las costillas 1 a 7; el segundo llega justo al ángulo esternal.",
+    "musculos": "Cara anterior: pectoral mayor; en el manubrio, también esternocleidomastoideo. Cara posterior: esternohioideo, esternotiroideo y transverso del tórax. Xifoides: recto del abdomen y diafragma.",
+    "irrigacion": "Ramas de la arteria torácica interna, que baja a cada lado del hueso.",
+    "noConfundir": "Es impar y plano. Para orientarlo: manubrio ancho arriba, xifoides abajo y el ángulo esternal sobresaliendo hacia adelante.",
+    "extra": [
+      {
+        "titulo": "Agujero esternal",
+        "texto": "Es una variante: un orificio que atraviesa el cuerpo del esternón, presente en cerca del 6,5 % de las personas. Importa antes de punzar el hueso."
+      },
+      {
+        "titulo": "La xifoides tarda",
+        "texto": "Es de cartílago en la juventud y se osifica recién en la edad adulta, hacia los 40 años."
+      },
+      {
+        "titulo": "Pecho excavado y en quilla",
+        "texto": "Son dos deformidades de la pared: en la primera el esternón se hunde; en la segunda sobresale."
+      }
+    ],
+    "correcciones": "No encontré respaldo en las fuentes para «Se lo suele comparar con una corbata». TeachMeAnatomy lo compara con una letra T. Sugiero cambiar ese dato, por ejemplo por el del ángulo esternal y la segunda costilla.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Sternum",
+        "url": "https://teachmeanatomy.info/thorax/bones/sternum/",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Sternum",
+        "url": "https://www.kenhub.com/en/library/anatomy/sternum",
+        "para": [
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.4 The Thoracic Cage",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage",
+        "para": [
+          "partes",
+          "relaciones",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Internal thoracic artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/internal-thoracic-artery",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Surgical and Radiologic Anatomy (2023), Prevalence and morphometry of sternal and xiphoid foramen",
+        "url": "https://link.springer.com/article/10.1007/s00276-023-03116-9",
+        "para": [
+          "extra"
+        ]
+      }
+    ]
+  },
+  "costilla": {
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Extremo posterior; en una costilla típica tiene dos carillas para las vértebras."
+      },
+      {
+        "n": "Cuello",
+        "t": "Tramo angosto y plano entre la cabeza y el cuerpo."
+      },
+      {
+        "n": "Tubérculo",
+        "t": "Relieve posterior donde el cuello se une al cuerpo; toca la apófisis transversa."
+      },
+      {
+        "n": "Ángulo",
+        "t": "Donde la curva es más marcada y la costilla gira hacia adelante."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Lámina larga, fina y curva."
+      },
+      {
+        "n": "Surco costal",
+        "t": "Canal en la cara interna, junto al borde inferior."
+      }
+    ],
+    "relaciones": "Costovertebral: cabeza con los cuerpos de su vértebra y de la de arriba. Costotransversa: tubérculo con la apófisis transversa. Adelante sigue en el cartílago costal.",
+    "musculos": "Entre costillas: intercostales externos, internos e íntimos. El serrato anterior nace de las primeras ocho o nueve. El escaleno anterior se inserta en la primera.",
+    "irrigacion": "Arterias intercostales: las posteriores vienen de la aorta, salvo las dos primeras, y las anteriores, de la torácica interna y la musculofrénica.",
+    "noConfundir": "Con la clavícula: la costilla es una lámina con curva única, cabeza, tubérculo y surco. Lado: cabeza atrás, surco adentro y abajo; la convexidad apunta al lado del hueso.",
+    "extra": [
+      {
+        "titulo": "Verdaderas, falsas y flotantes",
+        "texto": "1 a 7: cartílago propio hasta el esternón. 8 a 10: se unen al cartílago de arriba. 11 y 12: terminan entre los músculos del abdomen."
+      },
+      {
+        "titulo": "Drenaje de tórax",
+        "texto": "El tubo se coloca por el borde superior de la costilla, porque la vena, la arteria y el nervio corren por el surco del borde inferior."
+      },
+      {
+        "titulo": "Tórax inestable",
+        "texto": "Si tres o más costillas vecinas se rompen en dos lugares, un sector de la pared queda suelto y se mueve al revés que el resto al respirar."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Ribs",
+        "url": "https://teachmeanatomy.info/thorax/bones/ribcage/",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Ribs",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-ribs",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Intercostal spaces",
+        "url": "https://www.kenhub.com/en/library/anatomy/intercostal-spaces",
+        "para": [
+          "musculos",
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Serratus anterior",
+        "url": "https://www.kenhub.com/en/library/anatomy/serratus-anterior-muscle",
+        "para": [
+          "musculos"
+        ]
+      },
+      {
+        "titulo": "Manual MSD (profesionales), Rib Fracture",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/rib-fracture",
+        "para": [
+          "extra"
+        ]
+      }
+    ]
+  },
+  "vertebra": {
+    "partes": [
+      {
+        "n": "Cuerpo",
+        "t": "Bloque anterior grande, más ancho de lado a lado que de adelante hacia atrás."
+      },
+      {
+        "n": "Agujero vertebral",
+        "t": "Abertura triangular detrás del cuerpo."
+      },
+      {
+        "n": "Pedículos",
+        "t": "Dos columnas cortas y fuertes que salen del cuerpo hacia atrás."
+      },
+      {
+        "n": "Láminas",
+        "t": "Placas anchas que cierran el arco por detrás."
+      },
+      {
+        "n": "Apófisis espinosa",
+        "t": "Corta, cuadrada y casi horizontal, hacia atrás."
+      },
+      {
+        "n": "Apófisis transversas",
+        "t": "Una a cada lado, finas en comparación con el cuerpo."
+      },
+      {
+        "n": "Apófisis articulares",
+        "t": "Las superiores miran hacia adentro; las inferiores, hacia afuera."
+      }
+    ],
+    "relaciones": "Los cuerpos se unen por discos intervertebrales y las apófisis articulares forman las cigapofisarias (facetarias). L5 articula abajo con el sacro.",
+    "musculos": "Cuerpo y apófisis transversas: psoas mayor. Transversas: cuadrado lumbar. Apófisis mamilares: multífido. Recorre los cuerpos por delante el ligamento longitudinal anterior.",
+    "irrigacion": "Arterias lumbares, ramas de la aorta abdominal, que rodean el cuerpo vertebral y dan ramas hacia el arco y el canal.",
+    "noConfundir": "Con la cervical: la lumbar no tiene agujeros en las transversas. Con la torácica: no tiene carillas para costillas. Además, su cuerpo es el más voluminoso.",
+    "extra": [
+      {
+        "titulo": "Punción lumbar",
+        "texto": "Como las apófisis espinosas lumbares son casi horizontales, dejan espacio entre vértebras para llegar al canal con una aguja."
+      },
+      {
+        "titulo": "Flexiona más de lo que gira",
+        "texto": "La orientación de sus carillas permite flexión y extensión, pero limita la rotación."
+      },
+      {
+        "titulo": "Sacralización",
+        "texto": "A veces L5 está unida al sacro desde el nacimiento. Si, en cambio, S1 queda separada, se habla de lumbarización."
+      }
+    ],
+    "correcciones": "OpenStax describe las apófisis transversas lumbares como cortas y Kenhub como largas y finas. Usé una redacción neutra. La ficha actual está bien.",
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Lumbar vertebrae",
+        "url": "https://www.kenhub.com/en/library/anatomy/lumbar-vertebrae",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.3 The Vertebral Column",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column",
+        "para": [
+          "partes",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Vertebral Column",
+        "url": "https://teachmeanatomy.info/back/bones/vertebral-column/",
+        "para": [
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Quadratus lumborum",
+        "url": "https://www.kenhub.com/en/library/anatomy/quadratus-lumborum-muscle",
+        "para": [
+          "musculos"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Psoas major",
+        "url": "https://www.kenhub.com/en/library/anatomy/psoas-major-muscle",
+        "para": [
+          "musculos"
+        ]
+      }
+    ]
+  },
+  "atlas": {
+    "partes": [
+      {
+        "n": "Arco anterior",
+        "t": "Parte corta del anillo, con un tubérculo adelante."
+      },
+      {
+        "n": "Carilla para el diente",
+        "t": "Círculo liso en la cara interna del arco anterior; ahí gira el axis."
+      },
+      {
+        "n": "Arco posterior",
+        "t": "Parte más larga del anillo; termina en un tubérculo en lugar de apófisis espinosa."
+      },
+      {
+        "n": "Masas laterales",
+        "t": "Los dos bloques más gruesos, a los costados del anillo."
+      },
+      {
+        "n": "Carillas superiores",
+        "t": "Cóncavas y alargadas, para los cóndilos del occipital."
+      },
+      {
+        "n": "Agujeros transversos",
+        "t": "Un orificio en cada apófisis transversa, para la arteria vertebral."
+      },
+      {
+        "n": "Surco de la arteria vertebral",
+        "t": "Canal en la cara superior del arco posterior."
+      }
+    ],
+    "relaciones": "Atlantooccipitales: carillas superiores con los cóndilos del occipital. Con el axis hay tres: dos atlantoaxoideas laterales y una media, entre el arco anterior y el diente.",
+    "musculos": "Ligamento transverso: va de una masa lateral a la otra y sujeta el diente del axis. Tubérculo anterior: ligamento longitudinal anterior. Tubérculo posterior: ligamento nucal.",
+    "noConfundir": "Con otra cervical: es un anillo sin cuerpo ni apófisis espinosa. Con el axis: ese tiene el diente. Arriba van las carillas cóncavas para el cráneo; las inferiores son más redondas.",
+    "extra": [
+      {
+        "titulo": "Decir sí y decir no",
+        "texto": "El gesto de sí ocurre sobre todo entre el cráneo y el atlas; el de no, entre el atlas y el axis."
+      },
+      {
+        "titulo": "Fractura de Jefferson",
+        "texto": "Una carga vertical sobre la cabeza, como al tirarse a una pileta poco profunda, puede separar las masas laterales y romper los arcos."
+      },
+      {
+        "titulo": "Paso de la arteria vertebral",
+        "texto": "Cruza el agujero transverso, dobla hacia atrás sobre el arco posterior y entra al cráneo por el agujero magno."
+      }
+    ],
+    "correcciones": "El latigazo cervical de la ficha es de todo el cuello, no propio del atlas: convendría la fractura de Jefferson (TeachMeAnatomy; Insights into Imaging 2017). Sobre las transversas, OpenStax las da como las más largas y Kenhub como las segundas; «largas» es correcto.",
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Atlas",
+        "url": "https://www.kenhub.com/en/library/anatomy/atlas",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Cervical Spine",
+        "url": "https://teachmeanatomy.info/neck/bones/cervical-spine/",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.3 The Vertebral Column",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column",
+        "para": [
+          "partes",
+          "noConfundir",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Vertebral artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/vertebral-artery",
+        "para": [
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Insights into Imaging (2017), The craniocervical junction: embryology, anatomy, biomechanics and imaging in blunt trauma",
+        "url": "https://link.springer.com/article/10.1007/s13244-016-0530-5",
+        "para": [
+          "musculos",
+          "extra",
+          "correcciones"
+        ]
+      }
+    ]
+  },
+  "sacro": {
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Cara superior ancha, para el disco y la vértebra L5."
+      },
+      {
+        "n": "Promontorio",
+        "t": "Borde anterior de la base que sobresale hacia la pelvis."
+      },
+      {
+        "n": "Agujeros sacros",
+        "t": "Cuatro pares adelante y cuatro atrás, para los nervios sacros."
+      },
+      {
+        "n": "Líneas transversas",
+        "t": "Cuatro crestas en la cara anterior: marcan dónde se unieron las vértebras."
+      },
+      {
+        "n": "Cresta sacra media",
+        "t": "Relieve posterior central, resto de las apófisis espinosas."
+      },
+      {
+        "n": "Carilla auricular",
+        "t": "Superficie lateral con forma de oreja, para el ilion."
+      },
+      {
+        "n": "Hiato sacro",
+        "t": "Abertura posterior e inferior donde termina el canal sacro."
+      }
+    ],
+    "relaciones": "Lumbosacra: con L5, por un disco y las apófisis articulares. Sacroilíacas: carillas auriculares con ambos coxales. Sacrococcígea: vértice con el cóccix.",
+    "musculos": "Cara anterior: piriforme (S2 a S4). Cara posterior: erector de la columna y multífido. Borde lateral: glúteo mayor. Ligamentos sacroilíacos, sacrotuberoso y sacroespinoso.",
+    "irrigacion": "Arterias sacras laterales, ramas de la ilíaca interna, y sacra media, que nace de la aorta abdominal.",
+    "noConfundir": "Con el cóccix: es mucho más chico y no tiene canal. Orientación: base arriba, cara lisa y cóncava hacia adelante, cara rugosa con crestas hacia atrás.",
+    "extra": [
+      {
+        "titulo": "Sin médula adentro",
+        "texto": "La médula espinal termina cerca de L2. Por el canal sacro bajan raíces de la cola de caballo y el filum terminal."
+      },
+      {
+        "titulo": "Diferencias entre pelvis",
+        "texto": "En promedio, el sacro femenino es más corto y ancho, y su promontorio sobresale menos. Eso amplía el espacio de la pelvis."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Sacrum",
+        "url": "https://teachmeanatomy.info/pelvis/bones/sacrum/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "irrigacion",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Sacrum",
+        "url": "https://www.kenhub.com/en/library/anatomy/sacrum",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.3 The Vertebral Column",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column",
+        "para": [
+          "partes"
+        ]
+      },
+      {
+        "titulo": "TeachMeAnatomy, Vertebral Column",
+        "url": "https://teachmeanatomy.info/back/bones/vertebral-column/",
+        "para": [
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Internal iliac artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/internal-iliac-artery",
+        "para": [
+          "irrigacion"
+        ]
+      }
+    ]
+  },
+  "coxal_d": {
+    "partes": [
+      {
+        "n": "Acetábulo",
+        "t": "Copa profunda en la cara lateral, para la cabeza del fémur."
+      },
+      {
+        "n": "Cresta ilíaca",
+        "t": "Borde superior grueso del ala del ilion."
+      },
+      {
+        "n": "Espina ilíaca anterosuperior",
+        "t": "Punta donde termina la cresta por delante. Se palpa fácil."
+      },
+      {
+        "n": "Escotadura ciática mayor",
+        "t": "Muesca grande del borde posterior."
+      },
+      {
+        "n": "Tuberosidad isquiática",
+        "t": "Zona gruesa y rugosa de abajo: sobre ella te sentás."
+      },
+      {
+        "n": "Agujero obturador",
+        "t": "Gran abertura entre el isquion y el pubis."
+      },
+      {
+        "n": "Carilla auricular",
+        "t": "En la cara interna y atrás, para el sacro."
+      }
+    ],
+    "relaciones": "Coxofemoral: acetábulo con la cabeza del fémur. Sacroilíaca: carilla auricular con el sacro. Sínfisis del pubis: con el otro coxal.",
+    "musculos": "Cara externa del ilion: glúteos. Fosa ilíaca: ilíaco. Tuberosidad isquiática: isquiotibiales. Rama inferior del pubis: aductores. Espina anterosuperior: ligamento inguinal.",
+    "irrigacion": "El ilion recibe ramas de las arterias iliolumbar, glútea superior y obturatriz, que nacen de la ilíaca interna.",
+    "noConfundir": "Con la escápula: el coxal tiene una copa profunda y un gran agujero. Lado: acetábulo hacia afuera, cresta arriba, pubis adelante y escotadura ciática mayor atrás.",
+    "extra": [
+      {
+        "titulo": "Tres huesos en uno",
+        "texto": "En la infancia, ilion, isquion y pubis están separados por un cartílago con forma de Y en el acetábulo. Se fusionan durante la adolescencia."
+      },
+      {
+        "titulo": "Copa de vinagre",
+        "texto": "Eso significa acetábulo en latín, por la forma de la cavidad."
+      },
+      {
+        "titulo": "Biopsia de médula ósea",
+        "texto": "Suele hacerse en la cresta ilíaca porque está cerca de la piel y se palpa con facilidad."
+      }
+    ],
+    "correcciones": "La edad de fusión varía según la fuente: «pubertad» (Kenhub), inicio a los 15 a 17 años (TeachMeAnatomy) y fin de la adolescencia (OpenStax 8.3). La ficha actual es compatible.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Hip Bone",
+        "url": "https://teachmeanatomy.info/pelvis/bones/hip-bone/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "noConfundir",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Hip Bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/hip-bone",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 8.3 The Pelvic Girdle and Pelvis",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Iliolumbar artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/iliolumbar-artery",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Superior gluteal artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/superior-gluteal-artery",
+        "para": [
+          "irrigacion"
+        ]
+      }
+    ]
+  },
+  "frontal": {
+    "partes": [
+      {
+        "n": "Escama",
+        "t": "Lámina grande y convexa que forma la frente."
+      },
+      {
+        "n": "Glabela",
+        "t": "Zona central entre las cejas, encima de la nariz."
+      },
+      {
+        "n": "Arcos superciliares",
+        "t": "Relieves curvos encima de cada órbita."
+      },
+      {
+        "n": "Borde supraorbitario",
+        "t": "Límite superior de cada órbita."
+      },
+      {
+        "n": "Agujero supraorbitario",
+        "t": "Orificio o muesca en ese borde, para vasos y nervio de la frente."
+      },
+      {
+        "n": "Porciones orbitarias",
+        "t": "Láminas finas y horizontales que forman el techo de las órbitas."
+      },
+      {
+        "n": "Apófisis cigomáticas",
+        "t": "Extremos laterales que bajan hacia los pómulos."
+      }
+    ],
+    "relaciones": "Parietales: sutura coronal. También se une con esfenoides, etmoides, nasales, maxilares, lagrimales y cigomáticos. En total articula con doce huesos.",
+    "musculos": "Nacen aquí el corrugador de la ceja y la parte orbitaria del orbicular del ojo. En la fosa troclear se fija la polea del oblicuo superior. Adentro, en la cresta frontal, la hoz del cerebro.",
+    "irrigacion": "El periostio externo recibe ramas de la arteria supraorbitaria. La meníngea media aporta sangre a la cara interna de los huesos del cráneo.",
+    "noConfundir": "Con el parietal: ese es par y no forma parte de la órbita. El frontal es único y se reconoce por los dos bordes supraorbitarios.",
+    "extra": [
+      {
+        "titulo": "Nace en dos mitades",
+        "texto": "Una sutura media, la metópica, las separa y suele cerrarse en la infancia. En algunos adultos persiste y puede confundirse con una fractura."
+      },
+      {
+        "titulo": "Senos frontales",
+        "texto": "Al nacer casi no existen: empiezan a crecer hacia los 2 años. El derecho y el izquierdo se desarrollan por separado y suelen ser desiguales."
+      },
+      {
+        "titulo": "Origen del nombre",
+        "texto": "Viene del latín frons, que significa frente."
+      }
+    ],
+    "correcciones": "La edad de cierre de la sutura metópica difiere: 2 años (Kenhub) o entre 6 y 8 (Diagnostics 2026). Por eso puse «en la infancia». La ficha actual está bien.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Frontal Bone",
+        "url": "https://teachmeanatomy.info/head/osteology/frontal-bone/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Frontal bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-frontal-bone",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.2 The Skull",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull",
+        "para": [
+          "partes",
+          "noConfundir"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Supraorbital artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/supraorbital-artery",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Diagnostics (2026), Prevalence and Morphological Classification of Persistent Metopic Suture",
+        "url": "https://www.mdpi.com/2075-4418/16/3/415",
+        "para": [
+          "extra",
+          "correcciones"
+        ]
+      }
+    ]
+  },
+  "mandibula": {
+    "partes": [
+      {
+        "n": "Cuerpo",
+        "t": "Parte horizontal en herradura, con los alvéolos de los dientes arriba."
+      },
+      {
+        "n": "Protuberancia mentoniana",
+        "t": "Relieve central que da forma al mentón."
+      },
+      {
+        "n": "Agujero mentoniano",
+        "t": "Orificio externo, debajo del segundo premolar."
+      },
+      {
+        "n": "Ángulo",
+        "t": "Esquina donde el cuerpo se une con la rama."
+      },
+      {
+        "n": "Apófisis coronoides",
+        "t": "Punta anterior y aplanada de la rama."
+      },
+      {
+        "n": "Cóndilo (cabeza)",
+        "t": "Extremo posterior de la rama; articula con el temporal."
+      },
+      {
+        "n": "Agujero mandibular",
+        "t": "Orificio en la cara interna de la rama."
+      }
+    ],
+    "relaciones": "Temporomandibular: cóndilo con la fosa mandibular y el tubérculo articular del temporal, una a cada lado. Los dientes inferiores se alojan en los alvéolos.",
+    "musculos": "Masticadores: temporal en la coronoides; masetero en la cara externa de la rama; pterigoideo medial en la interna, cerca del ángulo; pterigoideo lateral en el cuello del cóndilo.",
+    "irrigacion": "Cuerpo y dientes: arteria alveolar inferior, rama de la maxilar. Entra por el agujero mandibular y da una rama que sale por el mentoniano.",
+    "noConfundir": "Con el maxilar, que lleva los dientes de arriba y forma parte de la órbita y la nariz. La mandíbula es una herradura suelta con dos ramas que suben atrás.",
+    "extra": [
+      {
+        "titulo": "Empieza siendo dos",
+        "texto": "Al nacer son dos mitades unidas en el centro. Se sueldan durante el primer año de vida."
+      },
+      {
+        "titulo": "Una fractura puede esconder otra",
+        "texto": "Por su forma de arco, si aparece una fractura conviene buscar otra del lado opuesto."
+      },
+      {
+        "titulo": "Sin dientes, menos hueso",
+        "texto": "Cuando se pierden las piezas dentales, el hueso alveolar que las sostenía se va reabsorbiendo."
+      }
+    ],
+    "correcciones": "«Es el único móvil del cráneo» (también en OpenStax 7.2) no cuenta los huesecillos del oído medio, que Kenhub sí exceptúa. Sugiero: «el único móvil del cráneo, sin contar los huesecillos del oído». El dato de piezas.ts está bien.",
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Mandible",
+        "url": "https://teachmeanatomy.info/head/osteology/mandible/",
+        "para": [
+          "partes",
+          "relaciones",
+          "musculos",
+          "extra"
+        ]
+      },
+      {
+        "titulo": "Kenhub, The mandible",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-mandible",
+        "para": [
+          "partes",
+          "musculos",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "OpenStax Anatomy and Physiology 2e, 7.2 The Skull",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull",
+        "para": [
+          "partes",
+          "relaciones",
+          "extra",
+          "correcciones"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Maxillary artery",
+        "url": "https://www.kenhub.com/en/library/anatomy/maxillary-artery",
+        "para": [
+          "irrigacion"
+        ]
+      },
+      {
+        "titulo": "Kenhub, Maxilla",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-maxilla",
+        "para": [
+          "noConfundir"
+        ]
+      }
+    ]
+  }
+}

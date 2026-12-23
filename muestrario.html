@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Muestrario</title><style>body{margin:0;background:#cbb89a}canvas{display:block}div{position:absolute;font:12px sans-serif;transform:translateX(-50%)}</style>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(1);document.body.append(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#cbb89a');s.add(new THREE.HemisphereLight('#fff','#a98',1.6));const l=new THREE.DirectionalLight('#fff',2.2);l.position.set(-4,8,-3);s.add(l);
+const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./modelos/piezas.glb?'+Date.now());
+const deco=new URLSearchParams(location.search).has('deco');const ps=g.scene.children.filter(o=>o.name.startsWith('deco')===deco);const N=deco?2:9,W=2.5,H=deco?20:2.75;
+const w=N*W,h=Math.ceil(ps.length/N)*H;const asp=innerWidth/innerHeight;const vh=Math.max(h,w/asp),cam=new THREE.OrthographicCamera(-vh*asp/2,vh*asp/2,vh/2,-vh/2,-50,50);cam.position.set(0,10,deco?0.001:4);cam.lookAt(0,0,0);
+if(deco){cam.position.set(0,3,20);cam.lookAt(0,0,0)}
+[...ps].forEach((o,i)=>{const x=(i%N-(N-1)/2)*W*(deco?3:1),z=(Math.floor(i/N)-(Math.ceil(ps.length/N)-1)/2)*H;if(deco)o.position.set(x,-8,0);else o.position.set(x,0,z);s.add(o);o.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55})});
+const v=new THREE.Vector3(x,0,z+1.2);cam.updateMatrixWorld();v.project(cam);const d=document.createElement('div');d.textContent=o.name;d.style.left=(v.x+1)/2*innerWidth+'px';d.style.top=(1-v.y)/2*innerHeight+'px';document.body.append(d)});
+r.render(s,cam);
+</script>

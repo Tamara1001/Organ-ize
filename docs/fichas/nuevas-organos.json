@@ -1,0 +1,1302 @@
+{
+ "timo": {
+  "nombre": "Timo",
+  "latin": "Thymus",
+  "sinonimos": [
+   "glándula timo"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "linfático"
+  ],
+  "cavidad": [
+   "torácica"
+  ],
+  "par": false,
+  "pistas": [
+   "Es grande en la infancia y después va siendo reemplazado por grasa.",
+   "Órgano linfático de dos lóbulos, detrás de la parte alta del esternón."
+  ],
+  "dato": "Después de la pubertad se achica de a poco y la grasa va ocupando su lugar.",
+  "ficha": {
+   "que": "Órgano linfático blando y lobulado, formado por dos lóbulos. Interviene en el desarrollo del sistema inmunitario, sobre todo en la niñez y la adolescencia.",
+   "donde": "En el mediastino superior, detrás del manubrio del esternón. A veces sube hasta el cuello o baja por delante del pericardio.",
+   "funcion": "Es el lugar donde maduran los linfocitos T, las células de defensa que reconocen amenazas concretas.",
+   "reconocer": "Masa chata, rosada y asimétrica, con superficie en lobulillos. No tiene conductos ni cavidad.",
+   "clinica": "En el síndrome de DiGeorge puede faltar o estar muy poco desarrollado, y eso favorece las infecciones repetidas."
+  },
+  "partes": [
+   {
+    "n": "Lóbulos",
+    "t": "Las dos mitades del órgano, una a cada lado."
+   },
+   {
+    "n": "Corteza",
+    "t": "Zona periférica de cada lobulillo, repleta de linfocitos."
+   },
+   {
+    "n": "Médula",
+    "t": "Zona central, con menos linfocitos y los corpúsculos de Hassall."
+   }
+  ],
+  "relaciones": "Adelante tiene el manubrio del esternón. Hacia abajo puede apoyarse sobre el pericardio y hacia arriba puede llegar cerca de la glándula tiroides.",
+  "irrigacion": "Arterias intercostales anteriores y ramas de las torácicas internas. Las venas van a la braquiocefálica izquierda y a las torácicas internas.",
+  "noConfundir": "Con la tiroides: esa está en el cuello, abrazada a la tráquea, y tiene forma de mariposa con un istmo. El timo está más abajo, en el tórax, y es más irregular.",
+  "extra": [
+   {
+    "titulo": "De dónde viene",
+    "texto": "En el embrión se origina a partir de la tercera bolsa faríngea."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Thymus Gland",
+    "url": "https://teachmeanatomy.info/thorax/organs/thymus/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems"
+   }
+  ]
+ },
+ "diafragma": {
+  "nombre": "Diafragma",
+  "latin": "Diaphragma",
+  "sinonimos": [
+   "músculo diafragma"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "muscular"
+  ],
+  "cavidad": [
+   "torácica"
+  ],
+  "par": false,
+  "pistas": [
+   "Trabaja todo el día sin que pienses en él.",
+   "Lámina muscular con dos cúpulas que separa el tórax del abdomen."
+  ],
+  "dato": "Cuando se contrae baja y se aplana, y así el aire entra a los pulmones.",
+  "ficha": {
+   "que": "Lámina de músculo y tendón con dos cúpulas. Es el músculo principal de la respiración.",
+   "donde": "En la base de la caja torácica: es el piso del tórax y el techo del abdomen.",
+   "funcion": "Al contraerse se aplana, agranda el tórax y hace entrar aire. Al relajarse recupera la forma de cúpula y el aire sale.",
+   "reconocer": "Forma de doble paraguas, con centro tendinoso y borde carnoso. La cúpula derecha queda algo más alta, por el hígado que tiene debajo.",
+   "clinica": "Si se lesiona el nervio frénico, la mitad afectada se paraliza y se mueve al revés: sube al inspirar."
+  },
+  "partes": [
+   {
+    "n": "Centro tendinoso",
+    "t": "La parte central, sin fibras carnosas; se une al pericardio por arriba."
+   },
+   {
+    "n": "Pilares derecho e izquierdo",
+    "t": "Prolongaciones que bajan por atrás hasta las vértebras lumbares."
+   },
+   {
+    "n": "Cúpulas",
+    "t": "Las dos bóvedas a los lados del corazón; la derecha es más alta."
+   },
+   {
+    "n": "Hiato esofágico",
+    "t": "Abertura por donde pasan el esófago y los nervios vagos."
+   },
+   {
+    "n": "Hiato aórtico",
+    "t": "La abertura más posterior; pasan la aorta, el conducto torácico y la vena ácigos."
+   },
+   {
+    "n": "Orificio de la vena cava",
+    "t": "En el centro tendinoso, para la vena cava inferior."
+   }
+  ],
+  "relaciones": "Arriba tiene el corazón dentro del pericardio y los pulmones. Abajo, el hígado a la derecha y otros órganos abdominales. Se inserta en el esternón, las costillas y las vértebras lumbares.",
+  "irrigacion": "Sobre todo arterias frénicas inferiores, ramas de la aorta abdominal. Colaboran las frénicas superiores, pericardiofrénicas y musculofrénicas.",
+  "inervacion": "Nervios frénicos, que nacen de C3, C4 y C5. Cada uno mueve su mitad.",
+  "noConfundir": "No es una víscera hueca ni una glándula: es un músculo plano. Se distingue por las cúpulas, el centro blanco tendinoso y los tres orificios grandes.",
+  "extra": [
+   {
+    "titulo": "Freno al reflujo",
+    "texto": "Fibras del pilar derecho rodean el esófago y funcionan como un esfínter que ayuda a que el contenido del estómago no suba."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Diaphragm",
+    "url": "https://teachmeanatomy.info/thorax/muscles/diaphragm/"
+   }
+  ]
+ },
+ "duodeno": {
+  "nombre": "Duodeno",
+  "latin": "Duodenum",
+  "sinonimos": [],
+  "tipo": "organo",
+  "sistema": [
+   "digestivo"
+  ],
+  "cavidad": [
+   "abdominal"
+  ],
+  "par": false,
+  "pistas": [
+   "Su nombre viene de una medida hecha con los dedos.",
+   "Primer tramo del intestino delgado; forma una C alrededor de la cabeza del páncreas."
+  ],
+  "dato": "Su nombre en latín alude a un largo de doce dedos.",
+  "ficha": {
+   "que": "Primera porción del intestino delgado, de unos 25 cm, con forma de C.",
+   "donde": "Va desde el píloro del estómago hasta la flexura duodenoyeyunal, rodeando la cabeza del páncreas.",
+   "funcion": "Recibe el quimo del estómago y, por la papila mayor, la bilis y el jugo pancreático para seguir la digestión.",
+   "reconocer": "Un tubo corto en forma de C, con cuatro tramos: superior, descendente, horizontal y ascendente.",
+   "clinica": "La úlcera duodenal aparece sobre todo en la primera porción. Sus causas más comunes son Helicobacter pylori y los antiinflamatorios no esteroides."
+  },
+  "partes": [
+   {
+    "n": "Porción superior",
+    "t": "El primer tramo, a la salida del píloro, a la altura de L1."
+   },
+   {
+    "n": "Porción descendente",
+    "t": "Baja por delante del riñón derecho y rodea la cabeza del páncreas."
+   },
+   {
+    "n": "Porción horizontal",
+    "t": "Cruza hacia la izquierda por delante de la vena cava y la aorta."
+   },
+   {
+    "n": "Porción ascendente",
+    "t": "Sube hasta doblar hacia adelante y continuar con el yeyuno."
+   },
+   {
+    "n": "Papila duodenal mayor",
+    "t": "Por dentro de la porción descendente; ahí llegan la bilis y el jugo pancreático."
+   },
+   {
+    "n": "Flexura duodenoyeyunal",
+    "t": "Curva cerrada del final, sostenida por el músculo suspensorio del duodeno."
+   }
+  ],
+  "relaciones": "Abraza la cabeza del páncreas. La primera parte se une al hígado por el ligamento hepatoduodenal. La horizontal pasa por detrás de los vasos mesentéricos superiores. Es casi todo retroperitoneal.",
+  "irrigacion": "Antes de la papila mayor, la arteria gastroduodenal; después, la pancreatoduodenal inferior. Las venas drenan en la porta.",
+  "noConfundir": "Con el yeyuno y el íleon: esos forman muchas asas móviles colgadas del mesenterio. El duodeno es corto, fijo y dibuja una sola C.",
+  "medidas": "Unos 25 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Frontera embrionaria",
+    "texto": "La papila mayor marca el paso del intestino anterior al medio, y por eso cambia ahí la arteria que lo irriga."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Small Intestine",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/small-intestine/"
+   }
+  ]
+ },
+ "apendice": {
+  "nombre": "Apéndice",
+  "latin": "Appendix vermiformis",
+  "sinonimos": [
+   "apéndice vermiforme",
+   "apéndice cecal"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "digestivo"
+  ],
+  "cavidad": [
+   "abdominal"
+  ],
+  "par": false,
+  "pistas": [
+   "Cuando se inflama, muchas veces termina en el quirófano.",
+   "Tubito sin salida que cuelga del ciego."
+  ],
+  "dato": "La punta puede apuntar para muchos lados; lo más común es que quede detrás del ciego.",
+  "ficha": {
+   "que": "Tubo angosto y ciego, con bastante tejido linfático. No se le conoce una función imprescindible.",
+   "donde": "Nace de la cara posteromedial del ciego, en el lado inferior derecho del abdomen.",
+   "funcion": "Tiene tejido linfático, pero se puede vivir sin él.",
+   "reconocer": "Parece una lombriz corta, con un extremo unido al ciego y el otro cerrado. De ahí el nombre vermiforme.",
+   "clinica": "La apendicitis suele empezar con dolor alrededor del ombligo y después se localiza abajo y a la derecha, cerca del punto de McBurney."
+  },
+  "partes": [
+   {
+    "n": "Base",
+    "t": "El extremo por donde sale del ciego."
+   },
+   {
+    "n": "Punta",
+    "t": "El extremo libre y cerrado; su posición cambia mucho entre personas."
+   },
+   {
+    "n": "Mesoapéndice",
+    "t": "Pliegue de peritoneo que lo cuelga del íleon terminal y lleva sus vasos."
+   }
+  ],
+  "relaciones": "Unido al ciego y sostenido desde el íleon terminal por el mesoapéndice. La punta puede quedar detrás del ciego, debajo, al costado, cerca del íleon o bajando hacia la pelvis.",
+  "irrigacion": "Arteria apendicular, rama de la ileocólica, que viene de la mesentérica superior. La vena apendicular acompaña.",
+  "inervacion": "Fibras simpáticas y parasimpáticas del plexo mesentérico superior. Las aferentes llegan a T10.",
+  "noConfundir": "Con un tramo de intestino o con un uréter: el apéndice es corto, tiene un solo extremo conectado y el otro cerrado.",
+  "extra": [
+   {
+    "titulo": "Punto de McBurney",
+    "texto": "Está a un tercio de la distancia entre la espina ilíaca anterosuperior derecha y el ombligo."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Appendix",
+    "url": "https://teachmeanatomy.info/abdomen/gi-tract/appendix/"
+   }
+  ]
+ },
+ "ureter": {
+  "nombre": "Uréter",
+  "latin": "Ureter",
+  "sinonimos": [],
+  "tipo": "organo",
+  "sistema": [
+   "urinario"
+  ],
+  "cavidad": [
+   "abdominal",
+   "pélvica"
+  ],
+  "par": true,
+  "pistas": [
+   "Lleva un líquido siempre en el mismo sentido, de arriba hacia abajo.",
+   "Tubo muscular largo y fino que une el riñón con la vejiga."
+  ],
+  "dato": "Entra en la vejiga en diagonal, y eso funciona como una válvula contra el reflujo.",
+  "ficha": {
+   "que": "Tubo muscular de unos 25 cm que lleva la orina del riñón a la vejiga. Hay uno de cada lado.",
+   "donde": "Nace en la pelvis renal, baja por delante del psoas, cruza el borde de la pelvis y llega a la cara lateral de la vejiga.",
+   "funcion": "Transportar la orina hasta la vejiga.",
+   "reconocer": "Tubo muy fino y largo, ensanchado arriba donde sigue con la pelvis renal. Suelto es difícil saber el lado: hay que verlo con su riñón y la vejiga.",
+   "clinica": "Un cálculo atascado provoca el cólico renal, un dolor muy fuerte en el flanco, a menudo con sangre en la orina."
+  },
+  "partes": [
+   {
+    "n": "Unión ureteropélvica",
+    "t": "Arriba, donde la pelvis renal se angosta y empieza el tubo."
+   },
+   {
+    "n": "Porción abdominal",
+    "t": "Baja por detrás del peritoneo, sobre el músculo psoas mayor."
+   },
+   {
+    "n": "Cruce del estrecho pélvico",
+    "t": "Pasa sobre la bifurcación de la arteria ilíaca común."
+   },
+   {
+    "n": "Porción pélvica",
+    "t": "Sigue la pared de la pelvis y gira hacia la vejiga a la altura de la espina ciática."
+   },
+   {
+    "n": "Unión ureterovesical",
+    "t": "El final, donde atraviesa en diagonal la pared de la vejiga."
+   }
+  ],
+  "relaciones": "Es retroperitoneal. En la mujer pasa por debajo de la arteria uterina y cerca del ovario. En el varón lo cruza por delante el conducto deferente.",
+  "irrigacion": "Arriba, ramas de las arterias renal, gonadal y de la aorta. En la pelvis, arterias vesicales superior e inferior.",
+  "inervacion": "Plexos renal, testicular u ovárico e hipogástrico. El dolor se refiere a los dermatomas T11 a L2.",
+  "noConfundir": "Con el conducto deferente: el uréter une riñón y vejiga; el deferente sale del epidídimo y lleva espermatozoides. El apéndice es mucho más corto y termina cerrado.",
+  "medidas": "Unos 25 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Agua bajo el puente",
+    "texto": "Así se recuerda que el uréter, por donde va la orina, pasa por debajo de la arteria uterina. Importa mucho al operar el útero."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Ureters",
+    "url": "https://teachmeanatomy.info/pelvis/viscera/ureters/"
+   }
+  ]
+ },
+ "prostata": {
+  "nombre": "Próstata",
+  "latin": "Prostata",
+  "sinonimos": [
+   "glándula prostática"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": false,
+  "pistas": [
+   "Aporta parte del líquido del semen.",
+   "Glándula del tamaño de una nuez, justo debajo de la vejiga, atravesada por la uretra."
+  ],
+  "dato": "Es la glándula accesoria más grande del aparato reproductor masculino.",
+  "ficha": {
+   "que": "Glándula accesoria del aparato reproductor masculino, del tamaño de una nuez. Unos dos tercios son tejido glandular y el resto, fibra y músculo.",
+   "donde": "Debajo del cuello de la vejiga, por delante del recto y por encima del esfínter externo de la uretra.",
+   "funcion": "Secreta enzimas que mantienen líquido el semen.",
+   "reconocer": "Cuerpo macizo y redondeado, con la uretra pasando por dentro. Es una sola, en la línea media.",
+   "clinica": "Al envejecer puede agrandarse (hiperplasia benigna) y dificultar la salida de la orina. El cáncer suele originarse en la zona periférica."
+  },
+  "partes": [
+   {
+    "n": "Zona periférica",
+    "t": "Atrás; es la mayor parte del tejido y la que se palpa por tacto rectal."
+   },
+   {
+    "n": "Zona central",
+    "t": "Rodea los conductos eyaculadores."
+   },
+   {
+    "n": "Zona de transición",
+    "t": "Rodea la uretra; es la que crece en la hiperplasia benigna."
+   },
+   {
+    "n": "Estroma fibromuscular",
+    "t": "La parte anterior, sin glándulas."
+   },
+   {
+    "n": "Uretra prostática",
+    "t": "El tramo de uretra que la atraviesa y recibe sus conductos."
+   }
+  ],
+  "relaciones": "Arriba la vejiga, atrás la ampolla del recto, abajo el esfínter uretral externo y a los lados el elevador del ano. La flanquean dos paquetes de vasos y nervios que van al pene.",
+  "irrigacion": "Arterias prostáticas, derivadas sobre todo de la ilíaca interna. Las venas forman el plexo prostático.",
+  "inervacion": "Fibras simpáticas, parasimpáticas y sensitivas del plexo hipogástrico inferior.",
+  "noConfundir": "Con las vesículas seminales, que son dos, alargadas y quedan más arriba y atrás. La próstata es una sola y abraza la uretra.",
+  "medidas": "Aproximadamente como una nuez.",
+  "extra": [
+   {
+    "titulo": "PSA",
+    "texto": "El antígeno prostático específico es una enzima que ayuda a licuar el semen. Si sube en sangre puede haber cáncer, pero también inflamación u otras causas."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Prostate Gland",
+    "url": "https://teachmeanatomy.info/pelvis/the-male-reproductive-system/prostate-gland/"
+   }
+  ]
+ },
+ "testiculo": {
+  "nombre": "Testículo",
+  "latin": "Testis",
+  "sinonimos": [
+   "testis",
+   "gónada masculina"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor",
+   "endocrino"
+  ],
+  "cavidad": ["escroto"],
+  "par": true,
+  "pistas": [
+   "Fabrica células y también una hormona.",
+   "Órgano ovalado del escroto, con un conducto muy enrollado pegado atrás."
+  ],
+  "dato": "Se forma dentro del abdomen y baja hasta el escroto antes de nacer.",
+  "ficha": {
+   "que": "Gónada masculina, de forma elipsoide. Produce espermatozoides y testosterona. En esta pieza va junto con el epidídimo.",
+   "donde": "Dentro del escroto, colgando del cordón espermático. El izquierdo suele quedar más bajo.",
+   "funcion": "Los túbulos seminíferos fabrican espermatozoides y las células de Leydig, testosterona. El epidídimo los guarda y los madura.",
+   "reconocer": "Óvalo liso con el epidídimo en forma de coma por atrás y afuera. Ese lado lateral del epidídimo indica si es derecho o izquierdo.",
+   "clinica": "El varicocele, dilatación de las venas del cordón, es más común a la izquierda y puede afectar la fertilidad."
+  },
+  "partes": [
+   {
+    "n": "Túnica albugínea",
+    "t": "Cápsula fibrosa que lo envuelve y lo divide en lobulillos."
+   },
+   {
+    "n": "Cabeza del epidídimo",
+    "t": "La parte de arriba, donde llegan los conductillos eferentes."
+   },
+   {
+    "n": "Cuerpo del epidídimo",
+    "t": "El tramo del medio, por la cara posterolateral."
+   },
+   {
+    "n": "Cola del epidídimo",
+    "t": "La parte de abajo; ahí empieza el conducto deferente."
+   },
+   {
+    "n": "Cordón espermático",
+    "t": "El pedículo que sube con los vasos, los nervios y el conducto."
+   }
+  ],
+  "relaciones": "La túnica vaginal, un saco que viene del peritoneo, cubre su frente y sus costados. Por atrás y afuera se apoya el epidídimo, que sigue con el conducto deferente.",
+  "irrigacion": "Arteria testicular, rama directa de la aorta abdominal. La vena derecha va a la cava inferior y la izquierda a la renal izquierda.",
+  "inervacion": "Plexo testicular, derivado de los plexos renal y aórtico.",
+  "noConfundir": "Con el ovario: el testículo trae el epidídimo pegado por atrás y tiene superficie lisa. El ovario es más chico y se une al ligamento ancho.",
+  "medidas": "Unos 4 a 5 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Linfa que sube lejos",
+    "texto": "Como nace en el abdomen, su linfa drena a ganglios lumbares y paraaórticos. La del escroto va a los inguinales."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Testes and Epididymis",
+    "url": "https://teachmeanatomy.info/pelvis/the-male-reproductive-system/testes-epididymis/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 27.1 Testicular Reproductive System",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/27-1-anatomy-and-physiology-of-the-testicular-reproductive-system"
+   }
+  ]
+ },
+ "vesicula_seminal": {
+  "nombre": "Vesícula seminal",
+  "latin": "Vesicula seminalis",
+  "sinonimos": [
+   "glándula seminal",
+   "glándula vesiculosa"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": true,
+  "pistas": [
+   "De acá sale la mayor parte del volumen del semen.",
+   "Glándula alargada y abollonada entre el fondo de la vejiga y el recto."
+  ],
+  "dato": "Aporta cerca del 70 % del volumen del semen, con fructosa como combustible.",
+  "ficha": {
+   "que": "Glándula tubular, plegada sobre sí misma, del aparato reproductor masculino. Hay dos.",
+   "donde": "Entre el fondo de la vejiga y el recto, por encima de la próstata.",
+   "funcion": "Fabrica un líquido alcalino con fructosa y otras sustancias que protege y nutre a los espermatozoides.",
+   "reconocer": "Cuerpo alargado y lleno de bultos, como un tubo arrugado, al lado de la ampolla del conducto deferente. El lado se sabe por su posición respecto de la vejiga.",
+   "clinica": "Su inflamación puede dar molestias al eyacular y sangre en el semen."
+  },
+  "partes": [
+   {
+    "n": "Glándula enrollada",
+    "t": "El cuerpo abollonado; es un solo tubo muy plegado."
+   },
+   {
+    "n": "Conducto excretor",
+    "t": "La salida, abajo; se junta con el conducto deferente."
+   },
+   {
+    "n": "Conducto eyaculador",
+    "t": "Lo que resulta de esa unión; desemboca en la uretra prostática."
+   }
+  ],
+  "relaciones": "Delante está la vejiga; detrás, el recto, separado por un fondo de saco del peritoneo y una fascia. Por dentro corre el conducto deferente y abajo queda la próstata.",
+  "irrigacion": "Arterias vesical inferior, pudenda interna y rectal media, que derivan de la ilíaca interna.",
+  "inervacion": "Sobre todo simpática, la que la hace contraerse en la eyaculación.",
+  "noConfundir": "Con la vesícula biliar, que es una bolsa lisa bajo el hígado, y con la próstata, que es una sola y compacta. La seminal es par y arrugada.",
+  "medidas": "Unos 5 cm de largo; el tubo desenrollado llega a unos 10 cm.",
+  "extra": [
+   {
+    "titulo": "Misma familia",
+    "texto": "Con el epidídimo, el conducto deferente y el conducto eyaculador deriva del conducto mesonéfrico del embrión."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Seminal Vesicles",
+    "url": "https://teachmeanatomy.info/pelvis/the-male-reproductive-system/seminal-vesicles/"
+   },
+   {
+    "titulo": "Kenhub, Seminal vesicles",
+    "url": "https://www.kenhub.com/en/library/anatomy/seminal-vesicles"
+   }
+  ]
+ },
+ "conducto_deferente": {
+  "nombre": "Conducto deferente",
+  "latin": "Ductus deferens",
+  "sinonimos": [
+   "deferente",
+   "vaso deferente"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": true,
+  "pistas": [
+   "Es el que se corta en una vasectomía.",
+   "Tubo muscular que sube desde el epidídimo, pasa por el canal inguinal y rodea la vejiga."
+  ],
+  "dato": "Hace un recorrido largo: sube, entra a la pelvis, cruza el uréter y vuelve a bajar.",
+  "ficha": {
+   "que": "Tubo de pared muscular gruesa que continúa al epidídimo y transporta espermatozoides. Hay uno de cada lado.",
+   "donde": "Va por el cordón espermático, atraviesa el canal inguinal, entra en la pelvis y llega detrás de la vejiga.",
+   "funcion": "En la eyaculación se contrae y empuja los espermatozoides hacia el conducto eyaculador.",
+   "reconocer": "Cordón fino, duro y largo, enrollado al principio y ensanchado al final en la ampolla. El lado se sabe por el testículo del que sale.",
+   "clinica": "La vasectomía corta o liga este tubo como método anticonceptivo: el semen sale sin espermatozoides."
+  },
+  "partes": [
+   {
+    "n": "Porción enrollada",
+    "t": "El comienzo, detrás del testículo y por dentro del epidídimo."
+   },
+   {
+    "n": "Porción del cordón espermático",
+    "t": "Sube por la parte posterior del cordón hasta el anillo inguinal profundo."
+   },
+   {
+    "n": "Porción pélvica",
+    "t": "Cruza los vasos ilíacos externos y pasa por encima del uréter."
+   },
+   {
+    "n": "Ampolla",
+    "t": "El ensanche final, detrás de la vejiga, junto a la vesícula seminal."
+   }
+  ],
+  "relaciones": "Sale del anillo inguinal profundo rodeando la arteria epigástrica inferior. En la pelvis cruza por encima del uréter y se une al conducto de la vesícula seminal para formar el conducto eyaculador.",
+  "irrigacion": "Arteria del conducto deferente, rama de una arteria vesical (superior o, a veces, inferior).",
+  "inervacion": "Fibras simpáticas en su capa muscular.",
+  "noConfundir": "Con el uréter: el deferente nace en el testículo y termina cerca de la próstata. El uréter va del riñón a la vejiga.",
+  "medidas": "Unos 45 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Tres capas de músculo",
+    "texto": "Su pared tiene una capa longitudinal interna, una circular gruesa y otra longitudinal externa. Por eso se palpa duro en el escroto."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Vas deferens",
+    "url": "https://www.kenhub.com/en/library/anatomy/vas-deferens"
+   },
+   {
+    "titulo": "TeachMeAnatomy, The Testes and Epididymis",
+    "url": "https://teachmeanatomy.info/pelvis/the-male-reproductive-system/testes-epididymis/"
+   }
+  ]
+ },
+ "utero": {
+  "nombre": "Útero",
+  "latin": "Uterus",
+  "sinonimos": [
+   "matriz"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": false,
+  "pistas": [
+   "Puede crecer muchísimo y después volver a achicarse.",
+   "Órgano hueco de pared muscular gruesa, entre la vejiga y el recto."
+  ],
+  "dato": "Lo normal es que esté inclinado hacia adelante, casi recostado sobre la vejiga.",
+  "ficha": {
+   "que": "Órgano muscular hueco del aparato reproductor femenino, de pared gruesa.",
+   "donde": "En la pelvis, detrás y arriba de la vejiga y delante del recto. Abajo se continúa con la vagina y a los lados con las trompas.",
+   "funcion": "Aloja y nutre al embrión y al feto durante el embarazo.",
+   "reconocer": "Forma de pera invertida: fondo ancho arriba, cuerpo y cuello angosto abajo. Es único y va en la línea media.",
+   "clinica": "Los miomas son tumores benignos del músculo, muy frecuentes. La endometriosis es la presencia de tejido parecido al endometrio fuera del útero."
+  },
+  "partes": [
+   {
+    "n": "Fondo",
+    "t": "La cúpula de arriba, por encima de donde entran las trompas."
+   },
+   {
+    "n": "Cuerpo",
+    "t": "La porción principal; ahí suele implantarse el embrión."
+   },
+   {
+    "n": "Cuello (cérvix)",
+    "t": "La parte baja y angosta, que se abre a la vagina."
+   },
+   {
+    "n": "Endometrio",
+    "t": "La capa interna; parte se desprende en la menstruación."
+   },
+   {
+    "n": "Miometrio",
+    "t": "La capa gruesa de músculo liso."
+   }
+  ],
+  "relaciones": "Cubierto en parte por peritoneo, que a los lados forma el ligamento ancho. Lo sostienen el piso pélvico y los ligamentos redondo, cardinal y uterosacro.",
+  "irrigacion": "Arteria uterina, rama de la ilíaca interna. El drenaje va a un plexo venoso en el ligamento ancho.",
+  "inervacion": "Simpática por el plexo uterovaginal y parasimpática por los nervios esplácnicos pélvicos (S2 a S4).",
+  "noConfundir": "Con la vejiga: el útero tiene pared muy gruesa, cavidad chica y las trompas saliendo de los costados. La vejiga está más adelante y recibe los uréteres.",
+  "medidas": "Unos 7 a 8 cm de largo y 5 cm de ancho.",
+  "extra": [
+   {
+    "titulo": "Anteversión y anteflexión",
+    "texto": "Anteversión es la inclinación de todo el útero hacia adelante respecto de la vagina. Anteflexión es el doblez del cuerpo sobre el cuello."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Uterus",
+    "url": "https://teachmeanatomy.info/pelvis/female-reproductive-tract/uterus/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 27.2 Ovarian Reproductive System",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/27-2-anatomy-and-physiology-of-the-ovarian-reproductive-system"
+   },
+   {
+    "titulo": "Kenhub, Uterus",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-uterus"
+   }
+  ]
+ },
+ "trompa": {
+  "nombre": "Trompa uterina",
+  "latin": "Tuba uterina",
+  "sinonimos": [
+   "trompa de falopio",
+   "oviducto",
+   "salpinge",
+   "trompa"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": true,
+  "pistas": [
+   "Acá suele ocurrir la fecundación.",
+   "Tubo que sale del útero y termina en flecos cerca del ovario."
+  ],
+  "dato": "Sus cilias y su músculo van llevando el óvulo hacia el útero.",
+  "ficha": {
+   "que": "Tubo muscular con forma de J que comunica la zona del ovario con la cavidad del útero. Hay una a cada lado.",
+   "donde": "En el borde superior del ligamento ancho, desde el ángulo del útero hacia el costado.",
+   "funcion": "Capta el óvulo y lo transporta hasta el útero. La fecundación suele darse en la ampolla.",
+   "reconocer": "Extremo angosto del lado del útero y extremo abierto con fimbrias hacia afuera. En posición, las fimbrias apuntan al lado al que pertenece.",
+   "clinica": "Si el embrión se implanta acá hay un embarazo ectópico, que es una urgencia porque puede romper la trompa."
+  },
+  "partes": [
+   {
+    "n": "Fimbrias",
+    "t": "Flecos con cilias en el extremo lateral; captan el óvulo."
+   },
+   {
+    "n": "Infundíbulo",
+    "t": "El embudo abierto, junto al ovario, del que salen los flecos."
+   },
+   {
+    "n": "Ampolla",
+    "t": "El tramo más ancho; lugar habitual de la fecundación."
+   },
+   {
+    "n": "Istmo",
+    "t": "El tramo angosto que llega a la cavidad del útero."
+   }
+  ],
+  "relaciones": "Corre por el borde superior del ligamento ancho. Su extremo lateral se abre a la cavidad peritoneal, cerca del ovario; el medial, en el útero.",
+  "irrigacion": "Arterias uterina y ovárica, con venas del mismo nombre.",
+  "inervacion": "Fibras simpáticas y parasimpáticas de los plexos ovárico y uterino. La sensibilidad llega a T11 a L1.",
+  "noConfundir": "Con el uréter: la trompa es más corta, sale del útero y termina en flecos. El uréter es un tubo parejo que va del riñón a la vejiga.",
+  "extra": [
+   {
+    "titulo": "Ligadura",
+    "texto": "Cortar o cerrar las trompas es un método de esterilización: el óvulo ya no puede llegar al útero."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Fallopian (Uterine) Tubes",
+    "url": "https://teachmeanatomy.info/pelvis/female-reproductive-tract/fallopian-tubes/"
+   }
+  ]
+ },
+ "ovario": {
+  "nombre": "Ovario",
+  "latin": "Ovarium",
+  "sinonimos": [
+   "gónada femenina"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "reproductor",
+   "endocrino"
+  ],
+  "cavidad": [
+   "pélvica"
+  ],
+  "par": true,
+  "pistas": [
+   "Guarda células que esperan su turno desde antes del nacimiento.",
+   "Órgano ovalado, como una almendra, unido atrás del ligamento ancho."
+  ],
+  "dato": "Tiene más o menos el tamaño de una almendra.",
+  "ficha": {
+   "que": "Gónada femenina, ovalada. Hay una de cada lado.",
+   "donde": "En la pelvis, unido a la cara posterior del ligamento ancho por un pliegue llamado mesovario.",
+   "funcion": "Madura los ovocitos y produce estrógenos y progesterona.",
+   "reconocer": "Óvalo chico y macizo, con un hilio por donde entran los vasos. Suelto es difícil saber el lado: se ubica por el útero y la trompa.",
+   "clinica": "Los quistes suelen ser benignos y desaparecer solos. Si el ovario gira sobre sus ligamentos (torsión) se corta la sangre y es una urgencia."
+  },
+  "partes": [
+   {
+    "n": "Corteza",
+    "t": "La zona externa, donde están los folículos en distintas etapas."
+   },
+   {
+    "n": "Médula",
+    "t": "El centro, de tejido laxo con muchos vasos y nervios."
+   },
+   {
+    "n": "Hilio",
+    "t": "La zona de entrada de vasos y nervios, del lado del mesovario."
+   },
+   {
+    "n": "Ligamento propio del ovario",
+    "t": "Cordón que lo une con el fondo del útero."
+   },
+   {
+    "n": "Ligamento suspensorio",
+    "t": "Pliegue que va a la pared de la pelvis y trae los vasos."
+   }
+  ],
+  "relaciones": "Queda cerca de las fimbrias de la trompa y del uréter a la altura del estrecho de la pelvis. Se sujeta por el mesovario, el ligamento propio y el suspensorio.",
+  "irrigacion": "Arteria ovárica, rama de la aorta, con aporte de la uterina. La vena derecha va a la cava inferior y la izquierda a la renal izquierda.",
+  "inervacion": "Plexos ovárico y uterino; los nervios llegan por el ligamento suspensorio.",
+  "noConfundir": "Con el testículo: el ovario es más chico y no tiene epidídimo pegado. Con un ganglio o una tonsila: tiene ligamentos e hilio.",
+  "medidas": "Unos 2 a 3 cm de largo.",
+  "extra": [
+   {
+    "titulo": "Baja, pero no tanto",
+    "texto": "Como el testículo, se forma alto en el abdomen y desciende, pero se queda en la pelvis. Por eso sus vasos vienen de tan arriba."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Ovaries",
+    "url": "https://teachmeanatomy.info/pelvis/female-reproductive-tract/ovaries/"
+   },
+   {
+    "titulo": "OpenStax Anatomy and Physiology 2e, 27.2 Ovarian Reproductive System",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/27-2-anatomy-and-physiology-of-the-ovarian-reproductive-system"
+   }
+  ]
+ },
+ "tiroides": {
+  "nombre": "Tiroides",
+  "latin": "Glandula thyroidea",
+  "sinonimos": [
+   "glándula tiroides"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "endocrino"
+  ],
+  "cavidad": [
+   "cabeza y cuello"
+  ],
+  "par": false,
+  "pistas": [
+   "Regula a qué ritmo gasta energía el cuerpo.",
+   "Glándula con forma de mariposa, delante de la tráquea."
+  ],
+  "dato": "Tiene dos lóbulos unidos por un puente, como las alas de una mariposa.",
+  "ficha": {
+   "que": "Glándula endocrina del cuello, con dos lóbulos unidos por un istmo.",
+   "donde": "En la parte anterior del cuello, entre las vértebras C5 y T1, abrazando el cartílago cricoides y los primeros anillos de la tráquea.",
+   "funcion": "Libera hormonas a la sangre que regulan el metabolismo. Su actividad la controla la hipófisis.",
+   "reconocer": "Forma de mariposa: dos alas y un istmo angosto adelante. La cara cóncava mira hacia atrás, donde va la tráquea.",
+   "clinica": "En la cirugía hay que cuidar los nervios laríngeos recurrentes, que pasan muy cerca y mueven las cuerdas vocales."
+  },
+  "partes": [
+   {
+    "n": "Lóbulo derecho",
+    "t": "El ala derecha, al costado de la laringe y la tráquea."
+   },
+   {
+    "n": "Lóbulo izquierdo",
+    "t": "El ala izquierda, simétrica de la otra."
+   },
+   {
+    "n": "Istmo",
+    "t": "El puente del medio, a la altura del segundo o tercer anillo traqueal."
+   }
+  ],
+  "relaciones": "Adelante, los músculos infrahioideos. A los lados, la vaina carotídea. Por dentro, laringe, faringe, tráquea y esófago, con los nervios laríngeos.",
+  "irrigacion": "Arterias tiroideas superior (de la carótida externa) e inferior (del tronco tirocervical). Venas superiores, medias e inferiores.",
+  "inervacion": "Ramas del tronco simpático; no controlan la secreción.",
+  "noConfundir": "Con el timo, que está en el tórax detrás del esternón y no tiene istmo ni abraza la tráquea.",
+  "medidas": "Cada lóbulo mide unos 5 cm de alto y 3 cm de ancho.",
+  "extra": [
+   {
+    "titulo": "Un viaje antes de nacer",
+    "texto": "Empieza cerca de la base de la lengua y baja al cuello. Si queda abierto el camino, puede formarse un quiste tirogloso en la línea media."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Thyroid Gland",
+    "url": "https://teachmeanatomy.info/neck/viscera/thyroid-gland/"
+   },
+   {
+    "titulo": "Kenhub, Thyroid gland",
+    "url": "https://www.kenhub.com/en/library/anatomy/thyroid-gland"
+   }
+  ]
+ },
+ "parotida": {
+  "nombre": "Parótida",
+  "latin": "Glandula parotidea",
+  "sinonimos": [
+   "glándula parótida",
+   "glándula parotídea"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "digestivo"
+  ],
+  "cavidad": [
+   "cabeza y cuello"
+  ],
+  "par": true,
+  "pistas": [
+   "Fabrica algo que humedece la comida.",
+   "Glándula salival lobulada, delante de la oreja, sobre la mandíbula."
+  ],
+  "dato": "Su conducto desemboca en la mejilla, a la altura del segundo molar superior.",
+  "ficha": {
+   "que": "Glándula salival de forma irregular y lobulada. Hay una de cada lado y produce saliva serosa, acuosa y con enzimas.",
+   "donde": "Delante y debajo de la oreja, entre el arco cigomático y el ángulo de la mandíbula, en parte sobre el músculo masetero.",
+   "funcion": "Producir saliva que lubrica el alimento y empieza a digerirlo.",
+   "reconocer": "Masa en granitos, sin forma regular, con un conducto que sale hacia adelante. Ese conducto indica dónde está la nariz y así se deduce el lado. (Este modelo no trae el conducto.)",
+   "clinica": "La parotiditis duele mucho porque la cápsula fibrosa casi no deja que se hinche. En su cirugía se cuida el nervio facial."
+  },
+  "partes": [
+   {
+    "n": "Lóbulo superficial",
+    "t": "La parte externa, por fuera del nervio facial."
+   },
+   {
+    "n": "Lóbulo profundo",
+    "t": "La parte interna, por dentro del nervio facial."
+   },
+   {
+    "n": "Conducto parotídeo (de Stensen)",
+    "t": "Sale hacia adelante, cruza el masetero y atraviesa el buccinador."
+   }
+  ],
+  "relaciones": "Por dentro la atraviesan el nervio facial, la arteria carótida externa y la vena retromandibular. Adelante, el masetero; atrás, la oreja y el esternocleidomastoideo.",
+  "irrigacion": "Arterias auricular posterior y temporal superficial, ramas de la carótida externa. Drena por la vena retromandibular.",
+  "inervacion": "Sensitiva por el auriculotemporal. Parasimpática desde el glosofaríngeo vía ganglio ótico; simpática desde el ganglio cervical superior.",
+  "noConfundir": "El nervio facial la atraviesa pero no la inerva. El parasimpático que la hace salivar viene del glosofaríngeo.",
+  "extra": [
+   {
+    "titulo": "Tumores",
+    "texto": "Es donde más aparecen los tumores de glándulas salivales, y suelen ser benignos."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Parotid Gland",
+    "url": "https://teachmeanatomy.info/head/organs/salivary-glands/parotid/"
+   }
+  ]
+ },
+ "medula_espinal": {
+  "nombre": "Médula espinal",
+  "latin": "Medulla spinalis",
+  "sinonimos": [
+   "médula"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "nervioso"
+  ],
+  "cavidad": ["vertebral"],
+  "par": false,
+  "pistas": [
+   "Conecta el cerebro con casi todo el cuerpo.",
+   "Largo cordón nervioso guardado dentro del canal de la columna."
+  ],
+  "dato": "En el adulto ocupa solo los dos tercios superiores del canal vertebral.",
+  "ficha": {
+   "que": "Parte del sistema nervioso central: un cordón largo con sustancia gris adentro y blanca afuera. De ella salen 31 pares de nervios.",
+   "donde": "En el canal vertebral, desde el agujero magno hasta la altura de L1 o L2.",
+   "funcion": "Lleva información entre el encéfalo y el cuerpo, y produce reflejos por su cuenta.",
+   "reconocer": "Cordón cilíndrico con dos engrosamientos y una punta en cono. En un corte, la sustancia gris dibuja una mariposa.",
+   "clinica": "Como termina en L1 o L2, la punción lumbar se hace más abajo, donde solo quedan raíces nerviosas."
+  },
+  "partes": [
+   {
+    "n": "Intumescencia cervical",
+    "t": "Ensanche en el cuello, de donde salen los nervios de los miembros superiores."
+   },
+   {
+    "n": "Intumescencia lumbosacra",
+    "t": "Ensanche inferior, para los miembros inferiores."
+   },
+   {
+    "n": "Cono medular",
+    "t": "La punta en que termina, a la altura de L1 o L2."
+   },
+   {
+    "n": "Filum terminale",
+    "t": "Hilo fino que sigue desde el cono hasta el cóccix y la ancla."
+   },
+   {
+    "n": "Cola de caballo",
+    "t": "El manojo de raíces lumbares y sacras que cuelga debajo del cono."
+   },
+   {
+    "n": "Fisura media anterior",
+    "t": "El surco profundo de la cara de adelante."
+   }
+  ],
+  "relaciones": "Continúa al tronco encefálico. La envuelven tres meninges (duramadre, aracnoides y piamadre); entre las dos últimas circula el líquido cefalorraquídeo.",
+  "irrigacion": "Una arteria espinal anterior y dos posteriores, que vienen de la vertebral, reforzadas por ramas radiculares de arterias segmentarias.",
+  "noConfundir": "Con la médula ósea, que es el tejido del interior de los huesos. La médula espinal es tejido nervioso.",
+  "extra": [
+   {
+    "titulo": "Segmentos desfasados",
+    "texto": "La columna crece más que la médula. Por eso cada segmento queda más alto que su vértebra: el segmento L5 está a la altura de la vértebra L1."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Spinal cord",
+    "url": "https://www.kenhub.com/en/library/anatomy/the-spinal-cord"
+   }
+  ]
+ },
+ "amigdala": {
+  "nombre": "Amígdala palatina",
+  "latin": "Tonsilla palatina",
+  "sinonimos": [
+   "amígdala",
+   "tonsila palatina",
+   "tonsila"
+  ],
+  "tipo": "organo",
+  "sistema": [
+   "linfático"
+  ],
+  "cavidad": [
+   "cabeza y cuello"
+  ],
+  "par": true,
+  "pistas": [
+   "Se ven al abrir bien la boca, sobre todo cuando se inflaman.",
+   "Masa linfática al costado de la garganta, entre dos pliegues del paladar."
+  ],
+  "dato": "Su superficie tiene entre 15 y 20 criptas, pocitos que atrapan lo que entra.",
+  "ficha": {
+   "que": "Masa de tejido linfático de la garganta. Hay una a cada lado y forma parte del anillo de Waldeyer.",
+   "donde": "En la pared lateral de la orofaringe, entre el arco palatogloso (adelante) y el palatofaríngeo (atrás).",
+   "funcion": "Detectar microbios que entran por la boca y la nariz y activar las defensas.",
+   "reconocer": "Cuerpo ovalado con una cara llena de pocitos y otra cubierta por cápsula. Los pocitos miran hacia la línea media, y así se sabe el lado.",
+   "clinica": "La amigdalitis suele ser viral; cerca de un tercio es bacteriana. Puede complicarse con un absceso periamigdalino."
+  },
+  "partes": [
+   {
+    "n": "Cara medial",
+    "t": "La cara libre, que asoma hacia la garganta."
+   },
+   {
+    "n": "Criptas",
+    "t": "Hundimientos de la superficie libre."
+   },
+   {
+    "n": "Cápsula",
+    "t": "Capa fibrosa de la cara lateral, que la separa del músculo constrictor."
+   }
+  ],
+  "relaciones": "Ocupa un hueco entre los dos arcos del paladar. Por fuera, separada por tejido laxo, está el músculo constrictor superior de la faringe.",
+  "irrigacion": "Sobre todo la rama amigdalina de la arteria facial, con aportes de otras ramas de la carótida externa.",
+  "inervacion": "Ramas del nervio maxilar (V2) y del glosofaríngeo (IX).",
+  "noConfundir": "Con la amígdala del cerebro, que es un núcleo de neuronas del lóbulo temporal. También hay amígdalas faríngea, tubárica y lingual.",
+  "extra": [
+   {
+    "titulo": "Anillo de Waldeyer",
+    "texto": "Las amígdalas palatinas, la faríngea, las tubáricas y la lingual forman un círculo defensivo a la entrada de las vías digestiva y respiratoria."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Palatine tonsil",
+    "url": "https://www.kenhub.com/en/library/anatomy/palatine-tonsil"
+   },
+   {
+    "titulo": "TeachMeAnatomy, The Tonsils (Waldeyer's Ring)",
+    "url": "https://teachmeanatomy.info/neck/vessels/tonsils-and-adenoids/"
+   }
+  ]
+ },
+ "coccix": {
+  "nombre": "Cóccix",
+  "latin": "Os coccygis",
+  "sinonimos": [
+   "coxis",
+   "coccis",
+   "hueso coccígeo"
+  ],
+  "tipo": "hueso",
+  "forma": [
+   "irregular"
+  ],
+  "region": "tronco",
+  "par": false,
+  "pistas": [
+   "Duele mucho si te caés sentado.",
+   "Huesito triangular en el final de la columna, debajo del sacro."
+  ],
+  "dato": "Suele formarse por cuatro vértebras pequeñas fusionadas, aunque puede tener tres o cinco.",
+  "ficha": {
+   "que": "Último tramo de la columna vertebral, un hueso triangular formado por vértebras muy reducidas y fusionadas.",
+   "donde": "Debajo del sacro, en la parte posterior de la pelvis.",
+   "funcion": "Sirve de anclaje a músculos y ligamentos del piso pélvico y ayuda a sostener el peso al estar sentado.",
+   "reconocer": "Triángulo chico con la base ancha arriba y la punta abajo. Arriba tiene dos cuernitos que van hacia el sacro. No tiene canal vertebral.",
+   "clinica": "Una caída sobre las nalgas puede fracturarlo. El dolor en la zona se llama coccigodinia."
+  },
+  "partes": [
+   {
+    "n": "Base",
+    "t": "El borde superior, con la carilla para el sacro."
+   },
+   {
+    "n": "Vértice",
+    "t": "La punta inferior, final de la columna."
+   },
+   {
+    "n": "Astas del cóccix",
+    "t": "Dos salientes que suben desde la primera vértebra hacia las astas del sacro."
+   },
+   {
+    "n": "Apófisis transversas",
+    "t": "Salientes chicas a los costados de la primera vértebra coccígea."
+   }
+  ],
+  "relaciones": "Se une al sacro por la sínfisis sacrococcígea, reforzada por ligamentos. Permite apenas un poco de flexión y extensión, como al defecar o en el parto.",
+  "musculos": "Se insertan el glúteo mayor y el elevador del ano. De la punta sale el rafe anococcígeo.",
+  "noConfundir": "Con el sacro: es mucho más grande, tiene agujeros para las raíces nerviosas y un canal. El cóccix es pequeño y macizo.",
+  "extra": [
+   {
+    "titulo": "Resto de cola",
+    "texto": "Es lo que queda de la eminencia caudal del embrión, que aparece entre las semanas 4 y 8 y después retrocede."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "TeachMeAnatomy, The Coccyx",
+    "url": "https://teachmeanatomy.info/pelvis/bones/coccyx/"
+   },
+   {
+    "titulo": "Kenhub, Coccyx",
+    "url": "https://www.kenhub.com/en/library/anatomy/coccyx"
+   }
+  ]
+ },
+ "martillo": {
+  "nombre": "Martillo",
+  "latin": "Malleus",
+  "sinonimos": [
+   "malleus"
+  ],
+  "tipo": "hueso",
+  "forma": [
+   "irregular"
+  ],
+  "region": "cabeza",
+  "par": true,
+  "pistas": [
+   "Es el primero en moverse cuando llega un sonido.",
+   "Huesecillo del oído con un mango pegado al tímpano."
+  ],
+  "dato": "Es el más grande de los tres huesecillos del oído.",
+  "ficha": {
+   "que": "El huesecillo más lateral y más grande de la cadena del oído medio.",
+   "donde": "En la caja del tímpano, dentro del hueso temporal. Su mango queda adherido al tímpano.",
+   "funcion": "Recibe la vibración del tímpano y se la pasa al yunque.",
+   "reconocer": "Cabeza redondeada, cuello fino y un mango largo que baja. Fuera de su lugar el lado es muy difícil: hay que orientar el mango y la carilla articular.",
+   "clinica": "Si la cadena de huesecillos se interrumpe por un golpe o una infección, el sonido no llega bien al oído interno."
+  },
+  "partes": [
+   {
+    "n": "Cabeza",
+    "t": "La parte redondeada de arriba; por atrás se articula con el yunque."
+   },
+   {
+    "n": "Cuello",
+    "t": "El estrechamiento debajo de la cabeza."
+   },
+   {
+    "n": "Mango",
+    "t": "La prolongación que baja y se adhiere al tímpano."
+   },
+   {
+    "n": "Apófisis lateral",
+    "t": "Pequeño cono en la raíz del mango, que empuja el tímpano."
+   },
+   {
+    "n": "Apófisis anterior",
+    "t": "Saliente fina y puntiaguda que va hacia adelante."
+   }
+  ],
+  "relaciones": "Se une al tímpano por el mango y al yunque por la articulación incudomaleolar, que es sinovial. Lo suspenden ligamentos a las paredes de la caja.",
+  "musculos": "El tensor del tímpano se inserta en el mango: al contraerse lo tira hacia adentro y amortigua los ruidos fuertes.",
+  "noConfundir": "Con el yunque, que tiene un cuerpo con dos ramas y no tiene mango pegado al tímpano. El maléolo del tobillo es otra cosa.",
+  "extra": [
+   {
+    "titulo": "Reflejo protector",
+    "texto": "Ante un sonido fuerte se contraen los músculos del oído medio y frenan el movimiento de la cadena de huesecillos."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Auditory ossicles",
+    "url": "https://www.kenhub.com/en/library/anatomy/auditory-ossicles"
+   },
+   {
+    "titulo": "TeachMeAnatomy, The Middle Ear",
+    "url": "https://teachmeanatomy.info/head/organs/ear/middle-ear/"
+   }
+  ]
+ },
+ "yunque": {
+  "nombre": "Yunque",
+  "latin": "Incus",
+  "sinonimos": [
+   "incus"
+  ],
+  "tipo": "hueso",
+  "forma": [
+   "irregular"
+  ],
+  "region": "cabeza",
+  "par": true,
+  "pistas": [
+   "Es el eslabón del medio de una cadena muy chiquita.",
+   "Huesecillo del oído con un cuerpo y dos ramas, una corta y otra larga."
+  ],
+  "dato": "La punta de su rama larga se dobla en ángulo recto para tocar al estribo.",
+  "ficha": {
+   "que": "El huesecillo del medio de la cadena del oído.",
+   "donde": "En el oído medio, por dentro del martillo y por fuera del estribo; su cuerpo sube al receso epitimpánico.",
+   "funcion": "Pasa la vibración del martillo al estribo.",
+   "reconocer": "Recuerda a una muela con dos raíces abiertas: un cuerpo, una rama corta hacia atrás y una larga hacia abajo. El lado se define por cómo se orientan.",
+   "clinica": "Una infección crónica o un traumatismo pueden desarmar la cadena y causar pérdida de audición; a veces se reconstruye con cirugía."
+  },
+  "partes": [
+   {
+    "n": "Cuerpo",
+    "t": "La parte más gruesa; se articula con la cabeza del martillo."
+   },
+   {
+    "n": "Rama corta",
+    "t": "Apunta hacia atrás y ahí se fija un ligamento."
+   },
+   {
+    "n": "Rama larga",
+    "t": "Baja paralela al mango del martillo."
+   },
+   {
+    "n": "Apófisis lenticular",
+    "t": "La puntita doblada de la rama larga, que toca al estribo."
+   }
+  ],
+  "relaciones": "Articulaciones sinoviales con el martillo y con el estribo. Lo sostienen un ligamento superior al techo de la caja y uno posterior a la pared de atrás.",
+  "noConfundir": "Con el martillo, que tiene cabeza redonda y un mango. El yunque tiene un cuerpo y dos ramas que divergen.",
+  "extra": [
+   {
+    "titulo": "Sin músculo propio",
+    "texto": "Los dos músculos del oído medio se insertan en el martillo y en el estribo, no en él."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Auditory ossicles",
+    "url": "https://www.kenhub.com/en/library/anatomy/auditory-ossicles"
+   },
+   {
+    "titulo": "TeachMeAnatomy, The Middle Ear",
+    "url": "https://teachmeanatomy.info/head/organs/ear/middle-ear/"
+   }
+  ]
+ },
+ "estribo": {
+  "nombre": "Estribo",
+  "latin": "Stapes",
+  "sinonimos": [
+   "stapes"
+  ],
+  "tipo": "hueso",
+  "forma": [
+   "irregular"
+  ],
+  "region": "cabeza",
+  "par": true,
+  "pistas": [
+   "Es un récord de tamaño dentro del cuerpo.",
+   "Huesecillo con dos patitas y una base ovalada que tapa una ventana del oído interno."
+  ],
+  "dato": "Es el hueso más chico del cuerpo humano.",
+  "ficha": {
+   "que": "El huesecillo más interno de la cadena del oído y el hueso más pequeño del cuerpo.",
+   "donde": "En el oído medio, entre el yunque y la ventana oval (vestibular).",
+   "funcion": "Su base empuja la ventana oval y mueve el líquido del oído interno.",
+   "reconocer": "Forma de estribo de montar: cabeza, dos ramas y una base plana. El lado es muy difícil de saber a simple vista.",
+   "clinica": "En la otosclerosis crece hueso anormal que traba su base y va reduciendo la audición."
+  },
+  "partes": [
+   {
+    "n": "Cabeza",
+    "t": "El extremo lateral, que se articula con el yunque."
+   },
+   {
+    "n": "Cuello",
+    "t": "El estrechamiento de donde salen las ramas."
+   },
+   {
+    "n": "Rama anterior",
+    "t": "La patita de adelante."
+   },
+   {
+    "n": "Rama posterior",
+    "t": "La patita de atrás."
+   },
+   {
+    "n": "Base",
+    "t": "La placa ovalada que encaja en la ventana oval."
+   }
+  ],
+  "relaciones": "La cabeza se articula con la apófisis lenticular del yunque. La base queda fijada a la ventana vestibular por un ligamento anular.",
+  "musculos": "El estapedio, inervado por el facial, se inserta en su cuello y lo tira hacia atrás para frenar los ruidos fuertes.",
+  "noConfundir": "Con los otros huesecillos: es el único con forma de arco y una base plana.",
+  "extra": [
+   {
+    "titulo": "Oído demasiado sensible",
+    "texto": "Si el nervio facial se daña y el estapedio se paraliza, los sonidos se perciben demasiado fuertes: se llama hiperacusia."
+   }
+  ],
+  "fuentes": [
+   {
+    "titulo": "Kenhub, Auditory ossicles",
+    "url": "https://www.kenhub.com/en/library/anatomy/auditory-ossicles"
+   },
+   {
+    "titulo": "TeachMeAnatomy, The Middle Ear",
+    "url": "https://teachmeanatomy.info/head/organs/ear/middle-ear/"
+   }
+  ]
+ }
+}

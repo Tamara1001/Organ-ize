@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prueba del maniquí</title>
+<style>
+body { margin: 0; overflow: hidden; background: #2a201a; font: 16px "Courier Prime", monospace; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#panel { position: fixed; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px; }
+#panel button { font: inherit; padding: 5px 10px; border: 0; border-radius: 5px; background: #f7ecd0; color: #35261c; cursor: pointer; }
+#nombre { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); font-size: 26px; color: #fff3d2; background: rgba(20, 12, 6, .7); padding: 6px 16px; border-radius: 6px; }
+#nombre:empty { display: none; }
+#datos { position: fixed; left: 10px; bottom: 10px; color: #f7ecd0; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="panel"></div>
+<pre id="datos"></pre>
+<div id="nombre"></div>
+<script type="module" src="/src/caminar/prueba-maniqui.ts"></script>
+</body>
+</html>

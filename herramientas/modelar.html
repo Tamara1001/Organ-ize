@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Modelar</title><body style="margin:0;background:#f4f1e8;font:12px sans-serif"><div id="t" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px"></div>
+<script type="module">
+// ?p=martillo : por cada vista, la lámina con la silueta del modelo encima (rojo = sobra, azul = falta) y al lado el modelo solo.
+import * as THREE from 'three'; import { MODELADAS, enLamina } from './modelado.mjs';
+const id = new URLSearchParams(location.search).get('p') ?? 'martillo', P = MODELADAS[id], m = enLamina(id), EJE = { u: 0, v: 1, h: 2 }, E = 4;
+const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(m.pos, 3)); geo.setIndex(new THREE.BufferAttribute(m.idx, 1)); geo.computeVertexNormals();
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true }), s = new THREE.Scene(), luz = new THREE.DirectionalLight('#fff', 2.6); s.add(luz, new THREE.HemisphereLight('#fff', '#a08a70', 1.3));
+const malla = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#f0dfbd', roughness: 0.7, side: THREE.DoubleSide })); s.add(malla);
+const pinta = (w, h, cam) => { r.setSize(w, h, false); r.render(s, cam); const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(r.domElement, 0, 0); return c; };
+const notas = [];
+for (const V of P.vistas) {
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = 'https://upload.wikimedia.org/wikipedia/commons/' + V.lamina; await img.decode();
+  const ex = EJE[V.x], ey = EJE[V.y ?? 'h'], dx = V.dx ?? 0, sy = V.y ? -1 : 1, a = P.caja[0], b = P.caja[1], x0 = a[ex] + dx, x1 = Math.min(img.width, b[ex] + dx), y0 = Math.max(0, sy > 0 ? a[ey] + V.dy : V.dy - b[ey]), y1 = sy > 0 ? b[ey] + V.dy : V.dy - a[ey], w = Math.round((x1 - x0) * E), h = Math.round((y1 - y0) * E);
+  // cámara recta: x de la lámina a la derecha, y hacia abajo
+  const cam = new THREE.OrthographicCamera(-(x1 - x0) / 2, (x1 - x0) / 2, (y1 - y0) / 2, -(y1 - y0) / 2, 1, 2000), eje = (k, v) => new THREE.Vector3().setComponent(k, v), prof = EJE[V.cerca[0]];
+  const c = new THREE.Vector3().setComponent(ex, (x0 + x1) / 2 - dx).setComponent(ey, sy > 0 ? (y0 + y1) / 2 - V.dy : V.dy - (y0 + y1) / 2).setComponent(prof, (a[prof] + b[prof]) / 2), X = eje(ex, 1), Y = eje(ey, -sy), Z = eje(prof, V.cerca[1]);
+  const espejo = new THREE.Vector3().crossVectors(X, Y).dot(Z) < 0; // la lámina muestra el otro lado: se dibuja con la imagen dada vuelta
+  cam.up.copy(Y); cam.position.copy(c).addScaledVector(Z, 900); cam.lookAt(c); luz.position.copy(Z).multiplyScalar(1).addScaledVector(X, -0.7).addScaledVector(Y, 0.9);
+  let solo = pinta(w, h, cam); if (espejo) { const g = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = g.getContext('2d'); q.translate(w, 0); q.scale(-1, 1); q.drawImage(solo, 0, 0); solo = g; }
+  const lam = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = lam.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#fff'; q.fillRect(0, 0, w, h); q.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w, h);
+  // máscara de la lámina: lo que el blanco de afuera no alcanza, sin las líneas finas de los rótulos
+  const D = q.getImageData(0, 0, w, h), N = w * h, osc = new Uint8Array(N), afuera = new Uint8Array(N), cola = []; for (let i = 0; i < N; i++) osc[i] = D.data[i * 4] + D.data[i * 4 + 1] + D.data[i * 4 + 2] < 560 ? 1 : 0;
+  const meter = (i) => { if (!osc[i] && !afuera[i]) { afuera[i] = 1; cola.push(i); } }; for (let x = 0; x < w; x++) { meter(x); meter(N - 1 - x); } for (let y = 0; y < h; y++) { meter(y * w); meter(y * w + w - 1); }
+  while (cola.length) { const i = cola.pop(), x = i % w; if (x) meter(i - 1); if (x < w - 1) meter(i + 1); if (i >= w) meter(i - w); if (i < N - w) meter(i + w); }
+  const R = 7, corr = (M, v) => { let A = M; for (const [paso, n] of [[1, w], [w, h]]) { const B = new Uint8Array(N); for (let i = 0; i < N; i++) { const p = paso === 1 ? i % w : Math.floor(i / w); let k = 1 - v; for (let j = -R; j <= R && k !== v; j++) if (p + j >= 0 && p + j < n && A[i + j * paso] === v) k = v; B[i] = k; } A = B; } return A; };
+  const lleno = afuera.map((v) => 1 - v), abierto = corr(corr(lleno, 0), 1), ref = new Uint8Array(N), ini = Math.round((V.semilla[1] - y0) * E) * w + Math.round((V.semilla[0] - x0) * E); if (abierto[ini]) { ref[ini] = 1; cola.push(ini); }
+  while (cola.length) { const i = cola.pop(); for (const j of [i - 1, i + 1, i - w, i + w]) if (abierto[j] && !ref[j]) { ref[j] = 1; cola.push(j); } }
+  for (let i = 0; i < N; i++) if (ref[i] && afuera[i]) ref[i] = 0;
+  const S = solo.getContext('2d').getImageData(0, 0, w, h).data; let y_ = 0, o_ = 0; for (let i = 0; i < N; i++) { const p = S[i * 4 + 3] > 127 ? 1 : 0, k = ref[i]; y_ += p & k; o_ += p | k; if (p && !k) { D.data[i * 4] = 255; D.data[i * 4 + 1] *= 0.5; D.data[i * 4 + 2] *= 0.5; } else if (k && !p) { D.data[i * 4] *= 0.4; D.data[i * 4 + 1] *= 0.6; D.data[i * 4 + 2] = 255; } }
+  q.putImageData(D, 0, 0); notas.push(V.de + ': ' + (100 * y_ / o_).toFixed(1) + ' %');
+  for (const [k, n] of [[lam, notas.at(-1)], [solo, V.de]]) { const f = document.createElement('figure'); f.style.cssText = 'margin:0;background:#fff'; k.style.cssText = 'width:100%;max-height:60vh;object-fit:contain'; f.append(Object.assign(document.createElement('b'), { textContent: n }), k); t.append(f); }
+}
+// cuatro ángulos sueltos
+const cen = new THREE.Vector3().addVectors(new THREE.Vector3(...P.caja[0]), new THREE.Vector3(...P.caja[1])).multiplyScalar(0.5), R = new THREE.Vector3(...P.caja[1]).sub(new THREE.Vector3(...P.caja[0])).length() * 0.5, k = new THREE.PerspectiveCamera(28, 1.3, 1, 5000);
+for (const d of [[1, -1, -0.5], [-1, -1, -0.4], [-1, 1, -0.5], [1, 1, 0.8]]) { k.up.set(0, 0, -1); k.position.copy(cen).addScaledVector(new THREE.Vector3(...d).normalize(), R * 3.7); k.lookAt(cen); luz.position.set(...d).add(new THREE.Vector3(0.6, -0.5, -1.4)); const c = pinta(420, 323, k); c.style.width = '100%'; t.append(c); }
+window.notas = notas; document.title = 'listo ' + id;
+</script>

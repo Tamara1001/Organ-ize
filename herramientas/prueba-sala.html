@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>Sala suelta</title><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<!-- Una sala sola, con bloques en lugar de muebles: /herramientas/prueba-sala.html?sala=craneo&lados=todos
+     En la consola: P.ver(x, z, giro, inclinación, alto) mira (0 = hacia el fondo, positivo = a la izquierda); P.peso() cuenta; P.choques() busca adornos encimados. -->
+<script type="module">
+import * as THREE from 'three'; import { cargarLetras } from '/src/interfaz/letras.ts'; import { cargarModelos } from '/src/escena/modelos.ts'; import { Post } from '/src/escena/post.ts';
+import { salaPara } from '/src/caminar/contenido.ts'; import { construirSala } from '/src/caminar/salas/index.ts'; import { MEDIDAS } from '/src/caminar/tipos.ts';
+const q = new URLSearchParams(location.search), id = q.get('sala') ?? 'extremos', lados = q.get('lados') ?? 'algunos';
+await Promise.all([cargarModelos(() => {}), cargarLetras()]);
+const def = salaPara(id, { lados, rotulos: 'castellano' }), grande = salaPara(id, { lados: 'todos', rotulos: 'castellano' });
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.98; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, 1, 0.05, 80), t0 = performance.now(), sala = construirSala(def, r, escena), armado = Math.round(performance.now() - t0); cam.rotation.order = 'YXZ';
+sala.anotar(['Turno: Prueba', '12 piezas guardadas']);
+const bloque = (w, h, d, x, z, g, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), m); k.position.set(x, 0, z); k.rotation.y = g; k.castShadow = k.receiveShadow = true; escena.add(k); };
+const huella = (m) => { const k = MEDIDAS[m.tipo], w = m.columnas * k.col; return { w, d: k.fondo, h: k.zocalo + m.filas * k.fila }; };
+if (!q.has('limpio')) {
+  for (const m of def.muebles) { const k = huella(m); bloque(k.w, k.h, k.d, m.x, m.z, (m.giro * Math.PI) / 2, m.tipo === 'cajonera' ? sala.estilo.madera : sala.estilo.mueble); }
+  const gris = new THREE.MeshStandardMaterial({ color: '#c9c2b4' }), verde = new THREE.MeshStandardMaterial({ color: '#35574a' });
+  bloque(0.45, 1.75, 0.3, def.maniqui.x, def.maniqui.z, def.maniqui.giro, gris); bloque(1.1, 1.7, 0.1, def.pizarron.x, def.pizarron.z, def.pizarron.giro, verde); bloque(0.5, 0.85, 0.8, def.carrito.x, def.carrito.z, 0, gris);
+}
+const post = new Post(r, escena, cam); post.alta = true;
+const tam = (w = innerWidth || 1280, h = innerHeight || 720) => { r.setPixelRatio(1); r.setSize(w, h); post.tam(w, h, 1); cam.aspect = w / h; cam.updateProjectionMatrix(); }; tam(); addEventListener('resize', () => tam());
+let hora = 0; const dibujar = () => { hora += 0.016; sala.paso(0.016, hora); post.dibujar(hora, 0, 0); };
+const ver = (x, z, giro = 0, inc = -0.05, y = 1.62) => { cam.position.set(x, y, z); cam.rotation.set(inc, giro, 0); cam.updateMatrixWorld(); r.info.autoReset = true; r.render(escena, cam); const a = { calls: r.info.render.calls, tri: r.info.render.triangles }; dibujar(); return a; };
+const peso = () => { let t = 0, n = 0; const l = []; sala.grupo.traverse((o) => { if (o.isMesh) { const k = ((o.geometry.index ?? o.geometry.attributes.position).count / 3) * (o.isInstancedMesh ? o.count : 1); n++; t += k; l.push([o.name, Math.round(k)]); } }); return { id, mallas: n, triangulos: Math.round(t), armado, mayores: l.sort((a, b) => b[1] - a[1]).slice(0, 9).join(' ') }; };
+/** Cajas y rincones de la sala contra muebles en su ancho máximo, escritorio hub, maniquí, pizarrón y planilla. */
+const choques = () => {
+  const z = [], caja = (n, x, zz, w, d) => z.push({ n, x0: x - w / 2, x1: x + w / 2, z0: zz - d / 2, z1: zz + d / 2 });
+  for (const m of grande.muebles) { const k = huella(m), g = m.giro % 2, f = 0.55, s = [0, 1, 0, -1][m.giro], c = [1, 0, -1, 0][m.giro]; caja(m.id + ' (con frente)', m.x + (s * f) / 2, m.z + (c * f) / 2, g ? k.d + f : k.w, g ? k.w : k.d + f); }
+  const hub = def.apoyos.find((a) => a.hub); caja('hub', hub.x, hub.z, hub.w, hub.d); caja('maniqui', def.maniqui.x, def.maniqui.z, 0.75, 0.62); caja('pizarron', def.pizarron.x, def.pizarron.z, 1.2, 0.8); caja('planilla', def.planilla.x, def.planilla.z - 0.4, 0.8, 0.8); caja('carrito', def.carrito.x, def.carrito.z, 0.7, 1); caja('puerta', 0, def.fondo / 2 - 0.7, 1.8, 1.4);
+  const out = []; for (const a of z) { for (const c of sala.cajas) { const ox = Math.min(a.x1, c.x1) - Math.max(a.x0, c.x0), oz = Math.min(a.z1, c.z1) - Math.max(a.z0, c.z0); if (ox > 0.01 && oz > 0.01 && c.alto < def.alto) out.push(`${a.n} ~ caja x ${c.x0.toFixed(2)}..${c.x1.toFixed(2)} z ${c.z0.toFixed(2)}..${c.z1.toFixed(2)} alto ${c.alto}`); } for (const p of sala.rincones) if (p.x > a.x0 && p.x < a.x1 && p.z > a.z0 && p.z < a.z1) out.push(`${a.n} ~ rincon ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`); } return out;
+};
+/** Varias vistas en una sola hoja: P.hoja([[x, z, giro, inclinación, alto], ...], columnas). */
+const hoja = (vs, n = 2) => { const W = Math.floor(innerWidth / n), H = Math.floor(W * 0.75), c = document.getElementById('h') ?? document.body.appendChild(Object.assign(document.createElement('canvas'), { id: 'h' })); c.style.cssText = 'position:fixed;left:0;top:0'; c.width = W * n; c.height = H * Math.ceil(vs.length / n); const x = c.getContext('2d'); tam(W, H); const l = vs.map((v, i) => { const a = ver(...v); x.drawImage(r.domElement, (i % n) * W, Math.floor(i / n) * H); return a.calls + '/' + Math.round(a.tri / 1000) + 'k'; }); return l.join(' '); };
+Object.assign(window, { P: { hoja, ver, peso, choques, dibujar, tam, sala, escena, cam, r, def, THREE, anchos: grande.muebles.map((m) => m.id + ' ' + m.columnas + 'x' + m.filas) } });
+ver(0, def.fondo / 2 - 0.8); document.title = 'listo ' + id;
+</script>

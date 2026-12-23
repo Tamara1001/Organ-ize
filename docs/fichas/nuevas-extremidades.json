@@ -1,0 +1,2361 @@
+{
+  "semilunar": {
+    "nombre": "Semilunar",
+    "latin": "Os lunatum",
+    "sinonimos": [
+      "lunatum",
+      "lunado",
+      "hueso semilunar"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Tiene nombre de astro y está en la fila del carpo más cercana al antebrazo.",
+      "Está en el centro de la fila proximal, entre el escafoides y el piramidal."
+    ],
+    "dato": "Su nombre viene de luna, por la forma de medialuna.",
+    "ficha": {
+      "que": "Uno de los ocho huesos del carpo, de la fila proximal.",
+      "donde": "En el centro de la muñeca: escafoides por fuera, piramidal por dentro, radio por arriba.",
+      "funcion": "Transmite movimiento entre el antebrazo y la mano.",
+      "reconocer": "Forma de medialuna: la concavidad mira hacia los dedos y recibe al hueso grande. La carilla del escafoides va hacia el pulgar; para saber el lado ubicá además la cara palmar.",
+      "clinica": "Puede sufrir necrosis por falta de sangre (enfermedad de Kienböck)."
+    },
+    "partes": [
+      {
+        "n": "Cara proximal",
+        "t": "Lado convexo que mira al radio y al disco articular."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Concavidad que abraza la cabeza del hueso grande; también toca al ganchoso."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "Carilla para el escafoides, del lado del pulgar."
+      },
+      {
+        "n": "Cara medial",
+        "t": "Carilla para el piramidal, del lado del meñique."
+      }
+    ],
+    "relaciones": "Con cinco elementos: radio y disco articular (proximal), hueso grande y ganchoso (distal), escafoides (lateral) y piramidal (medial).",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el escafoides, que es más grande, con forma de barca y un tubérculo palmar. El semilunar es una medialuna sin ese tubérculo.",
+    "extra": [
+      {
+        "titulo": "Enfermedad de Kienböck",
+        "texto": "Es la necrosis avascular del semilunar. Da dolor en el dorso de la muñeca y aparece sobre todo en la mano dominante de varones de 20 a 45 años."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Lunate bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/lunate-bone"
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      },
+      {
+        "titulo": "Manual MSD, Kienböck Disease",
+        "url": "https://www.msdmanuals.com/professional/musculoskeletal-and-connective-tissue-disorders/hand-disorders/kienb%C3%B6ck-disease"
+      },
+      {
+        "titulo": "Kenhub, Intercarpal joints",
+        "url": "https://www.kenhub.com/en/library/anatomy/intercarpal-joints"
+      }
+    ]
+  },
+  "piramidal": {
+    "nombre": "Piramidal",
+    "latin": "Os triquetrum",
+    "sinonimos": [
+      "triquetrum",
+      "hueso piramidal",
+      "triquetro"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Está en la fila proximal del carpo, del lado del meñique.",
+      "Tiene una carilla ovalada propia donde se apoya el hueso con forma de arveja."
+    ],
+    "dato": "Su nombre en latín alude a algo con tres esquinas.",
+    "ficha": {
+      "que": "Hueso del carpo de la fila proximal, con forma de pirámide.",
+      "donde": "En el borde medial de la muñeca, al lado del semilunar.",
+      "funcion": "Forma parte de la fila que mueve la muñeca y sostiene al pisiforme.",
+      "reconocer": "Buscá la carilla ovalada aislada: es palmar y queda hacia distal. Semilunar por fuera y ganchoso por distal. Con esas tres referencias sale el lado.",
+      "clinica": "Se sostiene con sus vecinos por ligamentos, como el lunopiramidal con el semilunar, que ayudan a estabilizar la fila proximal."
+    },
+    "partes": [
+      {
+        "n": "Carilla del pisiforme",
+        "t": "Superficie ovalada y aislada en la cara palmar, hacia distal."
+      },
+      {
+        "n": "Carilla del semilunar",
+        "t": "Del lado externo, mirando al centro de la muñeca."
+      },
+      {
+        "n": "Carilla del ganchoso",
+        "t": "En la cara distal."
+      }
+    ],
+    "relaciones": "Con el semilunar por fuera, el ganchoso por distal y el pisiforme por delante.",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el pisiforme: el piramidal es más grande, tiene varias carillas y es el que sostiene al otro.",
+    "extra": [
+      {
+        "titulo": "Una base para la arveja",
+        "texto": "El pisiforme se apoya sobre su cara palmar en una articulación pequeña, aparte de la articulación principal de la muñeca."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      },
+      {
+        "titulo": "Kenhub, Intercarpal joints",
+        "url": "https://www.kenhub.com/en/library/anatomy/intercarpal-joints"
+      },
+      {
+        "titulo": "Kenhub, Lunate bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/lunate-bone"
+      }
+    ]
+  },
+  "pisiforme": {
+    "nombre": "Pisiforme",
+    "latin": "Os pisiforme",
+    "sinonimos": [
+      "pisiforme",
+      "hueso pisiforme"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "sesamoideo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es chiquito como una arveja y se toca en la palma, del lado del meñique.",
+      "Vive dentro del tendón del flexor cubital del carpo."
+    ],
+    "dato": "Su nombre viene de pisum, arveja en latín.",
+    "ficha": {
+      "que": "El hueso más chico y redondeado de la fila proximal del carpo; es un sesamoideo.",
+      "donde": "Delante del piramidal, en la raíz de la eminencia del meñique.",
+      "funcion": "Hace de polea para el tendón del flexor cubital del carpo.",
+      "reconocer": "Bolita con una sola carilla, en su cara dorsal, para el piramidal. Aislado es muy difícil saber de qué lado es.",
+      "clinica": "Forma parte del canal de Guyon, por donde pasan el nervio y la arteria cubitales."
+    },
+    "partes": [
+      {
+        "n": "Carilla articular",
+        "t": "Única, en la cara dorsal; se apoya en el piramidal."
+      },
+      {
+        "n": "Cara palmar",
+        "t": "Rugosa y superficial; se palpa en la palma."
+      },
+      {
+        "n": "Zona de inserciones",
+        "t": "Recibe al flexor cubital del carpo y origina al abductor del meñique."
+      }
+    ],
+    "relaciones": "Solo se articula con el piramidal. Ayuda a formar el canal de Guyon (canal cubital).",
+    "musculos": "Flexor cubital del carpo (lo envuelve en su tendón) y abductor del meñique.",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con un sesamoideo del pie o con otro carpiano: tiene forma de arveja y una sola carilla plana.",
+    "extra": [
+      {
+        "titulo": "Un sesamoideo",
+        "texto": "Como la rótula, se forma dentro de un tendón. Por eso se desliza con el flexor cubital del carpo y no participa de la articulación de la muñeca."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Pisiform bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/pisiform-bone"
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      }
+    ]
+  },
+  "trapecio": {
+    "nombre": "Trapecio",
+    "latin": "Os trapezium",
+    "sinonimos": [
+      "trapezium",
+      "hueso trapecio",
+      "multangular mayor"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el carpiano que sostiene la base del pulgar.",
+      "Tiene una superficie en silla de montar y un tubérculo con un surco en la cara palmar."
+    ],
+    "dato": "Gracias a su silla de montar podés oponer el pulgar.",
+    "ficha": {
+      "que": "Hueso de la fila distal del carpo, con forma más o menos cúbica.",
+      "donde": "En el borde radial, entre el escafoides y el primer metacarpiano.",
+      "funcion": "Da al pulgar su gran movilidad.",
+      "reconocer": "Buscá la silla de montar (distal) y el tubérculo con su surco (palmar). La silla es para el pulgar y queda hacia fuera; con eso sale el lado.",
+      "clinica": "La articulación con el primer metacarpiano es clave para la pinza y la prensión."
+    },
+    "partes": [
+      {
+        "n": "Carilla en silla",
+        "t": "Distal y lateral: encaja con la base del primer metacarpiano."
+      },
+      {
+        "n": "Tubérculo",
+        "t": "Saliente de la cara palmar."
+      },
+      {
+        "n": "Surco",
+        "t": "Junto al tubérculo; aloja el tendón del flexor radial del carpo."
+      },
+      {
+        "n": "Carilla del segundo metacarpiano",
+        "t": "Pequeña, del lado que mira al índice."
+      }
+    ],
+    "relaciones": "Con el primer y segundo metacarpianos, el escafoides y el trapezoide.",
+    "musculos": "Origen de oponente, abductor corto y flexor corto del pulgar. También fija el retináculo flexor.",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el trapezoide: el trapecio tiene silla de montar y tubérculo y va con el pulgar; el trapezoide es una cuña que va con el índice.",
+    "extra": [
+      {
+        "titulo": "Cómo no confundir nombres",
+        "texto": "Trapecio va con el pulgar. Trapezoide es su vecino hacia el índice. En textos viejos se los llama multangular mayor y menor."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Trapezium bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/trapezium-bone"
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      }
+    ]
+  },
+  "trapezoide": {
+    "nombre": "Trapezoide",
+    "latin": "Os trapezoideum",
+    "sinonimos": [
+      "trapezoideum",
+      "hueso trapezoide",
+      "multangular menor"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es una cuña chica de la fila distal, metida debajo de la base del índice.",
+      "Se ve mucho más ancho desde el dorso que desde la palma."
+    ],
+    "dato": "De frente parece diminuto; por atrás es bastante más ancho.",
+    "ficha": {
+      "que": "Hueso pequeño de la fila distal del carpo, con forma de cuña.",
+      "donde": "Entre el trapecio y el hueso grande, proximal al segundo metacarpiano.",
+      "funcion": "Sostiene la base del dedo índice.",
+      "reconocer": "Cuña ancha atrás y angosta adelante. La cara ancha es dorsal y la del segundo metacarpiano es distal; sumando la vecindad del trapecio (lateral) sale el lado.",
+      "clinica": "Está bien encajado entre sus vecinos: la fila distal casi no se mueve."
+    },
+    "partes": [
+      {
+        "n": "Cara dorsal",
+        "t": "La más ancha; sirve para orientarlo."
+      },
+      {
+        "n": "Cara palmar",
+        "t": "Mucho más angosta."
+      },
+      {
+        "n": "Carilla distal",
+        "t": "Para la base del segundo metacarpiano."
+      },
+      {
+        "n": "Caras laterales",
+        "t": "Carillas para el trapecio (afuera) y el hueso grande (adentro)."
+      }
+    ],
+    "relaciones": "Escafoides (proximal), trapecio (lateral), hueso grande (medial) y segundo metacarpiano (distal).",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el trapecio: el trapezoide no tiene silla de montar ni tubérculo y se articula con el segundo metacarpiano.",
+    "extra": [
+      {
+        "titulo": "Muy quieto",
+        "texto": "Las uniones entre los huesos de la fila distal son mucho menos móviles que las de la fila proximal, y eso da firmeza a la palma."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      },
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      },
+      {
+        "titulo": "Kenhub, Intercarpal joints",
+        "url": "https://www.kenhub.com/en/library/anatomy/intercarpal-joints"
+      }
+    ]
+  },
+  "hueso_grande": {
+    "nombre": "Hueso grande",
+    "latin": "Os capitatum",
+    "sinonimos": [
+      "capitatum",
+      "capitado",
+      "grande"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el mayor de todos los carpianos y está en el centro de la muñeca.",
+      "Tiene una cabeza redondeada que entra en el hueco del semilunar y el escafoides."
+    ],
+    "dato": "Es el carpiano más voluminoso.",
+    "ficha": {
+      "que": "El mayor de los ocho huesos del carpo, de la fila distal.",
+      "donde": "En el centro de la mano, proximal al tercer metacarpiano.",
+      "funcion": "Es el eje central del carpo.",
+      "reconocer": "Cabeza redonda proximal y base distal para el tercer metacarpiano. La carilla más extensa es la del ganchoso (medial); con la cara palmar sale el lado.",
+      "clinica": "Al estar en el centro, ayuda a transmitir fuerzas de la mano hacia la muñeca."
+    },
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Extremo redondeado proximal; entra en el hueco del escafoides y el semilunar."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Base para el tercer metacarpiano, con toques en el segundo y el cuarto."
+      },
+      {
+        "n": "Cara medial",
+        "t": "La carilla más amplia: para el ganchoso."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "Carilla para el trapezoide."
+      }
+    ],
+    "relaciones": "Escafoides y semilunar (proximal), trapezoide (lateral), ganchoso (medial), y bases del segundo, tercer y cuarto metacarpianos (distal).",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el ganchoso: el hueso grande tiene una cabeza redonda; el ganchoso, un gancho en la palma.",
+    "extra": [
+      {
+        "titulo": "Cabeza y base",
+        "texto": "Aunque es un hueso corto, se le describen una cabeza (arriba) y una base (abajo), casi como a un hueso largo en miniatura."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Capitate bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/capitate-bone"
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      },
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      }
+    ]
+  },
+  "ganchoso": {
+    "nombre": "Ganchoso",
+    "latin": "Os hamatum",
+    "sinonimos": [
+      "hamatum",
+      "hamato",
+      "hueso ganchoso"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Tiene forma de cuña y una apófisis curva que sobresale hacia la palma.",
+      "Sostiene a la vez los dos dedos del lado cubital."
+    ],
+    "dato": "Su gancho ayuda a formar dos túneles de la muñeca.",
+    "ficha": {
+      "que": "Hueso en cuña de la fila distal del carpo.",
+      "donde": "El más medial de esa fila, proximal al cuarto y quinto metacarpianos.",
+      "funcion": "Une los metacarpianos del anular y meñique con el carpo.",
+      "reconocer": "Inconfundible por el gancho, que es palmar. Las dos carillas de los metacarpianos van distales y el hueso grande queda por fuera: así sale el lado.",
+      "clinica": "El gancho se puede fracturar al golpear el suelo con un palo, como al jugar golf."
+    },
+    "partes": [
+      {
+        "n": "Gancho (hamulus)",
+        "t": "Apófisis curva en la cara palmar, con la punta inclinada hacia afuera."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Carillas para el cuarto y quinto metacarpianos."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "Carilla para el hueso grande."
+      },
+      {
+        "n": "Cara medial",
+        "t": "Carilla para el piramidal."
+      },
+      {
+        "n": "Cara proximal",
+        "t": "Pequeña zona para el semilunar."
+      }
+    ],
+    "relaciones": "Semilunar (proximal), piramidal (medial), hueso grande (lateral), cuarto y quinto metacarpianos (distal).",
+    "musculos": "En el gancho y alrededores: flexor corto, oponente y abductor del meñique, y flexor cubital del carpo.",
+    "irrigacion": "Recibe sangre de los arcos carpianos palmar y dorsal, redes formadas por ramas de las arterias radial y cubital.",
+    "noConfundir": "Con el hueso grande: el ganchoso tiene gancho y recibe dos metacarpianos; el otro, cabeza redonda.",
+    "extra": [
+      {
+        "titulo": "Dos túneles",
+        "texto": "El gancho forma la pared medial del túnel carpiano y la pared lateral del canal de Guyon."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Hamate bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/hamate-bone"
+      },
+      {
+        "titulo": "Manual MSD, Hand Fractures",
+        "url": "https://www.msdmanuals.com/home/injuries-and-poisoning/fractures/hand-fractures"
+      },
+      {
+        "titulo": "Kenhub, Carpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/carpal-bones"
+      }
+    ]
+  },
+  "metacarpiano_1": {
+    "nombre": "Primer metacarpiano",
+    "latin": "Os metacarpi I",
+    "sinonimos": [
+      "metacarpiano 1",
+      "metacarpiano i",
+      "primer metacarpiano",
+      "metacarpiano del pulgar"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el más corto y grueso de los huesos de la palma.",
+      "Su base tiene forma de silla de montar."
+    ],
+    "dato": "Está girado unos 90 grados respecto de sus compañeros.",
+    "ficha": {
+      "que": "Hueso largo de la palma que corresponde al pulgar.",
+      "donde": "En el borde lateral, entre el trapecio y la falange proximal del pulgar.",
+      "funcion": "Permite la oposición del pulgar.",
+      "reconocer": "Corto, robusto, base en silla de montar, cabeza más achatada y una cresta en la cara que mira a la palma. No tiene carillas para otros metacarpianos. La cresta separa una zona lateral ancha y una medial angosta.",
+      "clinica": "La fractura de su base que entra en la articulación (fractura de Bennett) la vuelve inestable."
+    },
+    "partes": [
+      {
+        "n": "Base en silla",
+        "t": "Única carilla proximal, cóncava y convexa a la vez, para el trapecio."
+      },
+      {
+        "n": "Cresta longitudinal",
+        "t": "Divide la cara palmar en una parte lateral grande y otra medial chica."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Ancho y corto, con la cara palmar girada hacia adentro."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Más aplanada que la de los otros; se une a la falange proximal."
+      }
+    ],
+    "relaciones": "Base con el trapecio; cabeza con la falange proximal del pulgar.",
+    "musculos": "Oponente del pulgar (borde radial), primer interóseo dorsal (borde cubital) y abductor largo del pulgar.",
+    "noConfundir": "Con los otros metacarpianos: es el único con base en silla de montar y sin carillas laterales para sus vecinos.",
+    "extra": [
+      {
+        "titulo": "Fractura de Bennett",
+        "texto": "Se produce por una abducción forzada del pulgar. Suele necesitar cirugía porque la articulación queda inestable."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      }
+    ]
+  },
+  "metacarpiano_2": {
+    "nombre": "Segundo metacarpiano",
+    "latin": "Os metacarpi II",
+    "sinonimos": [
+      "metacarpiano 2",
+      "metacarpiano ii",
+      "segundo metacarpiano",
+      "metacarpiano del índice"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el hueso de la palma con la base más grande y el cuerpo más largo.",
+      "Su base toca tres huesos del carpo y a un solo vecino de la palma."
+    ],
+    "dato": "Es el más largo de la palma.",
+    "ficha": {
+      "que": "Hueso largo de la palma que corresponde al índice.",
+      "donde": "Entre el primero y el tercero, proximal a la falange del índice.",
+      "funcion": "Da firmeza a la palma y base al índice.",
+      "reconocer": "Base ancha con un surco para el trapezoide, una cresta medial para el hueso grande y una carilla cuadrada lateral para el trapecio. La carilla alargada para el tercero está del lado medial: así sabés el lado.",
+      "clinica": "Como todos los metacarpianos, se puede fracturar al golpear con el puño."
+    },
+    "partes": [
+      {
+        "n": "Surco de la base",
+        "t": "Recibe al trapezoide."
+      },
+      {
+        "n": "Cresta medial",
+        "t": "Se articula con el hueso grande."
+      },
+      {
+        "n": "Carilla lateral",
+        "t": "Cuadrangular, para el trapecio."
+      },
+      {
+        "n": "Carilla del tercero",
+        "t": "Alargada, en la cara medial de la base."
+      },
+      {
+        "n": "Impresión dorsal",
+        "t": "Para el extensor radial largo del carpo, junto a la carilla del trapecio."
+      }
+    ],
+    "relaciones": "Base con trapecio, trapezoide, hueso grande y tercer metacarpiano; cabeza con la falange proximal del índice.",
+    "musculos": "Extensor radial largo del carpo (dorso de la base), flexor radial del carpo (palma) e interóseos.",
+    "noConfundir": "Con el tercero: el segundo tiene la base en horquilla con surco y no tiene apófisis estiloides.",
+    "extra": [
+      {
+        "titulo": "La base lo delata",
+        "texto": "Un surco central con una cresta a un lado y una carilla al otro: ninguno de los demás tiene ese diseño."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      }
+    ]
+  },
+  "metacarpiano_3": {
+    "nombre": "Tercer metacarpiano",
+    "latin": "Os metacarpi III",
+    "sinonimos": [
+      "metacarpiano 3",
+      "metacarpiano iii",
+      "tercer metacarpiano",
+      "metacarpiano del medio"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "En su base sobresale una pequeña punta hacia la muñeca.",
+      "Se apoya en el mayor de los carpianos y tiene un vecino de la palma a cada lado."
+    ],
+    "dato": "Es el único de la palma con apófisis estiloides en la base.",
+    "ficha": {
+      "que": "Hueso largo de la palma que corresponde al dedo medio.",
+      "donde": "En el centro de la palma, distal al hueso grande.",
+      "funcion": "Es el eje central de la mano.",
+      "reconocer": "Buscá la apófisis estiloides: sale de la base hacia la muñeca, en el borde dorsal y lateral. Eso da a la vez el dorso y el lado del pulgar.",
+      "clinica": "A veces la punta queda suelta como un huesito extra, el os styloideum."
+    },
+    "partes": [
+      {
+        "n": "Apófisis estiloides",
+        "t": "Punta que sube desde la esquina dorsolateral de la base."
+      },
+      {
+        "n": "Carilla proximal",
+        "t": "Para el hueso grande."
+      },
+      {
+        "n": "Cara lateral de la base",
+        "t": "Carilla para el segundo metacarpiano."
+      },
+      {
+        "n": "Cara medial de la base",
+        "t": "Dos carillas ovaladas para el cuarto."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Redondeada; forma el nudillo del dedo medio."
+      }
+    ],
+    "relaciones": "Base con hueso grande, segundo y cuarto metacarpianos; cabeza con la falange proximal del dedo medio.",
+    "musculos": "Extensor radial corto del carpo (dorso de la base), flexor radial del carpo (palma), aductor del pulgar (cuerpo) e interóseos.",
+    "noConfundir": "Con el segundo, de tamaño parecido: solo el tercero tiene la estiloides. Con el cuarto: el cuarto tiene la base más simple, sin punta.",
+    "extra": [
+      {
+        "titulo": "Punto de apoyo del pulgar",
+        "texto": "La cabeza transversa del aductor del pulgar nace en los dos tercios distales de su cara medial."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      }
+    ]
+  },
+  "metacarpiano_4": {
+    "nombre": "Cuarto metacarpiano",
+    "latin": "Os metacarpi IV",
+    "sinonimos": [
+      "metacarpiano 4",
+      "metacarpiano iv",
+      "cuarto metacarpiano",
+      "metacarpiano del anular"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "De un lado de la base tiene dos carillas ovaladas y del otro una sola alargada.",
+      "Se apoya en el carpiano del gancho y corresponde al dedo del anillo."
+    ],
+    "dato": "Su base tiene cara proximal de forma cuadrangular.",
+    "ficha": {
+      "que": "Hueso largo de la palma que corresponde al anular.",
+      "donde": "Entre el tercero y el quinto, distal al ganchoso.",
+      "funcion": "Sostiene el dedo anular.",
+      "reconocer": "Base chica sin estiloides ni silla: cara proximal cuadrada, dos carillas ovaladas del lado lateral (tercero) y una alargada del medial (quinto). Eso indica el lado.",
+      "clinica": "Los golpes de puño pueden fracturar su cuello o su cuerpo."
+    },
+    "partes": [
+      {
+        "n": "Cara proximal",
+        "t": "Cuadrangular, para el ganchoso."
+      },
+      {
+        "n": "Carillas laterales",
+        "t": "Dos, ovaladas, para el tercer metacarpiano."
+      },
+      {
+        "n": "Carilla medial",
+        "t": "Una sola, alargada, para el quinto."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Fino, con lugar para interóseos."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Forma el nudillo del anular."
+      }
+    ],
+    "relaciones": "Base con el ganchoso, el tercer y el quinto metacarpianos; cabeza con la falange proximal del anular.",
+    "musculos": "Tercer interóseo palmar e interóseos dorsales tercero y cuarto.",
+    "noConfundir": "Con el quinto: el cuarto tiene carillas a los dos lados de la base; el quinto, a un lado un tubérculo sin cartílago.",
+    "extra": [
+      {
+        "titulo": "Contar carillas",
+        "texto": "Dos de un lado y una del otro: las dos miran al dedo medio y la única al meñique."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      }
+    ]
+  },
+  "metacarpiano_5": {
+    "nombre": "Quinto metacarpiano",
+    "latin": "Os metacarpi V",
+    "sinonimos": [
+      "metacarpiano 5",
+      "metacarpiano v",
+      "quinto metacarpiano",
+      "metacarpiano del meñique"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el más chico de los huesos de la palma y corre por el borde cubital.",
+      "Su base tiene un tubérculo de un lado y ningún vecino allí."
+    ],
+    "dato": "Su cuello es el clásico lugar de la fractura del boxeador.",
+    "ficha": {
+      "que": "Hueso largo de la palma que corresponde al meñique.",
+      "donde": "En el borde medial de la mano, distal al ganchoso.",
+      "funcion": "Sostiene el meñique y le da un poco de movimiento para abrazar objetos.",
+      "reconocer": "Fino, con una sola carilla vecina en la base (lateral, para el cuarto). Del lado medial tiene un tubérculo sin cartílago: ese lado es el del meñique.",
+      "clinica": "La fractura de su cuello por golpear algo duro acorta el dedo (fractura del boxeador)."
+    },
+    "partes": [
+      {
+        "n": "Carilla proximal",
+        "t": "Para el ganchoso, con un borde biselado."
+      },
+      {
+        "n": "Carilla lateral",
+        "t": "Para el cuarto metacarpiano."
+      },
+      {
+        "n": "Tubérculo medial",
+        "t": "Donde se inserta el extensor cubital del carpo."
+      },
+      {
+        "n": "Cuello",
+        "t": "Debajo de la cabeza; zona típica de fractura."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Forma el nudillo del meñique."
+      }
+    ],
+    "relaciones": "Base con el ganchoso y el cuarto metacarpiano; cabeza con la falange proximal del meñique.",
+    "musculos": "Extensor y flexor cubital del carpo (base), oponente del meñique (cuerpo) e interóseos.",
+    "noConfundir": "Con el quinto metatarsiano: el del pie es más largo y tiene una tuberosidad lateral que sobresale mucho.",
+    "extra": [
+      {
+        "titulo": "Fractura del boxeador",
+        "texto": "Aparece al golpear con el puño cerrado. La parte distal puede angularse y el nudillo se hunde."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metacarpal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-metacarpal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      },
+      {
+        "titulo": "Manual MSD, Hand Fractures",
+        "url": "https://www.msdmanuals.com/home/injuries-and-poisoning/fractures/hand-fractures"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Posterior Forearm",
+        "url": "https://teachmeanatomy.info/upper-limb/muscles/posterior-forearm/"
+      }
+    ]
+  },
+  "falange_proximal_mano": {
+    "nombre": "Falange proximal de la mano",
+    "latin": "Phalanx proximalis manus",
+    "sinonimos": [
+      "falange proximal",
+      "primera falange de la mano",
+      "falange proximal del dedo medio"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el primer hueso del dedo después del nudillo y el más largo de los tres.",
+      "Su base tiene un solo hueco ovalado y su cabeza parece una polea."
+    ],
+    "dato": "El pulgar tiene una, pero es más corta y robusta.",
+    "ficha": {
+      "que": "El primer hueso de cada dedo; acá, el del dedo medio.",
+      "donde": "Entre la cabeza del metacarpiano y la falange media.",
+      "funcion": "Permite doblar, extender y separar el dedo.",
+      "reconocer": "Es la mayor de las tres. Base con una sola carilla cóncava ovalada, cara dorsal convexa y cara palmar plana. Sola es muy difícil saber de qué mano es.",
+      "clinica": "Los golpes y torsiones de los dedos pueden fracturarla."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Carilla cóncava ovalada para la cabeza del metacarpiano."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Se afina hacia la punta; dorso redondeado."
+      },
+      {
+        "n": "Cara palmar",
+        "t": "Plana y rugosa a los lados, donde se fijan las vainas de los flexores."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Superficie en polea para la falange media."
+      }
+    ],
+    "relaciones": "Base: articulación metacarpofalángica. Cabeza: interfalángica proximal.",
+    "musculos": "A las falanges proximales llegan interóseos y otros músculos de la mano; el dorso lo cubre la expansión de los extensores.",
+    "irrigacion": "Ramas nutricias de las arterias digitales palmares.",
+    "noConfundir": "Con la media: la proximal es más larga y en la base tiene un solo hueco, no dos.",
+    "extra": [
+      {
+        "titulo": "Muy móvil",
+        "texto": "En la articulación con el metacarpiano puede flexionarse, extenderse, separarse, acercarse y rotar un poco."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Phalanges of the hand",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-phalanges"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      }
+    ]
+  },
+  "falange_media_mano": {
+    "nombre": "Falange media de la mano",
+    "latin": "Phalanx media manus",
+    "sinonimos": [
+      "falange media",
+      "segunda falange de la mano",
+      "falange intermedia"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el hueso del medio del dedo; el pulgar no lo tiene.",
+      "Su base tiene dos huecos, uno al lado del otro."
+    ],
+    "dato": "Cada mano tiene solo cuatro: al pulgar le falta.",
+    "ficha": {
+      "que": "El hueso intermedio de los dedos; acá, el del dedo medio.",
+      "donde": "Entre la falange proximal y la distal.",
+      "funcion": "Permite doblar y estirar el dedo.",
+      "reconocer": "Mediana en tamaño, con base de dos carillas cóncavas que calzan en la polea de la proximal y cabeza también en polea. Sola no se distingue bien el lado.",
+      "clinica": "Las articulaciones de sus dos extremos sufren esguinces y luxaciones."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Dos carillas cóncavas para la cabeza de la falange proximal."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Más corto que el de la proximal."
+      },
+      {
+        "n": "Lados del cuerpo",
+        "t": "Inserción del flexor superficial de los dedos."
+      },
+      {
+        "n": "Cabeza",
+        "t": "En forma de polea, para la falange distal."
+      }
+    ],
+    "relaciones": "Base: interfalángica proximal. Cabeza: interfalángica distal.",
+    "musculos": "Flexor superficial de los dedos, a los lados del cuerpo: es el único que se inserta directo en ella.",
+    "irrigacion": "Ramas nutricias de las arterias digitales palmares.",
+    "noConfundir": "Con la proximal (un solo hueco en la base) y con la distal (termina en una tuberosidad, sin polea).",
+    "extra": [
+      {
+        "titulo": "Un solo plano",
+        "texto": "En las interfalángicas solo se puede doblar y estirar, a diferencia de la base del dedo, que también se abre hacia los costados."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Phalanges of the hand",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-phalanges"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      }
+    ]
+  },
+  "falange_distal_mano": {
+    "nombre": "Falange distal de la mano",
+    "latin": "Phalanx distalis manus",
+    "sinonimos": [
+      "falange distal",
+      "tercera falange de la mano",
+      "falangeta"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro superior",
+    "par": true,
+    "pistas": [
+      "Es el hueso que está debajo de la uña.",
+      "Termina en una tuberosidad rugosa en lugar de una superficie articular."
+    ],
+    "dato": "Su punta rugosa sostiene la yema del dedo.",
+    "ficha": {
+      "que": "El último hueso de cada dedo; acá, el del dedo medio.",
+      "donde": "En la punta del dedo, después de la falange media.",
+      "funcion": "Da apoyo a la yema y la uña, y permite doblar la punta.",
+      "reconocer": "La más corta: base con carilla doble y punta sin cartílago, ensanchada en una tuberosidad. Dorso liso y palma rugosa. Sola no se distingue bien el lado.",
+      "clinica": "Por estar en la punta, es común que se lastime al aplastarse o golpearse el dedo."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Carilla doble para la cabeza de la falange media."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Corto; dorso liso y redondeado."
+      },
+      {
+        "n": "Cara palmar",
+        "t": "Irregular y rugosa."
+      },
+      {
+        "n": "Tuberosidad distal",
+        "t": "Extremo en forma de herradura que ancla la yema."
+      }
+    ],
+    "relaciones": "Base: interfalángica distal (en el pulgar, la única interfalángica). La punta no se articula.",
+    "musculos": "En el dedo medio, el flexor profundo de los dedos en su base. En el pulgar, flexor largo y extensor largo propios.",
+    "irrigacion": "Ramas de las arterias digitales palmares.",
+    "noConfundir": "Con la falange distal del pie, que es más chata y chica, y con la media de la mano, que tiene polea en la punta.",
+    "extra": [
+      {
+        "titulo": "El tendón que dobla la punta",
+        "texto": "Solo el flexor profundo llega hasta la última falange de los dedos, por eso es el que flexiona la punta."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Phalanges of the hand",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-phalanges"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Hand",
+        "url": "https://teachmeanatomy.info/upper-limb/bones/hand/"
+      }
+    ]
+  },
+  "astragalo": {
+    "nombre": "Astrágalo",
+    "latin": "Talus",
+    "sinonimos": [
+      "talus",
+      "talo",
+      "astragalo",
+      "hueso del tobillo"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Recibe todo el peso del cuerpo desde la pierna y lo reparte al pie.",
+      "Ningún músculo se inserta en él y arriba tiene una polea para la tibia."
+    ],
+    "dato": "No tiene ni un solo músculo agarrado.",
+    "ficha": {
+      "que": "Hueso del tarso que conecta la pierna con el pie.",
+      "donde": "Encima del calcáneo, debajo de tibia y peroné, detrás del navicular.",
+      "funcion": "Transmite el peso y permite mover el tobillo.",
+      "reconocer": "Polea (tróclea) arriba y cabeza redondeada hacia adelante. La carilla lateral para el peroné sale hacia afuera: con eso se sabe el lado.",
+      "clinica": "Su cuello se fractura en traumas fuertes y puede quedar sin irrigación (necrosis)."
+    },
+    "partes": [
+      {
+        "n": "Tróclea",
+        "t": "Superficie en polea, arriba, para la tibia."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Extremo convexo hacia adelante, para el navicular."
+      },
+      {
+        "n": "Cuello",
+        "t": "Estrechamiento entre cabeza y cuerpo, con el surco del astrágalo."
+      },
+      {
+        "n": "Carilla del peroné",
+        "t": "En el costado lateral."
+      },
+      {
+        "n": "Caras inferiores",
+        "t": "Carillas para el calcáneo."
+      }
+    ],
+    "relaciones": "Tibia y peroné (tobillo), calcáneo (articulación subtalar) y navicular (adelante).",
+    "noConfundir": "Con el calcáneo: el calcáneo es más grande y alargado y forma el talón; el astrágalo tiene polea y cabeza.",
+    "extra": [
+      {
+        "titulo": "Sin músculos",
+        "texto": "Como nada muscular se le inserta, su sangre depende de las estructuras fibrosas que lo rodean. Por eso una fractura puede dejarlo sin riego."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Talus",
+        "url": "https://www.kenhub.com/en/library/anatomy/talus"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "navicular": {
+    "nombre": "Navicular",
+    "latin": "Os naviculare",
+    "sinonimos": [
+      "naviculare",
+      "escafoides del pie",
+      "escafoides tarsiano",
+      "hueso navicular"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Tiene nombre de barquito y una cara cóncava que abraza la cabeza del astrágalo.",
+      "Hacia adelante tiene tres carillas, una para cada cuña."
+    ],
+    "dato": "Su tuberosidad se toca debajo y delante del tobillo, por dentro.",
+    "ficha": {
+      "que": "Hueso del tarso con forma de barca, en la fila intermedia.",
+      "donde": "En el borde interno del pie, entre el astrágalo y los tres cuneiformes.",
+      "funcion": "Ayuda a sostener el arco longitudinal medial.",
+      "reconocer": "Cara posterior cóncava y ovalada; cara anterior con tres carillas, la mayor es la medial. La tuberosidad va hacia adentro y el dorso es convexo: con eso sale el lado.",
+      "clinica": "En chicos puede sufrir necrosis (enfermedad de Köhler)."
+    },
+    "partes": [
+      {
+        "n": "Cara posterior",
+        "t": "Concavidad ovalada para la cabeza del astrágalo."
+      },
+      {
+        "n": "Cara anterior",
+        "t": "Tres carillas para los cuneiformes; la medial es la más grande."
+      },
+      {
+        "n": "Tuberosidad",
+        "t": "Saliente medial donde se inserta el tibial posterior."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "A veces con una carilla para el cuboides."
+      }
+    ],
+    "relaciones": "Astrágalo (atrás), tres cuneiformes (adelante) y cuboides (afuera).",
+    "musculos": "Tibial posterior, sobre todo en la tuberosidad.",
+    "irrigacion": "Ramas de la arteria plantar medial y de la dorsal del pie.",
+    "noConfundir": "Con el escafoides de la mano, también llamado así antes: el del pie es más ancho, con una concavidad grande atrás.",
+    "extra": [
+      {
+        "titulo": "Enfermedad de Köhler",
+        "texto": "Aparece entre los 4 y 7 años, más en varones: el hueso se queda sin sangre, duele la mitad del pie y el chico renguea."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Navicular bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/navicular-bone"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "cuboides": {
+    "nombre": "Cuboides",
+    "latin": "Os cuboideum",
+    "sinonimos": [
+      "cuboideum",
+      "hueso cuboides"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es el más lateral de la fila distal del tarso y tiene un surco profundo en la planta.",
+      "Adelante sostiene los dos dedos del borde externo."
+    ],
+    "dato": "Por su surco pasa el tendón del peroneo largo.",
+    "ficha": {
+      "que": "Hueso del tarso de la fila distal, más o menos cúbico.",
+      "donde": "En el borde externo del pie, entre el calcáneo y el cuarto y quinto metatarsianos.",
+      "funcion": "Sostiene el arco longitudinal lateral.",
+      "reconocer": "Surco oblicuo en la planta con una cresta detrás. El calcáneo va atrás, los metatarsianos adelante y la carilla del tercer cuneiforme mira hacia adentro.",
+      "clinica": "El síndrome del cuboides causa dolor en el borde externo del pie, sobre todo en deportistas."
+    },
+    "partes": [
+      {
+        "n": "Surco del peroneo largo",
+        "t": "En la cara plantar, corre en diagonal hacia adelante y adentro."
+      },
+      {
+        "n": "Cresta",
+        "t": "Detrás del surco; ahí se fija el ligamento plantar largo."
+      },
+      {
+        "n": "Cara posterior",
+        "t": "Lisa y triangular, para el calcáneo."
+      },
+      {
+        "n": "Cara medial",
+        "t": "Carilla ovalada para el cuneiforme lateral."
+      },
+      {
+        "n": "Cara anterior",
+        "t": "Carillas para el cuarto y quinto metatarsianos."
+      }
+    ],
+    "relaciones": "Calcáneo (atrás), cuneiforme lateral (adentro), a veces navicular, y cuarto y quinto metatarsianos (adelante).",
+    "irrigacion": "Ramas profundas de las arterias plantares medial y lateral.",
+    "noConfundir": "Con el cuneiforme lateral: el cuboides tiene un surco plantar marcado y sostiene dos metatarsianos.",
+    "extra": [
+      {
+        "titulo": "Un túnel para un tendón",
+        "texto": "El ligamento plantar largo pasa por encima del surco y lo convierte en un canal para el tendón del peroneo largo."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cuboid bone",
+        "url": "https://www.kenhub.com/en/library/anatomy/cuboid"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "cuna_medial": {
+    "nombre": "Cuneiforme medial",
+    "latin": "Os cuneiforme mediale",
+    "sinonimos": [
+      "cuña medial",
+      "primer cuneiforme",
+      "primera cuña",
+      "cuña interna"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es la mayor de las tres piezas en forma de cuña del tarso.",
+      "Está en el borde interno del pie y sostiene al dedo gordo."
+    ],
+    "dato": "Es el más grande de su trío.",
+    "ficha": {
+      "que": "El mayor de los tres huesos en cuña del tarso.",
+      "donde": "En el borde interno, entre el navicular y el primer metatarsiano.",
+      "funcion": "Ayuda a formar los arcos del pie.",
+      "reconocer": "Grande, con una cara medial ancha y rugosa que queda bajo la piel. A diferencia de las otras dos, su parte ancha está en la planta.",
+      "clinica": "El ligamento de Lisfranc lo une a la base del segundo metatarsiano."
+    },
+    "partes": [
+      {
+        "n": "Cara medial",
+        "t": "Amplia, rugosa y palpable; recibe al tibial anterior."
+      },
+      {
+        "n": "Cara proximal",
+        "t": "Carilla cóncava para el navicular."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Para el primer metatarsiano."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "Carillas para el cuneiforme intermedio y el segundo metatarsiano."
+      }
+    ],
+    "relaciones": "Navicular, cuneiforme intermedio, primer y segundo metatarsianos.",
+    "musculos": "Tibial anterior, parte del tibial posterior y peroneo largo.",
+    "noConfundir": "Con las otras cuñas: es la más grande y la única con la base ancha hacia la planta.",
+    "extra": [
+      {
+        "titulo": "Ligamento de Lisfranc",
+        "texto": "Une este hueso con la base del segundo metatarsiano. Cuando se lesiona, la articulación del medio del pie se vuelve inestable."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cuneiform bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/cuneiform-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      },
+      {
+        "titulo": "Manual MSD, Lisfranc Injury",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/fracture-dislocation-of-the-midfoot-lisfranc-injury"
+      }
+    ]
+  },
+  "cuna_intermedia": {
+    "nombre": "Cuneiforme intermedio",
+    "latin": "Os cuneiforme intermedium",
+    "sinonimos": [
+      "cuña intermedia",
+      "segundo cuneiforme",
+      "segunda cuña",
+      "cuña media"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es la más chica de las tres cuñas del tarso.",
+      "Está en el medio de su trío, justo detrás del segundo dedo."
+    ],
+    "dato": "Es el más pequeño de los tres.",
+    "ficha": {
+      "que": "El más chico de los tres huesos en cuña del tarso.",
+      "donde": "Entre las otras dos cuñas, del navicular al segundo metatarsiano.",
+      "funcion": "Ayuda a sostener el arco transverso.",
+      "reconocer": "Cuña chica con el dorso ancho y la planta angosta. Tiene carillas en proximal, distal, medial y lateral; las rugosas son dorso y planta. El lado cuesta: hay que comparar las caras medial y lateral.",
+      "clinica": "Las lesiones del medio del pie (Lisfranc) pueden comprometer esta zona."
+    },
+    "partes": [
+      {
+        "n": "Cara dorsal",
+        "t": "Rugosa, la más ancha."
+      },
+      {
+        "n": "Cara plantar",
+        "t": "Angosta; recibe una tira del tibial posterior."
+      },
+      {
+        "n": "Cara proximal",
+        "t": "Para el navicular."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Para el segundo metatarsiano."
+      },
+      {
+        "n": "Caras laterales",
+        "t": "Carillas para las cuñas vecinas."
+      }
+    ],
+    "relaciones": "Navicular, cuneiforme medial, cuneiforme lateral y segundo metatarsiano.",
+    "musculos": "Una tira del tendón del tibial posterior.",
+    "noConfundir": "Con el cuneiforme lateral: el intermedio es más chico y se articula con un solo metatarsiano.",
+    "extra": [
+      {
+        "titulo": "Arco transverso",
+        "texto": "La forma en cuña de estos tres huesos ayuda a armar la bóveda que cruza el pie de lado a lado."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cuneiform bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/cuneiform-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "cuna_lateral": {
+    "nombre": "Cuneiforme lateral",
+    "latin": "Os cuneiforme laterale",
+    "sinonimos": [
+      "cuña lateral",
+      "tercer cuneiforme",
+      "tercera cuña",
+      "cuña externa"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "corto"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "De las tres cuñas del tarso, es la que queda junto al cuboides.",
+      "Está detrás del tercer dedo y se toca con seis huesos."
+    ],
+    "dato": "Se articula con seis huesos vecinos.",
+    "ficha": {
+      "que": "Hueso en cuña del tarso, el externo del trío.",
+      "donde": "Entre el cuneiforme intermedio y el cuboides, detrás del tercer metatarsiano.",
+      "funcion": "Ayuda a sostener el arco transverso.",
+      "reconocer": "Cuña de tamaño medio con una carilla lateral triangular u ovalada para el cuboides. Esa carilla marca el lado externo.",
+      "clinica": "Su unión con el cuboides puede alterarse tras torceduras en inversión."
+    },
+    "partes": [
+      {
+        "n": "Cara proximal",
+        "t": "Para el navicular."
+      },
+      {
+        "n": "Cara distal",
+        "t": "Para el tercer metatarsiano."
+      },
+      {
+        "n": "Cara medial",
+        "t": "Contacto con el cuneiforme intermedio y el segundo metatarsiano."
+      },
+      {
+        "n": "Cara lateral",
+        "t": "Carilla para el cuboides."
+      },
+      {
+        "n": "Cara plantar",
+        "t": "Rugosa; recibe una tira del tibial posterior."
+      }
+    ],
+    "relaciones": "Navicular, cuneiforme intermedio, cuboides y bases del segundo, tercer y cuarto metatarsianos.",
+    "musculos": "Flexor corto del dedo gordo y una tira del tibial posterior.",
+    "irrigacion": "Red arterial dorsal del pie.",
+    "noConfundir": "Con el cuneiforme intermedio, más chico; el lateral tiene carilla para el cuboides.",
+    "extra": [
+      {
+        "titulo": "Seis vecinos",
+        "texto": "Navicular, cuneiforme intermedio, cuboides y tres metatarsianos: es un verdadero cruce de caminos del medio del pie."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cuneiform bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/cuneiform-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "metatarsiano_1": {
+    "nombre": "Primer metatarsiano",
+    "latin": "Os metatarsi I",
+    "sinonimos": [
+      "metatarsiano 1",
+      "metatarsiano i",
+      "primer metatarsiano",
+      "os metatarsale i",
+      "metatarsiano del dedo gordo"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es el más grueso y corto de su fila en el pie.",
+      "Bajo su cabeza hay dos surcos para dos huesitos sesamoideos."
+    ],
+    "dato": "Lleva buena parte del peso al caminar.",
+    "ficha": {
+      "que": "Hueso largo del pie que corresponde al dedo gordo.",
+      "donde": "En el borde interno, entre el cuneiforme medial y la falange proximal del dedo gordo.",
+      "funcion": "Soporta la mayor parte de la carga del antepié.",
+      "reconocer": "Robusto y corto; base casi sin carillas laterales, con tuberosidad medial, y dos surcos plantares en la cabeza. La tuberosidad queda del lado de adentro.",
+      "clinica": "Su desviación hacia adentro es parte del hallux valgus (juanete)."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Se articula con el cuneiforme medial."
+      },
+      {
+        "n": "Tuberosidad",
+        "t": "Saliente medial de la base; recibe al peroneo largo."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Fuerte, de sección en prisma."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Grande, para la falange proximal."
+      },
+      {
+        "n": "Surcos plantares",
+        "t": "Dos canales para los sesamoideos del dedo gordo."
+      }
+    ],
+    "relaciones": "Cuneiforme medial (y a veces segundo metatarsiano) en la base; falange proximal y dos sesamoideos en la cabeza.",
+    "musculos": "Tibial anterior y peroneo largo (base); primer interóseo dorsal (cara lateral).",
+    "noConfundir": "Con los otros metatarsianos, mucho más finos: el primero es macizo y tiene los dos surcos de sesamoideos.",
+    "extra": [
+      {
+        "titulo": "Sesamoideos fijos",
+        "texto": "Los dos huesitos bajo su cabeza están presentes de forma constante en las personas."
+      },
+      {
+        "titulo": "Gota",
+        "texto": "La articulación de la cabeza con el dedo gordo suele ser la primera que se inflama en la gota."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metatarsal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/metatarsal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "metatarsiano_2": {
+    "nombre": "Segundo metatarsiano",
+    "latin": "Os metatarsi II",
+    "sinonimos": [
+      "metatarsiano 2",
+      "metatarsiano ii",
+      "segundo metatarsiano",
+      "os metatarsale ii"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es el más largo de su fila en el pie.",
+      "En la base tiene cuatro carillas y toca las tres cuñas."
+    ],
+    "dato": "Es el más largo de los cinco.",
+    "ficha": {
+      "que": "Hueso largo del pie que corresponde al segundo dedo.",
+      "donde": "Entre el primero y el tercero, delante de las cuñas.",
+      "funcion": "Aporta firmeza al antepié.",
+      "reconocer": "El más largo, con base de cuatro carillas: tres para las cuñas y una para el tercero. A veces hay una medial para el primero. El contacto con el tercero va del lado externo.",
+      "clinica": "Es, con el tercero, sitio frecuente de fracturas por estrés."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Cuatro carillas; queda encastrada entre los cuneiformes."
+      },
+      {
+        "n": "Carilla del cuneiforme intermedio",
+        "t": "La principal, en el extremo de la base."
+      },
+      {
+        "n": "Carillas laterales",
+        "t": "Para el cuneiforme lateral y el tercer metatarsiano."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Largo y fino."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Para la falange proximal del segundo dedo."
+      }
+    ],
+    "relaciones": "Los tres cuneiformes y el tercer metatarsiano (a veces el primero); falange proximal del segundo dedo.",
+    "musculos": "Primer interóseo dorsal (cara medial) y segundo interóseo dorsal (cara lateral).",
+    "noConfundir": "Con el tercero: el segundo es más largo y toca las tres cuñas; el tercero tiene base triangular y solo toca una.",
+    "extra": [
+      {
+        "titulo": "Lisfranc",
+        "texto": "El ligamento de Lisfranc va de su base al cuneiforme medial. Cuando hay fractura en esa lesión, suele estar en este hueso."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metatarsal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/metatarsal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      },
+      {
+        "titulo": "Manual MSD, Lisfranc Injury",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/fracture-dislocation-of-the-midfoot-lisfranc-injury"
+      }
+    ]
+  },
+  "metatarsiano_3": {
+    "nombre": "Tercer metatarsiano",
+    "latin": "Os metatarsi III",
+    "sinonimos": [
+      "metatarsiano 3",
+      "metatarsiano iii",
+      "tercer metatarsiano",
+      "os metatarsale iii"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Su base es triangular y se apoya en una sola cuña, la externa.",
+      "De un lado de la base tiene dos carillas y del otro una."
+    ],
+    "dato": "Está justo en el medio de los cinco.",
+    "ficha": {
+      "que": "Hueso largo del pie que corresponde al tercer dedo.",
+      "donde": "Entre el segundo y el cuarto, delante del cuneiforme lateral.",
+      "funcion": "Reparte carga en el antepié.",
+      "reconocer": "Base triangular plana hacia la cuña lateral, dos carillas mediales (segundo) y una sola lateral (cuarto). Contarlas indica el lado.",
+      "clinica": "Puede tener fracturas por estrés, sobre todo en el cuello."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Triangular; para el cuneiforme lateral."
+      },
+      {
+        "n": "Carillas mediales",
+        "t": "Dos, para el segundo metatarsiano."
+      },
+      {
+        "n": "Carilla lateral",
+        "t": "Una, para el cuarto."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Fino y largo."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Para la falange proximal del tercer dedo."
+      }
+    ],
+    "relaciones": "Cuneiforme lateral, segundo y cuarto metatarsianos; falange proximal del tercer dedo.",
+    "musculos": "Segundo interóseo dorsal y primer interóseo plantar (medial); tercer interóseo dorsal (lateral).",
+    "noConfundir": "Con el cuarto: el tercero tiene base triangular y dos carillas mediales; el cuarto, base cuadrada para el cuboides.",
+    "extra": [
+      {
+        "titulo": "No es el de la mano",
+        "texto": "El tercer metatarsiano no tiene apófisis estiloides como el tercer metacarpiano: acá lo distintivo es la base triangular."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metatarsal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/metatarsal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "metatarsiano_4": {
+    "nombre": "Cuarto metatarsiano",
+    "latin": "Os metatarsi IV",
+    "sinonimos": [
+      "metatarsiano 4",
+      "metatarsiano iv",
+      "cuarto metatarsiano",
+      "os metatarsale iv"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Su base cuadrada se apoya en el hueso con forma de cubo.",
+      "Tiene una carilla a cada lado de la base y no lleva tuberosidad saliente."
+    ],
+    "dato": "Es más chico que el tercero.",
+    "ficha": {
+      "que": "Hueso largo del pie que corresponde al cuarto dedo.",
+      "donde": "Entre el tercero y el quinto, delante del cuboides.",
+      "funcion": "Ayuda a apoyar el borde externo del antepié.",
+      "reconocer": "Base con cara posterior cuadrilátera, una carilla ovalada medial (tercero) y otra simple lateral (quinto). La ovalada marca el lado de adentro.",
+      "clinica": "Las caídas de objetos pesados sobre el pie pueden fracturarlo."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Cara posterior cuadrilátera para el cuboides."
+      },
+      {
+        "n": "Carilla medial",
+        "t": "Ovalada, para el tercer metatarsiano."
+      },
+      {
+        "n": "Carilla lateral",
+        "t": "Única, para el quinto."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Algo menor que el del tercero."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Para la falange proximal del cuarto dedo."
+      }
+    ],
+    "relaciones": "Cuboides, tercer y quinto metatarsianos y cuneiforme lateral; falange proximal del cuarto dedo.",
+    "musculos": "Tercer interóseo dorsal y segundo interóseo plantar (medial); cuarto interóseo dorsal (lateral).",
+    "noConfundir": "Con el quinto: el cuarto no tiene tuberosidad. Con el tercero: su base es cuadrada, no triangular.",
+    "extra": [
+      {
+        "titulo": "Base cuadrada",
+        "texto": "Es la pista más segura: apoya en el cuboides y tiene vecinos a ambos lados."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metatarsal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/metatarsal-bones"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      },
+      {
+        "titulo": "Kenhub, Cuneiform bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/cuneiform-bones"
+      }
+    ]
+  },
+  "metatarsiano_5": {
+    "nombre": "Quinto metatarsiano",
+    "latin": "Os metatarsi V",
+    "sinonimos": [
+      "metatarsiano 5",
+      "metatarsiano v",
+      "quinto metatarsiano",
+      "os metatarsale v",
+      "metatarsiano del meñique del pie"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "De su base sale una saliente hacia afuera que se palpa en el borde del pie.",
+      "Se apoya en el cubo del tarso y tiene un solo vecino de fila."
+    ],
+    "dato": "Su tuberosidad se ve y se toca en el borde externo del pie.",
+    "ficha": {
+      "que": "Hueso largo del pie que corresponde al dedo chico.",
+      "donde": "En el borde externo, delante del cuboides.",
+      "funcion": "Apoya el borde lateral del antepié.",
+      "reconocer": "Gran tuberosidad lateral en la base: es la marca. La carilla para el cuboides es triangular y la del cuarto queda del lado interno.",
+      "clinica": "Una torcedura puede arrancar la tuberosidad; la fractura de Jones, más arriba, consolida mal."
+    },
+    "partes": [
+      {
+        "n": "Tuberosidad",
+        "t": "Saliente lateral de la base donde se inserta el peroneo corto."
+      },
+      {
+        "n": "Carilla del cuboides",
+        "t": "Triangular."
+      },
+      {
+        "n": "Carilla medial",
+        "t": "Para el cuarto metatarsiano."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Recibe al flexor corto del quinto dedo y a músculos interóseos."
+      },
+      {
+        "n": "Cabeza",
+        "t": "Para la falange proximal del quinto dedo."
+      }
+    ],
+    "relaciones": "Cuboides y cuarto metatarsiano en la base; falange proximal del quinto dedo.",
+    "musculos": "Peroneo corto (tuberosidad), peroneo anterior (dorso de la base) y flexor corto del quinto dedo (planta).",
+    "noConfundir": "Con el quinto metacarpiano: el del pie es más largo y tiene una tuberosidad mucho más saliente.",
+    "extra": [
+      {
+        "titulo": "Jones o pseudo Jones",
+        "texto": "La pseudo Jones es un arrancamiento de la base por el peroneo corto y es más común. La de Jones es en la diáfisis y puede tardar en unir o no unir."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Metatarsal bones",
+        "url": "https://www.kenhub.com/en/library/anatomy/metatarsal-bones"
+      },
+      {
+        "titulo": "Manual MSD, Fractures of the 5th Metatarsal",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/fractures-of-the-5th-metatarsal-bone"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "falange_proximal_pie": {
+    "nombre": "Falange proximal del pie",
+    "latin": "Phalanx proximalis pedis",
+    "sinonimos": [
+      "falange proximal del dedo gordo",
+      "primera falange del pie",
+      "falange proximal del hallux"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es el primer hueso del dedo gordo, justo después de la planta.",
+      "Tiene una base cóncava y una cabeza en forma de polea."
+    ],
+    "dato": "El dedo gordo tiene solo dos huesos; los demás, tres.",
+    "ficha": {
+      "que": "El primer hueso de cada dedo del pie; acá, el del dedo gordo.",
+      "donde": "Entre la cabeza del primer metatarsiano y la falange distal.",
+      "funcion": "Participa en el impulso al caminar.",
+      "reconocer": "La del dedo gordo es corta y gruesa: base cóncava, cabeza en polea y cuerpo convexo arriba y cóncavo abajo. Sola cuesta saber el lado.",
+      "clinica": "La articulación de su base es la que se desvía en el juanete y suele inflamarse en la gota."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Cóncava, para la cabeza del primer metatarsiano."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Dorso convexo y cara plantar cóncava."
+      },
+      {
+        "n": "Cabeza",
+        "t": "En polea, para la falange distal."
+      },
+      {
+        "n": "Lado medial de la base",
+        "t": "Inserción del abductor del dedo gordo."
+      },
+      {
+        "n": "Lado lateral de la base",
+        "t": "Inserción del aductor del dedo gordo."
+      }
+    ],
+    "relaciones": "Base: primer metatarsiano. Cabeza: falange distal del dedo gordo.",
+    "musculos": "Abductor, aductor y flexor corto del dedo gordo, en la base.",
+    "irrigacion": "Arterias digitales dorsales del pie.",
+    "noConfundir": "Con la falange proximal de la mano, que es bastante más larga y fina.",
+    "extra": [
+      {
+        "titulo": "Hallux valgus",
+        "texto": "El primer metatarsiano se abre hacia adentro y el dedo gordo se va hacia los otros. La bolsa inflamada que aparece es el juanete."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Phalanges of the foot",
+        "url": "https://www.kenhub.com/en/library/anatomy/phalanges-of-the-foot"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Abductor Hallucis",
+        "url": "https://teachmeanatomy.info/encyclopaedia/a/abductor-hallucis/"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Adductor Hallucis",
+        "url": "https://teachmeanatomy.info/encyclopaedia/a/adductor-hallucis/"
+      }
+    ]
+  },
+  "falange_distal_pie": {
+    "nombre": "Falange distal del pie",
+    "latin": "Phalanx distalis pedis",
+    "sinonimos": [
+      "falange distal del dedo gordo",
+      "segunda falange del dedo gordo",
+      "falange distal del hallux"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "largo"
+    ],
+    "region": "miembro inferior",
+    "par": true,
+    "pistas": [
+      "Es el hueso que está debajo de la uña del dedo gordo.",
+      "Es chata, de base ancha, y termina en una zona rugosa en forma de medialuna."
+    ],
+    "dato": "Su punta rugosa sostiene la yema del dedo.",
+    "ficha": {
+      "que": "El último hueso de cada dedo del pie; acá, el del dedo gordo.",
+      "donde": "En la punta del dedo gordo, después de la falange proximal.",
+      "funcion": "Sostiene la uña y la yema, y apoya en el despegue del paso.",
+      "reconocer": "Chata y ancha en la base, punta sin cartílago con una rugosidad en medialuna por la planta. Sola cuesta saber el lado.",
+      "clinica": "Los golpes contra muebles u objetos que caen pueden fracturar los dedos."
+    },
+    "partes": [
+      {
+        "n": "Base",
+        "t": "Ancha, para la falange proximal."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Corto y aplanado."
+      },
+      {
+        "n": "Cabeza",
+        "t": "No articular."
+      },
+      {
+        "n": "Tuberosidad plantar",
+        "t": "Rugosidad en medialuna que sostiene la yema."
+      }
+    ],
+    "relaciones": "Base: interfalángica del dedo gordo. La punta no se articula.",
+    "musculos": "Flexor largo del dedo gordo (planta de la base) y extensor largo del dedo gordo.",
+    "irrigacion": "Arterias digitales plantares.",
+    "noConfundir": "Con la falange distal de la mano: la del pie es más chata y más chica en comparación.",
+    "extra": [
+      {
+        "titulo": "Solo dos",
+        "texto": "El dedo gordo no tiene falange media, por eso tiene una sola articulación entre sus falanges."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Phalanges of the foot",
+        "url": "https://www.kenhub.com/en/library/anatomy/phalanges-of-the-foot"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Bones of the Foot",
+        "url": "https://teachmeanatomy.info/lower-limb/bones/bones-of-the-foot-tarsals-metatarsals-and-phalanges/"
+      }
+    ]
+  },
+  "axis": {
+    "nombre": "Axis",
+    "latin": "Axis (vertebra C II)",
+    "sinonimos": [
+      "c2",
+      "segunda vértebra cervical",
+      "axis c2",
+      "epistrofeo"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "irregular"
+    ],
+    "region": "tronco",
+    "par": false,
+    "pistas": [
+      "Tiene un diente que apunta hacia arriba.",
+      "Es el pivote sobre el que gira la cabeza cuando decís que no."
+    ],
+    "dato": "Su diente es el eje de giro del atlas.",
+    "ficha": {
+      "que": "La segunda vértebra cervical.",
+      "donde": "En la parte alta del cuello, debajo del atlas y sobre la tercera cervical.",
+      "funcion": "Permite girar la cabeza.",
+      "reconocer": "La única con diente (apófisis odontoides) que sube desde el cuerpo. Tiene además una espinosa grande y bífida y agujeros transversos.",
+      "clinica": "La fractura del ahorcado rompe sus pedículos (pars) por hiperextensión violenta."
+    },
+    "partes": [
+      {
+        "n": "Diente (odontoides)",
+        "t": "Proyección vertical que entra en el arco anterior del atlas."
+      },
+      {
+        "n": "Carillas superiores",
+        "t": "Grandes, a los lados del diente, para el atlas."
+      },
+      {
+        "n": "Agujeros transversos",
+        "t": "En las apófisis transversas, para la arteria vertebral."
+      },
+      {
+        "n": "Apófisis espinosa",
+        "t": "Grande y con la punta bífida."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Pequeño, debajo del diente."
+      }
+    ],
+    "relaciones": "Con el atlas forma tres articulaciones atlantoaxiales (una media con el diente y dos laterales); abajo se une a C3.",
+    "irrigacion": "Ramas segmentarias de las arterias vertebral y cervical ascendente.",
+    "noConfundir": "Con el atlas, que no tiene cuerpo ni espinosa; y con las cervicales típicas, que no tienen diente.",
+    "extra": [
+      {
+        "titulo": "Fractura del diente",
+        "texto": "Cerca del 40 % de las fracturas de C2 son del diente. El fragmento suelto queda con poca sangre y puede no soldar bien."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Axis",
+        "url": "https://www.kenhub.com/en/library/anatomy/axis"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Cervical Spine",
+        "url": "https://teachmeanatomy.info/neck/bones/cervical-spine/"
+      },
+      {
+        "titulo": "Kenhub, Vertebral column",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-vertebral-column-spine"
+      }
+    ]
+  },
+  "cervical": {
+    "nombre": "Vértebra cervical",
+    "latin": "Vertebra cervicalis (C IV)",
+    "sinonimos": [
+      "vertebra cervical",
+      "c4",
+      "cuarta vértebra cervical",
+      "vértebra cervical típica"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "irregular"
+    ],
+    "region": "tronco",
+    "par": false,
+    "pistas": [
+      "Es chica, con un agujero en cada apófisis transversa.",
+      "Tiene cuerpo pequeño, agujero central triangular y espinosa partida en dos."
+    ],
+    "dato": "Sus bordes laterales suben y forman ganchitos.",
+    "ficha": {
+      "que": "Una vértebra del cuello de forma típica (C3 a C6); la del modelo es C4.",
+      "donde": "En la mitad del cuello, entre C3 y C5.",
+      "funcion": "Sostiene la cabeza y protege la médula.",
+      "reconocer": "Agujeros en las apófisis transversas (solo las cervicales), espinosa bífida, agujero vertebral triangular y amplio, y apófisis unciformes en el cuerpo.",
+      "clinica": "El latigazo cervical por choque trasero puede lesionar sus ligamentos o fracturarla."
+    },
+    "partes": [
+      {
+        "n": "Cuerpo",
+        "t": "Pequeño, con los bordes laterales levantados (apófisis unciformes)."
+      },
+      {
+        "n": "Agujeros transversos",
+        "t": "Uno de cada lado, para vasos vertebrales."
+      },
+      {
+        "n": "Agujero vertebral",
+        "t": "Triangular y amplio."
+      },
+      {
+        "n": "Apófisis espinosa",
+        "t": "Corta y con la punta bífida."
+      },
+      {
+        "n": "Apófisis articulares",
+        "t": "Superiores e inferiores, para las vértebras vecinas."
+      }
+    ],
+    "relaciones": "Discos intervertebrales y apófisis articulares con C3 y C5; articulaciones uncovertebrales en el cuerpo.",
+    "musculos": "Los escalenos y el largo de la cabeza se prenden en las transversas de varias cervicales.",
+    "irrigacion": "Ramas segmentarias de las arterias vertebral y cervical ascendente.",
+    "noConfundir": "Con una torácica: la cervical tiene agujeros transversos y ninguna carilla para costillas.",
+    "extra": [
+      {
+        "titulo": "Ganchitos",
+        "texto": "Las apófisis unciformes tocan el cuerpo de la vértebra de arriba y forman las articulaciones uncovertebrales."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cervical spine",
+        "url": "https://www.kenhub.com/en/library/anatomy/cervical-spine"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Cervical Spine",
+        "url": "https://teachmeanatomy.info/neck/bones/cervical-spine/"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Vertebral Column",
+        "url": "https://teachmeanatomy.info/back/bones/vertebral-column/"
+      },
+      {
+        "titulo": "Kenhub, Vertebral column",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-vertebral-column-spine"
+      }
+    ]
+  },
+  "prominente": {
+    "nombre": "Vértebra prominente",
+    "latin": "Vertebra prominens (C VII)",
+    "sinonimos": [
+      "vertebra prominente",
+      "c7",
+      "séptima vértebra cervical",
+      "prominente"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "irregular"
+    ],
+    "region": "tronco",
+    "par": false,
+    "pistas": [
+      "Su espinosa larga se toca en la base de la nuca al bajar la cabeza.",
+      "Es la última del cuello y su espinosa no está partida en dos."
+    ],
+    "dato": "Es la que sobresale en la nuca cuando mirás al piso.",
+    "ficha": {
+      "que": "La séptima y última vértebra cervical.",
+      "donde": "En la unión del cuello con el tórax, sobre T1.",
+      "funcion": "Da un punto de referencia palpable y sostiene la base del cuello.",
+      "reconocer": "Espinosa muy larga y sin bifurcar, con agujeros transversos muy chicos.",
+      "clinica": "Sirve como punto de partida para contar las vértebras palpando la espalda."
+    },
+    "partes": [
+      {
+        "n": "Apófisis espinosa",
+        "t": "La más larga del cuello, con una sola punta."
+      },
+      {
+        "n": "Agujeros transversos",
+        "t": "Pequeños; por lo general solo pasan venas vertebrales."
+      },
+      {
+        "n": "Apófisis transversas",
+        "t": "Grandes en comparación con sus agujeros."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Todavía chico, apoyado sobre T1."
+      }
+    ],
+    "relaciones": "Con C6 arriba y T1 abajo, por disco y apófisis articulares.",
+    "irrigacion": "Ramas segmentarias de las arterias vertebral y cervical ascendente.",
+    "noConfundir": "Con T1: C7 tiene agujeros transversos y no tiene carillas para costillas. Con C3 a C6: su espinosa no es bífida.",
+    "extra": [
+      {
+        "titulo": "La excepción",
+        "texto": "En general la arteria vertebral no atraviesa sus agujeros transversos: entra recién en los de C6."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "Kenhub, Cervical spine",
+        "url": "https://www.kenhub.com/en/library/anatomy/cervical-spine"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Vertebral Column",
+        "url": "https://teachmeanatomy.info/back/bones/vertebral-column/"
+      },
+      {
+        "titulo": "Kenhub, Vertebral column",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-vertebral-column-spine"
+      }
+    ]
+  },
+  "toracica": {
+    "nombre": "Vértebra torácica",
+    "latin": "Vertebra thoracica (T VI)",
+    "sinonimos": [
+      "vertebra toracica",
+      "t6",
+      "sexta vértebra torácica",
+      "vértebra dorsal",
+      "vértebra torácica típica"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "irregular"
+    ],
+    "region": "tronco",
+    "par": false,
+    "pistas": [
+      "Su cuerpo tiene forma de corazón y lleva carillas para las costillas.",
+      "Tiene una espinosa larga, fina y muy inclinada hacia abajo."
+    ],
+    "dato": "Cada costilla típica se apoya en dos de estas vértebras.",
+    "ficha": {
+      "que": "Una vértebra del tórax de forma típica (T2 a T9); la del modelo es T6.",
+      "donde": "En la parte media de la espalda.",
+      "funcion": "Sostiene la jaula torácica y protege la médula.",
+      "reconocer": "Cuerpo en forma de corazón, dos hemicarillas a cada lado del cuerpo, una carilla en cada transversa, agujero redondo y espinosa que cae hacia abajo.",
+      "clinica": "Al inclinarse la espinosa, la médula queda muy resguardada detrás."
+    },
+    "partes": [
+      {
+        "n": "Cuerpo",
+        "t": "Acorazonado."
+      },
+      {
+        "n": "Hemicarillas costales",
+        "t": "Una arriba y otra abajo a cada lado, para cabezas de costillas."
+      },
+      {
+        "n": "Carillas transversas",
+        "t": "En las apófisis transversas, para el tubérculo de la costilla."
+      },
+      {
+        "n": "Apófisis espinosa",
+        "t": "Larga y oblicua hacia abajo."
+      },
+      {
+        "n": "Agujero vertebral",
+        "t": "Redondo."
+      }
+    ],
+    "relaciones": "Vértebras vecinas y costillas: articulaciones costovertebrales (cabeza) y costotransversas (tubérculo).",
+    "irrigacion": "Ramas segmentarias de las arterias intercostales posteriores.",
+    "noConfundir": "Con lumbares (cuerpo grande, sin carillas) y cervicales (agujeros en las transversas).",
+    "extra": [
+      {
+        "titulo": "Atípicas",
+        "texto": "T1, T10, T11 y T12 tienen carillas enteras en lugar del par de hemicarillas típico, o variantes de ellas."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, Thoracic Spine",
+        "url": "https://teachmeanatomy.info/thorax/bones/thoracic-spine/"
+      },
+      {
+        "titulo": "TeachMeAnatomy, Vertebral Column",
+        "url": "https://teachmeanatomy.info/back/bones/vertebral-column/"
+      },
+      {
+        "titulo": "Kenhub, Vertebral column",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-vertebral-column-spine"
+      }
+    ]
+  },
+  "costilla_1": {
+    "nombre": "Primera costilla",
+    "latin": "Costa I",
+    "sinonimos": [
+      "costilla 1",
+      "costa prima",
+      "1ra costilla"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "plano"
+    ],
+    "region": "tronco",
+    "par": true,
+    "pistas": [
+      "Es corta, ancha y la más curva de su serie.",
+      "Arriba tiene dos surcos separados por un tubérculo."
+    ],
+    "dato": "Los vasos subclavios le dejan marcados dos surcos.",
+    "ficha": {
+      "que": "La costilla más alta del tórax, una de las atípicas.",
+      "donde": "En la entrada del tórax, debajo de la clavícula, unida a T1 y al esternón.",
+      "funcion": "Cierra la parte superior de la jaula y ancla músculos del cuello.",
+      "reconocer": "Chata de arriba abajo, ancha y muy curva, con una sola carilla en la cabeza. La cara con los surcos y el tubérculo escaleno va arriba y la cabeza atrás: así sale el lado.",
+      "clinica": "Junto a la clavícula limita un paso por donde van el plexo braquial y vasos subclavios."
+    },
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Con una sola carilla, para T1."
+      },
+      {
+        "n": "Tubérculo",
+        "t": "Con carilla para la apófisis transversa."
+      },
+      {
+        "n": "Tubérculo del escaleno",
+        "t": "En la cara superior; inserta el escaleno anterior."
+      },
+      {
+        "n": "Surcos subclavios",
+        "t": "Dos, uno a cada lado de ese tubérculo."
+      },
+      {
+        "n": "Extremo anterior",
+        "t": "Se continúa con su cartílago hacia el esternón."
+      }
+    ],
+    "relaciones": "Cuerpo y transversa de T1, esternón por su cartílago, vasos subclavios y plexo braquial por encima.",
+    "musculos": "Escaleno anterior (tubérculo) y escaleno medio (detrás del surco de la arteria).",
+    "noConfundir": "Con la segunda costilla: la segunda es más larga y fina, con dos carillas en la cabeza y una rugosidad para el serrato anterior.",
+    "extra": [
+      {
+        "titulo": "Dos surcos",
+        "texto": "El tubérculo del escaleno separa los surcos de la vena y la arteria subclavias; el escaleno anterior pasa entre las dos."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, The Ribs",
+        "url": "https://teachmeanatomy.info/thorax/bones/ribcage/"
+      },
+      {
+        "titulo": "Kenhub, The ribs",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-ribs"
+      },
+      {
+        "titulo": "Kenhub, Scalene muscles",
+        "url": "https://www.kenhub.com/en/library/anatomy/scalene-muscles"
+      }
+    ]
+  },
+  "costilla_12": {
+    "nombre": "Duodécima costilla",
+    "latin": "Costa XII",
+    "sinonimos": [
+      "costilla 12",
+      "última costilla",
+      "costilla flotante",
+      "12ma costilla"
+    ],
+    "tipo": "hueso",
+    "forma": [
+      "plano"
+    ],
+    "region": "tronco",
+    "par": true,
+    "pistas": [
+      "Es cortita, no llega adelante y termina entre los músculos del abdomen.",
+      "No tiene cuello ni tubérculo y toca una sola vértebra."
+    ],
+    "dato": "Se la llama flotante porque adelante no se une a nada.",
+    "ficha": {
+      "que": "La última costilla, una de las dos flotantes de cada lado.",
+      "donde": "Abajo del tórax, atrás, unida solo a T12.",
+      "funcion": "Da inserción a músculos de la pared posterior del abdomen.",
+      "reconocer": "Corta, sin cuello ni tubérculo, con una sola carilla en la cabeza y punta libre. La cabeza va atrás y adentro y la cara cóncava mira hacia adentro. El borde de arriba y el de abajo cuestan de distinguir en una maqueta.",
+      "clinica": "Se relaciona con el riñón por detrás, algo a tener en cuenta en traumatismos."
+    },
+    "partes": [
+      {
+        "n": "Cabeza",
+        "t": "Con una sola carilla, para el cuerpo de T12."
+      },
+      {
+        "n": "Cuerpo",
+        "t": "Corto y plano."
+      },
+      {
+        "n": "Borde inferior",
+        "t": "Zona cercana a la inserción del cuadrado lumbar."
+      },
+      {
+        "n": "Extremo libre",
+        "t": "Punta sin unión con el esternón."
+      }
+    ],
+    "relaciones": "Con T12 atrás; el riñón, por delante de ella. No tiene articulación costotransversa ni unión anterior.",
+    "musculos": "Cuadrado lumbar, que se inserta en ella.",
+    "noConfundir": "Con la undécima, también flotante y sin cuello, pero más larga. Con la primera: esa es ancha y tiene surcos arriba.",
+    "extra": [
+      {
+        "titulo": "Flotantes",
+        "texto": "Las costillas 11 y 12 no llegan al esternón ni a otro cartílago: quedan metidas en la musculatura abdominal."
+      }
+    ],
+    "fuentes": [
+      {
+        "titulo": "TeachMeAnatomy, The Ribs",
+        "url": "https://teachmeanatomy.info/thorax/bones/ribcage/"
+      },
+      {
+        "titulo": "Kenhub, The ribs",
+        "url": "https://www.kenhub.com/en/library/anatomy/the-ribs"
+      },
+      {
+        "titulo": "Kenhub, Quadratus lumborum muscle",
+        "url": "https://www.kenhub.com/en/library/anatomy/quadratus-lumborum-muscle"
+      },
+      {
+        "titulo": "Kenhub, Kidneys",
+        "url": "https://www.kenhub.com/en/library/anatomy/kidneys"
+      }
+    ]
+  }
+}
