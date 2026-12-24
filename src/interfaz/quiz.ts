@@ -1,7 +1,7 @@
 // Pantalla del Quiz: la pieza flota adelante, abajo se escribe y a la derecha se abre el cuaderno o la ficha.
 import { PIEZA } from '../contenido/piezas';
 import type { Partida } from '../guardado';
-import { clave, DE_MEMORIA, deMemoria, delTema, entradaDe, INTENTOS, PUNTOS, RONDA, Ronda, SEGUNDOS, type GuardadoQuiz, type Resultado, type Tema } from '../reglas/quiz';
+import { clave, DE_MEMORIA, deMemoria, delTema, entradaDe, INTENTOS, PUNTOS, RONDA, Ronda, sanear, TIEMPOS, type GuardadoQuiz, type Resultado, type Tema } from '../reglas/quiz';
 import { ICONO } from './iconos';
 
 export interface EscenaQuiz {
@@ -27,7 +27,7 @@ export class PantallaQuiz {
   private marcadas = new Set<string>();
   private $ = <T extends HTMLElement>(s: string) => this.raiz.querySelector<T>(s)!;
   constructor(private raiz: HTMLElement, private e: EscenaQuiz, p: Partida) {
-    this.g = p.quiz ??= { record: {}, sabe: {}, tema: 'todo', reloj: true };
+    this.g = p.quiz = sanear(p.quiz);
     raiz.addEventListener('click', (ev) => {
       const b = (ev.target as Element).closest<HTMLElement>('[data-q]'); if (!b || (b as HTMLButtonElement).disabled) return;
       this.accion(b.dataset.q!, b.dataset.v ?? '');
@@ -43,7 +43,8 @@ export class PantallaQuiz {
     if (q !== 'empezar') this.e.sonar('papel');
     switch (q) {
       case 'tema': this.g.tema = v as Tema; this.e.guardar(); this.preparar(); break;
-      case 'reloj': this.g.reloj = v === '1'; this.e.guardar(); this.preparar(); break;
+      case 'seg': this.g.seg = +v; this.e.guardar(); this.preparar(); break;
+      case 'fotos': this.g.fotos = v === '1'; this.e.guardar(); this.preparar(); break;
       case 'empezar': this.empezar(); break;
       case 'preparar': this.abrir(); break;
       case 'salir': this.e.salir(); break;
@@ -69,20 +70,21 @@ export class PantallaQuiz {
   // ---------- antes de empezar ----------
   private preparar() {
     this.e.quitar();
-    const { tema, reloj, record } = this.g, r = record[clave({ tema, reloj })], n = deMemoria(this.g, tema), de = delTema(tema).length;
+    const { tema, seg, fotos, record } = this.g, r = record[clave(this.g)], n = deMemoria(this.g, tema), de = delTema(tema).length;
     const op = (q: string, v: string, t: string, si: boolean) => `<button role="radio" data-q="${q}" data-v="${v}" aria-checked="${si}">${t}</button>`;
     this.raiz.innerHTML = `<div class="panel velo"><div class="hoja" id="qz-antes"><header><h2>Quiz</h2><button class="boton" data-q="salir">Volver</button></header>
       <p class="qz-lema">Aparece una pieza. ¿Cuál es?</p>
       <div class="ajuste ancho"><span>Piezas</span><div class="opta" role="radiogroup" aria-label="Piezas">${TEMAS.map(([v, t]) => op('tema', v, t, v === tema)).join('')}</div></div>
-      <div class="ajuste ancho"><span>Tiempo por pieza</span><div class="opta" role="radiogroup" aria-label="Tiempo por pieza">${op('reloj', '1', `${SEGUNDOS} segundos`, reloj)}${op('reloj', '0', 'Sin reloj', !reloj)}</div></div>
-      <dl class="qz-reglas"><div><dt>${PUNTOS.escrita}</dt><dd>Escribís el nombre. Si sabés el lado, +${PUNTOS.lado}.</dd></div><div><dt>${PUNTOS.cuaderno}</dt><dd>La buscás en el cuaderno y le hacés clic.</dd></div>${reloj ? `<div><dt>+${PUNTOS.rapidez}</dt><dd>Como mucho, por responder rápido.</dd></div>` : ''}<div><dt>−${PUNTOS.error}</dt><dd>Por cada pista o error. Hay ${INTENTOS} intentos.</dd></div></dl>
+      <div class="ajuste ancho"><span>Tiempo por pieza</span><div class="opta" role="radiogroup" aria-label="Tiempo por pieza">${TIEMPOS.map((t) => op('seg', String(t), t ? `${t} s` : 'Sin reloj', t === seg)).join('')}</div></div>
+      <div class="ajuste ancho"><span>Fotos en el cuaderno</span><div class="opta" role="radiogroup" aria-label="Fotos en el cuaderno">${op('fotos', '1', 'Con fotos', fotos)}${op('fotos', '0', 'Solo nombres', !fotos)}</div></div>
+      <dl class="qz-reglas"><div><dt>${PUNTOS.escrita}</dt><dd>Escribís el nombre. Si sabés el lado, +${PUNTOS.lado}.</dd></div><div><dt>${fotos ? PUNTOS.cuaderno : PUNTOS.cuadernoSinFotos}</dt><dd>${fotos ? 'La buscás en el cuaderno, comparando las fotos.' : 'La buscás en el cuaderno, que solo muestra los nombres.'}</dd></div>${seg ? `<div><dt>+${PUNTOS.rapidez}</dt><dd>Como mucho, por responder rápido.</dd></div>` : ''}<div><dt>−${PUNTOS.error}</dt><dd>Por cada pista o error. Hay ${INTENTOS} intentos.</dd></div></dl>
       <p class="qz-chico">Son ${Math.min(RONDA, de)} piezas. Las que no salen vuelven al final, por la mitad de los puntos.</p>
       <footer><button class="boton fuerte" data-q="empezar">Empezar</button><p>De memoria: <b>${n}</b> de ${de}${r ? `<br>Récord: <b>${r}</b> puntos` : ''}</p></footer></div></div>`;
     this.$('[data-q="empezar"]').focus({ preventScroll: true });
   }
   private empezar() {
-    this.ronda = new Ronda({ tema: this.g.tema, reloj: this.g.reloj }, this.g, Math.random);
-    this.raiz.innerHTML = `<div id="qz-arriba"><span id="qz-n"></span><span id="qz-reloj"${this.g.reloj ? '' : ' hidden'}><i><b></b></i><output></output></span><span id="qz-puntos"></span></div>
+    this.ronda = new Ronda({ tema: this.g.tema, seg: this.g.seg, fotos: this.g.fotos }, this.g, Math.random);
+    this.raiz.innerHTML = `<div id="qz-arriba"><span id="qz-n"></span><span id="qz-reloj"${this.g.seg ? '' : ' hidden'}><i><b></b></i><output></output></span><span id="qz-puntos"></span></div>
       <div id="qz-botones"><button class="boton" data-q="pausa">Pausa<kbd>Esc</kbd></button></div>
       <div id="qz-aviso" aria-live="polite"></div>
       <form id="qz-abajo" autocomplete="off"><label for="qz-campo">¿Qué pieza es?</label><div class="fila"><input id="qz-campo" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="40"><button class="boton fuerte">Responder</button></div>
@@ -110,11 +112,11 @@ export class PantallaQuiz {
     this.reloj();
   }
   private reloj() {
-    const r = this.ronda!, s = Math.ceil(r.queda); if (!r.cfg.reloj) return;
-    const e = this.$('#qz-reloj'); e.querySelector('b')!.style.transform = `scaleX(${r.queda / SEGUNDOS})`;
+    const r = this.ronda!, s = Math.ceil(r.queda); if (!r.cfg.seg) return;
+    const e = this.$('#qz-reloj'); e.querySelector('b')!.style.transform = `scaleX(${r.queda / r.cfg.seg})`;
     if (s === this.segundo) return;
-    this.segundo = s; e.querySelector('output')!.textContent = `${s} s`; e.classList.toggle('poco', s <= 10);
-    if (s <= 5 && s > 0 && r.fase === 'pregunta') this.e.sonar('hover');
+    this.segundo = s; e.querySelector('output')!.textContent = `${s} s`; e.classList.toggle('poco', s <= Math.min(10, r.cfg.seg / 3));
+    if (s <= Math.min(5, r.cfg.seg / 4) && s > 0 && r.fase === 'pregunta') this.e.sonar('hover');
   }
   paso(dt: number) {
     if (!this.ronda || this.frenada || this.ronda.fase !== 'pregunta') return;
@@ -142,7 +144,7 @@ export class PantallaQuiz {
     if (r.fase !== 'pregunta') { this.resuelta(); return; }
     this.e.efecto('mal', 0);
     const q = INTENTOS - r.errores;
-    this.aviso(`<img src="${this.e.foto(id)}" alt=""><span><b>${esc(e.nombre)}</b> es esta otra. ${esc(e.p.pistas[1])}<small>${q === 1 ? 'Queda 1 intento' : `Quedan ${q} intentos`}</small></span>`, 'mal');
+    this.aviso(`${r.cfg.fotos ? `<img src="${this.e.foto(id)}" alt="">` : ICONO.mal}<span><b>${esc(e.nombre)}</b> es esta otra. ${esc(e.p.pistas[1])}<small>${q === 1 ? 'Queda 1 intento' : `Quedan ${q} intentos`}</small></span>`, 'mal');
     this.tablero();
   }
   private pista() {
@@ -156,7 +158,7 @@ export class PantallaQuiz {
     const grupos = new Map<string, string[]>(), p = this.$('#qz-panel'), arriba = p.scrollTop;
     for (const e of delTema(this.ronda!.cfg.tema)) grupos.set(e.grupo, [...(grupos.get(e.grupo) ?? []), e.ids[0]]);
     p.className = 'qz-cuaderno';
-    p.innerHTML = `<header><h2>Cuaderno</h2><button class="boton" data-q="cuaderno">Cerrar</button></header>${[...grupos].map(([g, ids]) => `<section><button class="qz-grupo" data-q="grupo" data-v="${esc(g)}" aria-expanded="${g === this.grupo}">${esc(mayus(g))}<span>${ids.length}</span></button>${g === this.grupo ? `<ul>${ids.map((id) => `<li><button data-q="es" data-v="${id}" ${this.marcadas.has(id) ? 'disabled' : ''}><img src="${this.e.foto(id)}" alt="">${esc(entradaDe(id).nombre)}</button></li>`).join('')}</ul>` : ''}</section>`).join('')}`;
+    p.innerHTML = `<header><h2>Cuaderno</h2><button class="boton" data-q="cuaderno">Cerrar</button></header>${[...grupos].map(([g, ids]) => `<section><button class="qz-grupo" data-q="grupo" data-v="${esc(g)}" aria-expanded="${g === this.grupo}">${esc(mayus(g))}<span>${ids.length}</span></button>${g === this.grupo ? `<ul${this.ronda!.cfg.fotos ? '' : ' class="nombres"'}>${ids.map((id) => `<li><button data-q="es" data-v="${id}" ${this.marcadas.has(id) ? 'disabled' : ''}>${this.ronda!.cfg.fotos ? `<img src="${this.e.foto(id)}" alt="">` : ''}${esc(entradaDe(id).nombre)}</button></li>`).join('')}</ul>` : ''}</section>`).join('')}`;
     this.panel = true; this.mostrarPanel(); p.scrollTop = arriba; this.tablero();
     p.querySelector('.qz-grupo[aria-expanded="true"]')?.scrollIntoView({ block: 'nearest' });
   }
@@ -186,7 +188,7 @@ export class PantallaQuiz {
     this.frenada = si; this.raiz.querySelector('#qz-pausa')?.remove();
     if (!si) { this.enfocar(); return; }
     const d = document.createElement('div'); d.className = 'panel velo'; d.id = 'qz-pausa';
-    d.innerHTML = `<div class="hoja"><header><h2>Pausa</h2></header><div class="apilado"><button class="boton fuerte" data-q="seguir">Seguir</button><button class="boton" data-q="preparar">Empezar otra ronda</button><button class="boton" data-q="salir">Salir al menú</button></div></div>`;
+    d.innerHTML = `<div class="hoja"><header><h2>Pausa</h2></header><div class="apilado"><button class="boton fuerte" data-q="seguir">Seguir</button><button class="boton" data-q="preparar">Empezar otra ronda</button><button class="boton" data-q="salir">${ICONO.volver}Volver al menú principal</button></div></div>`;
     this.raiz.append(d); d.querySelector('button')!.focus();
   }
 
@@ -201,9 +203,9 @@ export class PantallaQuiz {
     const suma = (x: Resultado) => r.resultados.filter((y) => y.id === x.id).reduce((s, y) => s + (y.cuenta?.total ?? 0), 0);
     const frase = r.aciertos === r.total ? 'Todas en la primera vuelta. Impecable.' : r.aciertos >= r.total * 0.7 ? 'Muy bien. Quedan pocas flojas.' : 'Las que no salieron van a aparecer más seguido.';
     this.raiz.innerHTML = `<div class="panel velo"><div class="hoja" id="qz-fin"><div class="sello">${r.aciertos}/${r.total}<small>RECONOCIDAS</small></div>
-      <h2>${r.puntos} puntos</h2><p>${nuevo && antes ? `Récord nuevo: antes era ${antes}. ` : ''}${frase}</p>
+      <h2>${r.puntos} puntos</h2><p class="qz-modo">${r.cfg.seg ? `${r.cfg.seg} segundos por pieza` : 'Sin reloj'}, ${r.cfg.fotos ? 'con fotos' : 'sin fotos'}</p><p>${nuevo && antes ? `Récord nuevo: antes era ${antes}. ` : ''}${frase}</p>
       <ol>${r.resultados.filter((x) => !x.repaso).map((x) => `<li class="${x.via ? '' : 'no'}"><img src="${this.e.foto(x.id)}" alt=""><span><b>${esc(entradaDe(x.id).nombre)}</b><small>${como(x)}</small></span><em>${suma(x)}</em></li>`).join('')}</ol>
-      <footer><button class="boton fuerte" data-q="empezar">Otra ronda</button><button class="boton" data-q="preparar">Cambiar opciones</button><button class="boton" data-q="salir">Menú</button><p>De memoria: <b>${deMemoria(this.g, r.cfg.tema)}</b> de ${delTema(r.cfg.tema).length}<br><small>Cuenta la que escribís bien ${DE_MEMORIA} veces sin ayuda.</small></p></footer></div></div>`;
+      <footer><button class="boton fuerte" data-q="empezar">Otra ronda</button><button class="boton" data-q="preparar">Cambiar opciones</button><button class="boton" data-q="salir">Volver al menú</button><p>De memoria: <b>${deMemoria(this.g, r.cfg.tema)}</b> de ${delTema(r.cfg.tema).length}<br><small>Cuenta la que escribís bien ${DE_MEMORIA} veces sin ayuda.</small></p></footer></div></div>`;
     this.$('[data-q="empezar"]').focus({ preventScroll: true });
   }
 }

@@ -3,6 +3,7 @@ import { NIVELES, type Nivel, type Premio } from './contenido/niveles';
 import { PIEZA, type DatosPieza } from './contenido/piezas';
 import { armarCajones, armarMueble, FRENTE, PROF, type Cajon } from './escena/cajonera';
 import { Deposito } from './escena/deposito';
+import { ObjetosMenu } from './escena/objetos';
 import { Efectos } from './escena/efectos';
 import { MODELOS, materialPieza } from './escena/modelos';
 import { MESA, Pieza, separar } from './escena/pieza';
@@ -18,7 +19,7 @@ import type { ModoDeposito } from './caminar/modo';
 
 type Vista = 'menu' | 'mesa' | 'fin';
 const VISTAS: Record<Vista, [THREE.Vector3, THREE.Vector3]> = {
-  menu: [new THREE.Vector3(0, 6.1, 10.7), new THREE.Vector3(0, 1.85, -3.5)],
+  menu: [new THREE.Vector3(0, 6.2, 10.7), new THREE.Vector3(0, 0.95, -3.5)],
   mesa: [new THREE.Vector3(0, 9.1, 10.9), new THREE.Vector3(0, 0, 0.35)],
   fin: [new THREE.Vector3(2.5, 8.2, 13.2), new THREE.Vector3(2.5, 0.5, -1.1)],
 };
@@ -35,6 +36,7 @@ export class Juego {
   private post: Post;
   private fx = new Efectos();
   private dep: Deposito;
+  private cosas: ObjetosMenu;
   private son = new Sonido();
   private partida = leer();
   private ui: UI;
@@ -82,13 +84,14 @@ export class Juego {
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.98;
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.dep = new Deposito(this.r, this.escena);
-    this.escena.add(this.fx.grupo, this.cam); this.cam.add(this.telon);
+    this.cosas = new ObjetosMenu(this.dep.maderas);
+    this.escena.add(this.fx.grupo, this.cam, this.cosas.grupo); this.cam.add(this.telon);
     this.telon.position.z = -7.5; this.telon.visible = false;
     this.post = new Post(this.r, this.escena, this.cam);
     iniciarVista(this.partida, () => guardar(this.partida));
     this.ui = new UI({
-      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (i, abrir, callado) => this.cajonMenu(i, abrir, callado), jugar: (n) => this.jugar(n), guardia: () => this.jugar(guardia(Math.random)), menu: () => this.menu(), pista: () => this.pista(),
-      reiniciar: () => this.jugar(this.nivel), saltar: () => { if (this.nivel.id !== 'guardia' && !(this.nivel.id in this.partida.notas)) { this.partida.notas[this.nivel.id] = 0; guardar(this.partida); } this.siguiente(); },
+      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (i, abrir, callado) => this.cajonMenu(i, abrir, callado), objeto: (id) => this.cosas.resaltar(id), jugar: (n) => this.jugar(n), guardia: (o) => this.jugar(guardia(Math.random, o)), menu: () => this.menu(), pista: () => this.pista(),
+      reiniciar: () => this.jugar(this.nivel),
       siguiente: () => this.siguiente(), opciones: () => this.aplicarOpciones(), foto: (id) => this.miniatura(id),
       sonar: (q) => { this.son.iniciar(); this.son[q](); }, borrar: () => { localStorage.removeItem('organ-ize-1'); location.reload(); },
     }, this.partida);
@@ -182,7 +185,7 @@ export class Juego {
   }
   private siguiente() {
     const i = NIVELES.indexOf(this.nivel);
-    if (i >= 0 && i < NIVELES.length - 1) this.jugar(NIVELES[i + 1]); else this.jugar(guardia(Math.random));
+    if (i >= 0 && i < NIVELES.length - 1) this.jugar(NIVELES[i + 1]); else this.jugar(guardia(Math.random, this.partida.azar));
   }
   private menu() {
     this.quiz?.cerrar(); this.armarMenu();
@@ -429,7 +432,7 @@ export class Juego {
         if (p) { this.agarrar(p); this.bajada = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
         if (f) { this.cerrar(f); return; }
       }
-      const f = this.estado === 'menu' && this.ui.menuALaVista ? this.buscarFrente() : undefined; if (f) { this.ui.entrar(f.i); return; }
+      if (this.estado === 'menu' && this.ui.menuALaVista) { const q = this.cosas.apuntar(this.ray); if (q) { this.ui.tocarCosa(q); return; } const f = this.buscarFrente(); if (f) { this.ui.entrar(f.i); return; } }
       const a = this.buscarAdorno(); if (a) this.tocar(a);
     });
     l.addEventListener('pointermove', (e) => {
@@ -455,7 +458,8 @@ export class Juego {
       if (this.dormido || this.estado === 'quiz') return;
       const k = e.key.toLowerCase();
       if (this.ui.teclaMenu(k)) { e.preventDefault(); return; }
-      if (this.ui.abierta) { if (k === 'escape') this.ui.volver(); return; }
+      if (this.ui.abierta) { if (k === 'escape' || (k === 'tab' && !e.shiftKey && this.ui.enCuaderno)) { e.preventDefault(); this.ui.volver(); } return; }
+      if (k === 'tab' && this.estado === 'jugando') { e.preventDefault(); this.son.papel(); this.ui.cuaderno(); return; }
       if (k === 'q' || k === 'e') this.rotar(k === 'q' ? 1 : -1);
       else if (k === 'h') this.pista();
       else if (k === 'escape') { if (this.examinada) this.dejarExamen(); else if (this.estado === 'jugando') this.ui.pausa(); }
@@ -500,7 +504,8 @@ export class Juego {
     for (const c of this.cajones) if (c.estado !== 'cerrado' && !c.encima) c.acomodar();
     // en el menú los cajones se cierran con todo adentro: nada puede ser más alto que la tapa
     if (this.estado === 'menu') for (const p of this.piezas) p.escala.obj = Math.min(p.escala.obj * (p.cajon ? 1.45 : 1), (p.p.z - (p.tam.z / 2) * p.escala.x > FRENTE + 0.05 ? 1 : 0.46) / p.tam.y);
-    this.fx.paso(dt, this.hora); this.dep.paso(dt, this.hora);
+    this.fx.paso(dt, this.hora); this.dep.paso(dt, this.hora); this.cosas.visible = this.estado === 'menu'; this.cosas.paso(dt);
+    if (this.estado === 'jugando') this.ui.progreso(this.cajones.reduce((n, c) => n + (c.estado === 'cerrado' ? c.piezas.length : 0), 0), this.nivel.piezas.length);
   }
   private pasoQuiz(dt: number) {
     this.quiz!.paso(dt);
@@ -543,7 +548,8 @@ export class Juego {
       this.ui.ayuda(!libres ? 'Tocá el <b>frente de un cajón</b> para cerrarlo y revisar' : this.nivel.id === 'n1' && this.guardadas < 2 ? '<b>Arrastrá</b> una pieza hasta un cajón' : this.nivel.id === 'n1' ? 'Cuando un cajón esté listo, <b>tocá su frente</b> para cerrarlo' : '<b>Clic derecho</b> para mirar una pieza de cerca');
     } else {
       if (this.encima) { this.encima.resaltada = false; this.encima = undefined; }
-      const f = this.estado === 'menu' && this.enLienzo && this.ui.menuALaVista ? this.buscarFrente() : undefined;
+      const menu = this.estado === 'menu' && this.enLienzo && this.ui.menuALaVista, q = menu ? this.cosas.apuntar(this.ray) : undefined, f = menu && !q ? this.buscarFrente() : undefined;
+      if (menu) this.ui.senalar(q ?? null); if (q) cursor = 'pointer';
       if (f) { this.ui.marcar(f.i); cursor = 'pointer'; }
       if (!this.ui.abierta && this.enLienzo && this.buscarAdorno()) cursor = 'pointer';
     }
@@ -565,7 +571,7 @@ export class Juego {
     const s = this.fx.trauma ** 2 * 0.16, t = this.hora * 38;
     this.cam.position.set(this.camP.x + this.raton.x * am + Math.sin(t) * s, this.camP.y + this.raton.y * am * 0.5 + Math.sin(t * 1.31 + 2) * s, this.camP.z + Math.sin(t * 0.83) * s * 0.4);
     this.cam.lookAt(this.camM.x + this.raton.x * am * 0.3, this.camM.y, this.camM.z);
-    if (this.estado === 'menu' && this.ui.menuALaVista) this.ui.ubicarCajones(this.cajones.map((c) => this.enPantalla(c)));
+    if (this.estado === 'menu' && this.ui.menuALaVista) { this.ui.ubicarCajones(this.cajones.map((c) => this.enPantalla(c))); this.ui.ubicarCosas(this.cosas.anclas().map((v) => { v.project(this.cam); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight }; })); }
     const tel = this.telon.material; tel.opacity += ((this.estado === 'quiz' && this.examinada ? 0.86 : 0) - tel.opacity) * (1 - Math.exp(-dt * 5)); this.telon.visible = tel.opacity > 0.01;
     this.foco += ((this.examinada ? 1 : 0) - this.foco) * (1 - Math.exp(-dt * 8));
     const libres = this.estado === 'jugando' && !this.mano && this.piezas.length > 0 && !this.piezas.some((x) => x.estado !== 'cajon' && x.cajon < 0);

@@ -191,7 +191,7 @@ export class Obra {
     const l = new Lote(), w = 0.78, h = 0.42, d = 0.5, { x, z } = this.def.perdidos;
     if (mat === 'madera') for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { l.pon(mat, caja(w, 0.12, 0.018, 0.004), color, 0, 0.085 + i * 0.138, s * (d / 2 - 0.009)); l.pon(mat, caja(0.018, 0.12, d - 0.04, 0.004), color, s * (w / 2 - 0.009), 0.085 + i * 0.138, 0); } for (const k of [-1, 1]) l.pon(mat, caja(0.035, h, 0.035), color, s * (w / 2 - 0.035), h / 2, k * (d / 2 - 0.035)); }
     else for (const s of [-1, 1]) { l.pon(mat, caja(w, h, 0.02, 0.006), color, 0, h / 2, s * (d / 2 - 0.01)); l.pon(mat, caja(0.02, h, d, 0.006), color, s * (w / 2 - 0.01), h / 2, 0); l.pon(mat, caja(w + 0.03, 0.03, 0.035, 0.01), color, 0, h, s * (d / 2 - 0.005)); l.pon(mat, caja(0.035, 0.03, d + 0.02, 0.01), color, s * (w / 2 - 0.005), h, 0); }
-    l.pon('mate', caja(w - 0.05, 0.02, d - 0.05), '#3d2f26', 0, 0.2, 0); const t = this.papel('perdidos', 0.56, 0.2, 380, cartel('OBJETOS PERDIDOS', { fondo: '#ffd968', fuente: 'palo', pie: 'si es tuyo, disculpá la demora', cinta: true }));
+    l.pon('mate', caja(w - 0.05, 0.02, d - 0.05), '#3d2f26', 0, 0.2, 0); const t = this.papel('perdidos', 0.56, 0.2, 380, cartel('OBJETOS PERDIDOS', { fondo: '#ffd968', fuente: 'palo', pie: 'a fin de año se reparten', cinta: true }));
     l.pon('papel', t, '#ffffff', 0, 0.2, d / 2 + 0.004, 0, 0, -0.03); cosas(l);
     l.armar(this.M, ['papel'], this.perdidos); this.perdidos.position.set(x, 0, z); this.perdidos.rotation.y = PI; this.solido(x, z, w, d, 0.5, 0.85, 0.1);
   }

@@ -19,17 +19,22 @@ import { acepta, armar, errores, horas, lugaresDe, notaTurno, puntosFinales, pun
 import { construirSala } from './salas';
 import { Suelta } from './suelta';
 import { Desorden } from './desorden';
-import { cargarManiqui, cargarPedazo, type Maniqui } from './maniqui';
+import { cargarManiqui, cargarPedazo, type Maniqui, type Mini } from './maniqui';
+import { celdaCarro, entraEn, Huecos, queHace, type Accion } from './manos';
 import { PASOS, type IdPaso } from './tutorial';
 import { ESCALA, type Caja, type DefRastro, type DefSala, type DefTurno, type IdMejora, type Lugar, type Mueble, type PartidaDeposito, type Sala, type TipoMira } from './tipos';
 
 const ALCANCE = 2.7, MANO = 0.34, MITAD = new THREE.Vector2(0, 0);
-type Blanco = { que: 'pieza'; p: Suelta } | { que: 'lugar'; l: Lugar } | { que: 'carrito' } | { que: 'rastro'; r: Olvido } | { que: 'planilla' } | { que: 'puerta' } | { que: 'perdidos' } | { que: 'maniqui'; id: string } | { que: 'hub'; q: CosaHub };
+type Blanco = { que: 'pieza'; p: Suelta } | { que: 'lugar'; l: Lugar } | { que: 'carrito' } | { que: 'rastro'; r: Olvido } | { que: 'planilla' } | { que: 'puerta' } | { que: 'perdidos' } | { que: 'maniqui'; id: string; mini?: Mini } | { que: 'hub'; q: CosaHub };
+/** Lo que haría E ahora mismo, y con qué pieza. */
+interface Plan { a: Accion | null; p: Suelta | null; l: Lugar | null }
 interface Olvido { def: DefRastro; o: THREE.Object3D; caja: THREE.Box3 }
 interface Dependencias { r: THREE.WebGLRenderer; lienzo: HTMLCanvasElement; son: Sonido; partida: Partida; guardar(): void; foto(id: string): string; salir(): void }
 /** Completa lo guardado por versiones anteriores. */
 function completar(p: Partial<PartidaDeposito> | undefined): PartidaDeposito {
   const r = { mejoras: {}, horas: 0, rastros: [], libre: false, logros: {}, presentado: false, tutorial: false, sabe: {}, carteles: 'principio' as const, mapita: true, ...p, turnos: { ...p?.turnos }, cuentas: { ...SIN_CUENTAS(), ...p?.cuentas }, ajustes: sanear(p?.ajustes) };
+  // cambió cómo se usan los cajones y el carrito: los carteles de esas teclas vuelven a salir
+  if (!r.sabe.v2) { r.sabe = { ...r.sabe, v2: 1 }; for (const k of ['guardar', 'cargar', 'sacar', 'empujar', 'cerrar', 'soltar', 'cuaderno', 'elegir']) delete r.sabe[k]; }
   for (const h of Object.values(r.turnos)) h.nivel ??= h.dificil ? 2 : 1;
   return r;
 }
@@ -74,10 +79,15 @@ export class ModoDeposito {
   private andado = 0;
   private musicaSi = true;
   private flecha = new THREE.Group();
-  private manos: Suelta[] = [];
-  private enCarro: Suelta[] = [];
+  private manos = new Huecos<Suelta>(CUPO.brazos);
+  private enCarro = new Huecos<Suelta>(CUPO.carrito);
+  /** Lo último que se hizo en un cajón o en el carrito: E sigue con eso hasta que se haga otra cosa. */
+  private flujo: { en: Lugar | 'carrito'; modo: 'sacar' | 'guardar' } | null = null;
+  private plan: Plan = { a: null, p: null, l: null };
+  private minis: Mini[] = [];
   private olvidos: Olvido[] = [];
   private hallados: DefRastro[] = [];
+  /** Casillero elegido; -1 es la mano vacía. */
   private activa = 0;
   private fallos = 0;
   private pistas = 0;
@@ -159,11 +169,12 @@ export class ModoDeposito {
   private nivelDe(id: IdMejora) { return this.save.mejoras[id] ?? 0; }
   private get cupoManos() { return CUPO.brazos + CUPO.porBrazos * this.nivelDe('brazos'); }
   private get cupoCarro() { return CUPO.carrito + CUPO.porCarrito * this.nivelDe('carrito'); }
+  private get enMano(): Suelta | undefined { return this.manos.en(this.activa); }
 
   // ---------- armar la sala y el turno ----------
   private desmontar() {
     this.sala?.soltar(); for (const m of this.muebles) { m.grupo.removeFromParent(); m.soltar(); }
-    this.maniqui?.grupo.removeFromParent(); this.maniqui?.soltar(); this.maniqui = null; this.hub?.soltar(); this.hub = null;
+    this.maniqui?.grupo.removeFromParent(); this.maniqui?.soltar(); this.maniqui = null; this.hub?.soltar(); this.hub = null; for (const m of this.minis) m.soltar(); this.minis = [];
     this.carro?.removeFromParent(); this.sala = undefined; this.muebles = []; this.lugares = [];
   }
   private montar(def: DefSala, a?: Armado) {
@@ -186,11 +197,11 @@ export class ModoDeposito {
     this.muebles = def.muebles.map((m) => armarMueble(m, m.lugares.map((l) => { const i = k++; return { cupo: Math.max(1, a?.cupos[i] ?? 4), tam: this.tamPara(a ? [...a.puestas[i], ...a.sueltas.filter((p) => acepta(p, l))] : []) }; }), this.sala!.estilo));
     this.lugares = this.muebles.flatMap((m) => m.lugares);
     this.escena.add(...this.muebles.map((m) => m.grupo));
-    const muebles = this.muebles;
+    const muebles = this.muebles; for (const m of this.minis) m.soltar(); this.minis = [];
     this.trayendo = this.trayendo.then(() => Promise.all(muebles.map(async (m) => {
       if (!m.def.pedazo) return;
-      const g = await cargarPedazo(m.def.pedazo); if (this.muebles !== muebles) return;
-const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: number }; g.position.set(q.x, q.y, q.z); g.scale.setScalar(q.lado > 0.6 ? 1.25 : 0.9); m.grupo.add(g); this.sombras = true;
+      const mini = await cargarPedazo(m.def.pedazo), g = mini.grupo; if (this.muebles !== muebles) { mini.soltar(); return; }
+      const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: number }; g.position.set(q.x, q.y, q.z); g.scale.setScalar(q.lado > 0.6 ? 1.25 : 0.9); m.grupo.add(g); this.minis.push(mini); this.sombras = true;
     }))).then(() => {}).catch((e) => console.warn('Sin pedazos:', e));
     const q = def.maniqui, c = Math.abs(Math.cos(q.giro)), s = Math.abs(Math.sin(q.giro)), w = (0.66 * c + 0.48 * s) / 2, d = (0.66 * s + 0.48 * c) / 2;
     this.cajas = [...this.sala.cajas, ...this.muebles.map((m) => m.caja), this.hub!.caja, { x0: q.x - w, x1: q.x + w, z0: q.z - d, z1: q.z + d, alto: 1.77 }];
@@ -215,7 +226,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   private limpiar() {
     for (const p of [...this.piezas, ...this.fijas]) p.quitar();
     for (const o of this.olvidos) o.o.removeFromParent();
-    this.piezas = []; this.fijas = []; this.orden = []; this.lluvia = []; this.contadas.clear(); this.premiados.clear(); this.pendientes.clear(); this.manos = []; this.enCarro = []; this.olvidos = []; this.hallados = []; this.agenda = []; this.pistasDe.clear();
+    this.piezas = []; this.fijas = []; this.orden = []; this.lluvia = []; this.contadas.clear(); this.premiados.clear(); this.pendientes.clear(); this.manos = new Huecos(this.cupoManos); this.enCarro = new Huecos(this.cupoCarro); this.flujo = null; this.plan = { a: null, p: null, l: null }; this.olvidos = []; this.hallados = []; this.agenda = []; this.pistasDe.clear();
     this.activa = this.fallos = this.pistas = this.segundos = this.racha = this.rachaMax = this.puntos = this.resto = 0; this.seAcabo = this.usoCarro = false; this.cine = null; this.paso = null; this.blanco = null; this.examen = null; this.apretado = false; this.jug.carro = null;
   }
   private colocarInicio() {
@@ -272,7 +283,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   private empezarTutorial() { if (this.estado !== 'jugando') return; this.paso = 0; this.andado = 0; this.verPaso(); }
   private verPaso() {
     const k = this.paso; if (k === null) { this.hud.paso(null); return; }
-    const p = PASOS[k], act = this.manos[this.activa], l = act && this.destino(act);
+    const p = PASOS[k], act = this.enMano, l = act && this.destino(act);
     this.hud.paso({ n: k + 1, de: PASOS.length, titulo: p.titulo, texto: p.texto({ mueble: l ? l.mueble.def.cartel : '' }), teclas: p.teclas });
   }
   private terminarTutorial(texto: string) { this.paso = null; this.save.tutorial = true; this.d.guardar(); this.hud.paso(null); this.hud.aviso(texto, 'bien', 6); }
@@ -302,43 +313,43 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   private nombre(d: DatosPieza) { return this.lugares.some((l) => l.def.pide.lado && acepta(d, l.def)) ? conLado(d) : d.nombre; }
   private destino(p: Suelta) { return this.lugares.find((l) => !l.sellado && acepta(p.datos, l.def)); }
   private refrescar() {
-    this.activa = clamp(this.activa, 0, Math.max(0, this.manos.length - 1));
-    this.hud.carga(this.manos.map((p) => ({ id: p.datos.id, nombre: this.nombre(p.datos), latin: p.datos.latin })), this.activa, this.cupoManos, this.jug.carro ? { n: this.enCarro.length, cupo: this.cupoCarro } : null, !this.aj.nombreMano);
+    this.hud.carga(this.manos.lista.map((p) => p && { id: p.datos.id, nombre: this.nombre(p.datos), latin: p.datos.latin }), this.activa, !this.aj.nombreMano);
+    this.hud.carrito(this.enCarro.lista.map((p) => p && p.datos.id), !!this.jug.carro);
     const listos = [...this.pendientes].filter((l) => (this.aj.revisa === 'final' ? !l.abierto && !this.faltanEn(l) : l.sellado)).length;
     this.hud.avance(this.piezas.filter((p) => p.donde === 'lugar').length, this.piezas.length, listos, this.pendientes.size);
     this.hud.muebles(this.faltantes());
   }
   /** Saca la pieza de donde esté, sin moverla. */
   private desligar(p: Suelta) {
-    this.manos = this.manos.filter((x) => x !== p); this.enCarro = this.enCarro.filter((x) => x !== p);
+    this.manos.sacar(p); this.enCarro.sacar(p);
     p.lugar = null; p.hueco = -1; p.nodo.visible = true; p.cerca(false); p.resaltar(false); this.orden = this.orden.filter((x) => x !== p);
   }
   private aManos(p: Suelta): boolean {
-    if (this.manos.length >= this.cupoManos) { this.hud.aviso('No te entra nada más en los brazos.', 'mal', 2); this.d.son.error(); return false; }
-    this.desligar(p); p.donde = 'manos'; p.cerca(true); this.manos.push(p); this.activa = this.manos.length - 1;
+    if (this.manos.lleno) { this.hud.aviso('No te entra nada más en los brazos.', 'mal', 2); this.d.son.error(); return false; }
+    this.desligar(p); p.donde = 'manos'; p.cerca(true); this.activa = this.manos.poner(p, this.activa);
     const s = this.sitioMano(this.activa, true); p.irA(this.manosG, s.p, s.q, s.s, 0.24, 0.12);
     this.d.son.agarrar(p.material); this.jug.golpe(0.5); this.sombras = true; this.refrescar(); this.hizo('agarrar'); return true;
   }
   private aCarro(p: Suelta): boolean {
-    if (this.enCarro.length >= this.cupoCarro) { this.hud.aviso('El carrito está lleno.', 'mal', 2); this.d.son.error(); return false; }
-    this.desligar(p); p.donde = 'carrito'; this.enCarro.push(p);
-    const s = this.sitioCarro(this.enCarro.length - 1, p); 
+    if (this.enCarro.lleno) { this.hud.aviso('El carrito está lleno.', 'mal', 2); this.d.son.error(); return false; }
+    const i = this.manos.de(p); this.desligar(p); p.donde = 'carrito';
+    const s = this.sitioCarro(this.enCarro.poner(p), p); if (i >= 0) this.activa = this.manos.proximo(i);
     p.irA(this.carro!, s.p, s.q, s.s, 0.3, 0.22, () => { this.d.son.soltarMesa(p.material, 0.5); this.sombras = true; });
     this.d.son.agarrar(p.material); this.refrescar(); this.hizo('cargar'); return true;
   }
   private guardarEn(p: Suelta, l: Lugar): boolean {
     const usados = new Set([...this.fijas, ...this.piezas].filter((x) => x.lugar === l).map((x) => x.hueco)); let h = 0; while (usados.has(h)) h++;
     if (h >= l.cupo) { this.hud.aviso('Acá no entra nada más.', 'mal', 2); this.d.son.error(); l.sacudir('mal'); return false; }
-    const i = this.activa; this.desligar(p); p.donde = 'lugar'; p.lugar = l; p.hueco = h; this.orden.push(p);
+    const i = this.manos.de(p); this.desligar(p); p.donde = 'lugar'; p.lugar = l; p.hueco = h; this.orden.push(p);
     const s = l.hueco(h);
     p.irA(l.nodo, new THREE.Vector3(s.x, s.y, s.z), giroY(s.giro), ESCALA, 0.26, 0.16, () => { this.d.son.encastrar(p.material); l.sacudir('bien'); this.jug.golpe(0.35); this.sombras = true; });
     // sigue con otra igual, si queda
-    const otra = this.manos.findIndex((x) => x.datos.id === p.datos.id); this.activa = otra >= 0 ? otra : Math.min(i, this.manos.length - 1);
+    const otra = this.manos.lista.findIndex((x) => x?.datos.id === p.datos.id); this.activa = otra >= 0 ? otra : this.manos.proximo(i);
     this.refrescar(); this.hizo('guardar'); return true;
   }
   private dejar() {
-    const p = this.manos[this.activa]; if (!p) return;
-    const r = this.ray.ray, q = new THREE.Vector3(); let mejor = 2.3, y = 0;
+    const p = this.enMano; if (!p) return;
+    const i = this.activa, r = this.ray.ray, q = new THREE.Vector3(); let mejor = 2.3, y = 0;
     for (const a of this.def.apoyos) {
       const t = (a.alto - r.origin.y) / r.direction.y; if (!(t > 0.3 && t < mejor)) continue;
       r.at(t, q); if (Math.abs(q.x - a.x) < a.w / 2 - 0.05 && Math.abs(q.z - a.z) < a.d / 2 - 0.05) { mejor = t; y = a.alto; }
@@ -346,7 +357,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     r.at(mejor, q);
     if (y === 0) { const f = this.jug.frente, l = r.direction.y < -0.1 ? clamp((-r.origin.y / r.direction.y) * Math.hypot(r.direction.x, r.direction.z), 0.6, 1.8) : 1.1; q.set(this.jug.p.x + f.x * l, 0, this.jug.p.z + f.z * l); }
     if (y === 0 && [...this.cajas, this.carroCaja].some((c) => q.x > c.x0 - 0.1 && q.x < c.x1 + 0.1 && q.z > c.z0 - 0.1 && q.z < c.z1 + 0.1)) q.set(this.jug.p.x, 0, this.jug.p.z);
-    q.y = y; this.tirar(p, q, 0.3); this.refrescar(); this.hizo('soltar');
+    q.y = y; this.tirar(p, q, 0.3); this.activa = this.manos.proximo(i); this.flujo = null; this.refrescar(); this.hizo('soltar');
   }
   private tirar(p: Suelta, q: THREE.Vector3, arco: number) {
     this.desligar(p); p.donde = 'sala';
@@ -354,6 +365,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   }
   private abrir(l: Lugar) { l.abrir(); this.verDentro(l, true); this.sonarMueble(l, true); this.sombras = true; this.hizo('abrir'); }
   private cerrar(l: Lugar) {
+    if (this.flujo?.en === l) this.flujo = null;
     l.cerrar(); this.sonarMueble(l, false); this.sombras = true; this.refrescar(); this.luego(0.7, () => { if (!l.abierto) this.verDentro(l, false); });
     const dentro = this.piezas.filter((p) => p.lugar === l);
     if (this.aj.revisa === 'final') { if (!this.faltanEn(l)) this.regalar(l); this.anotar(); } else if (dentro.length) this.luego(0.42, () => this.revisar(l));
@@ -439,7 +451,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   }
   private pista() {
     if (this.aj.pistas === 'no') { this.hud.aviso('En esta partida no hay pistas.', 'pista', 3); return; }
-    const p = this.examen?.p ?? this.manos[this.activa] ?? (this.blanco?.que === 'pieza' ? this.blanco.p : undefined);
+    const p = this.examen?.p ?? this.enMano ?? (this.blanco?.que === 'pieza' ? this.blanco.p : undefined);
     if (!p) { this.hud.aviso('Agarrá o mirá una pieza y pedí la pista de nuevo.', 'pista', 3); return; }
     const id = p.datos.id, k = this.pistasDe.get(id) ?? 0, n = this.aj.nombreMano ? p.datos.nombre : 'Esta';
     this.pistasDe.set(id, k + 1); if (k < 3) this.cobrarPista(); this.d.son.pista();
@@ -450,54 +462,71 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   private usarCarro() {
     if (this.jug.carro) { this.jug.carro = null; this.d.son.ruedas(0); this.cajaCarro(); this.d.son.soltarMesa('hueso', 0.7); this.sombras = true; }
     else { const g = this.carro!, a = Math.atan2(this.jug.p.x - g.position.x, this.jug.p.z - g.position.z); g.rotation.y = a; this.jug.carro = { grupo: g, yaw: a, v: 0 }; this.usoCarro = true; this.jug.yaw = Math.round((this.jug.yaw - a) / (Math.PI * 2)) * Math.PI * 2 + a; this.d.son.cajonDesliza(true); this.hizo('empujar'); }
-    this.refrescar();
+    this.flujo = null; this.refrescar();
   }
   private leer(o: Olvido) {
     this.olvidos = this.olvidos.filter((x) => x !== o); this.hallados.push(o.def); o.o.removeFromParent(); this.sombras = true;
     this.d.son.papel(); this.soltarMouse(); this.hud.rastro(o.def);
   }
-  /** E o clic sobre lo que se está mirando. Devuelve qué hizo, para poder repetirlo si sigue apretado. */
+  /** Lo que se puede sacar de donde se mira: lo que está justo ahí o, si no, lo más cercano al punto. */
+  private sacable(en: Lugar | 'carrito'): Suelta | null {
+    const b = this.blanco; if (b?.que === 'pieza') return b.p;
+    const r = this.ray.ray, q = new THREE.Vector3(); let mejor: Suelta | null = null;
+    // si se viene sacando de ahí, alcanza con no haber dejado de mirarlo
+    let d = this.flujo?.modo === 'sacar' && this.flujo.en === en ? (en === 'carrito' ? 9 : 0.6) : en === 'carrito' ? 0.4 : 0.3;
+    for (const p of en === 'carrito' ? this.enCarro.todas : this.piezas) {
+      if (p.viajando || (en !== 'carrito' && p.lugar !== en)) continue;
+      const k = r.distanceToPoint(p.nodo.getWorldPosition(q)); if (k < d) { d = k; mejor = p; }
+    }
+    return mejor;
+  }
+  /** Decide qué haría E con lo que se mira. Los carteles y la tecla usan lo mismo. */
+  private planear(): Plan {
+    const b = this.blanco, dentro = b?.que === 'pieza' ? b.p : null, l = b?.que === 'lugar' ? b.l : dentro?.lugar ?? null, carrito = b?.que === 'carrito' || dentro?.donde === 'carrito';
+    const en = l ?? (carrito ? 'carrito' : null), empuja = !!this.jug.carro, mano = !!this.enMano;
+    if (this.flujo?.modo === 'guardar' && this.flujo.en !== en) this.flujo = null;
+    if (b && !en && b.que !== 'pieza') return { a: null, p: null, l: null };
+    const p = l && !l.abierto ? null : en ? this.sacable(en) : dentro, cabe = !this.manos.lleno || (empuja && !carrito && !this.enCarro.lleno);
+    const a = queHace({
+      mira: l ? 'lugar' : carrito ? 'carrito' : b ? 'suelta' : 'nada', mano, cabe, empuja, lugar: l ? (l.sellado ? 'sellado' : l.abierto ? 'abierto' : 'cerrado') : undefined,
+      hay: !!p, entra: l ? this.faltanEn(l) > 0 : !this.enCarro.lleno, venia: this.flujo && this.flujo.en === en ? this.flujo.modo : null,
+    });
+    return { a, p, l };
+  }
+  /** Con el carrito va directo ahí; si no, o si está lleno, a los brazos. */
+  private tomar(p: Suelta) { return this.jug.carro && p.donde !== 'carrito' && !this.enCarro.lleno ? this.aCarro(p) : this.aManos(p); }
+  private sacarDe(p: Suelta) { const en = p.lugar ?? 'carrito'; if (!this.tomar(p)) return false; this.flujo = { en, modo: 'sacar' }; this.hizo('sacar'); return true; }
+  /** E o clic. Devuelve qué hizo, para poder repetirlo si sigue apretado. */
   private actuar(repite: boolean): string | null {
-    const b = this.blanco, act = this.manos[this.activa], sigue = (g: string) => !repite || this.gesto === g;
-    if (!b) {
-      if (repite || this.con !== 'e') return null;
-      // E sin apuntar a nada: suelta lo que se lleva, o el carrito
-      if (act) { this.dejar(); return 'soltar'; }
-      if (this.jug.carro) this.usarCarro();
-      return null;
-    }
-    if (b.que === 'pieza' && b.p.donde !== 'carrito') {
-      const p = b.p, l = p.lugar;
-      if (l && act) return this.meter(act, l, repite);
-      return sigue('agarrar') && (this.jug.carro ? this.aCarro(p) : this.aManos(p)) ? 'agarrar' : null;
-    }
-    if (b.que === 'lugar') {
-      if (b.l.sellado) { if (!repite) this.d.son.hover(); return null; }
-      if (!b.l.abierto) { if (repite) return null; this.abrir(b.l); return 'abrir'; }
-      if (act) return this.meter(act, b.l, repite);
-      if (repite) return null;
-      this.cerrar(b.l); return 'cerrar';
-    }
-    if (b.que === 'carrito' || b.que === 'pieza') {
-      if (act) return sigue('cargar') && this.aCarro(act) ? 'cargar' : null;
-      if (repite && this.gesto !== 'agarrar') return null;
-      if (b.que === 'pieza' && !this.jug.carro) return this.aManos(b.p) ? 'agarrar' : null;
-      if (!repite) this.usarCarro();
-      return null;
+    const b = this.blanco, { a, p, l } = this.plan, act = this.enMano, sigue = (g: string) => !repite || this.gesto === g;
+    if (b && ['maniqui', 'rastro', 'hub', 'planilla', 'puerta', 'perdidos'].includes(b.que)) { if (!repite) this.usar(b); return null; }
+    switch (a) {
+      case 'agarrar': if (!sigue('agarrar') || !this.tomar(p!)) return null; this.flujo = null; return 'agarrar';
+      case 'sacar': return sigue('sacar') && this.sacarDe(p!) ? 'sacar' : null;
+      case 'guardar': { const g = 'guardar ' + act!.datos.id; return sigue(g) && this.poner(act!, l!) ? g : null; }
+      case 'cargar': return sigue('cargar') && this.poner(act!, 'carrito') ? 'cargar' : null;
     }
     if (repite) return null;
+    // sin apuntar a nada solo suelta la E: un clic al aire no tira lo que se lleva
+    if (!b && this.con !== 'e') return null;
+    if (a === 'soltar') this.dejar();
+    else if (a === 'abrir') this.abrir(l!);
+    else if (a === 'cerrar') this.cerrar(l!);
+    else if (a === 'empujar' || a === 'estacionar') this.usarCarro();
+    else if (a === 'lleno') { this.d.son.error(); this.hud.aviso(act && !l && b?.que !== 'pieza' ? 'El carrito está lleno.' : 'No te entra nada más en los brazos.', 'mal', 2); }
+    else if (l?.sellado) this.d.son.hover();
+    return a;
+  }
+  private poner(p: Suelta, en: Lugar | 'carrito') {
+    if (!(en === 'carrito' ? this.aCarro(p) : this.guardarEn(p, en))) return false;
+    this.flujo = { en, modo: 'guardar' }; return true;
+  }
+  private usar(b: Blanco) {
     if (b.que === 'maniqui') this.abrirCuaderno(b.id);
     else if (b.que === 'rastro') this.leer(b.r);
     else if (b.que === 'hub') this.usarHub(b.q);
     else if (b.que === 'planilla' || b.que === 'puerta') this.firmar();
     else if (b.que === 'perdidos') this.hud.aviso(this.hallados.length ? `Objetos perdidos: ${this.hallados.map((r) => minuscula(r.titulo)).join(', ')}.` : 'La caja de objetos perdidos está vacía.', 'pista', 4);
-    return null;
-  }
-  /** Guarda en un lugar abierto; si ya no entra nada, lo cierra. */
-  private meter(p: Suelta, l: Lugar, repite: boolean): string | null {
-    const g = 'guardar ' + p.datos.id;
-    if (!this.faltanEn(l)) { if (repite) return null; this.cerrar(l); return 'cerrar'; }
-    return (!repite || this.gesto === g) && this.guardarEn(p, l) ? g : null;
   }
   /** F: cerrar con las manos ocupadas, o tomar y dejar el carrito. */
   private segunda() {
@@ -505,20 +534,23 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     if (l) { if (l.sellado) return; if (l.abierto) this.cerrar(l); else this.abrir(l); }
     else if (this.jug.carro || b?.que === 'carrito' || (b?.que === 'pieza' && b.p.donde === 'carrito')) this.usarCarro();
   }
+  /** Q: deja lo de la mano donde se mira. En un cajón abierto o en el carrito, adentro; si no, en el piso o la mesa. */
+  private soltarAca() {
+    const p = this.enMano, b = this.blanco, d = b?.que === 'pieza' ? b.p : null, l = b?.que === 'lugar' ? b.l : d?.lugar ?? null; if (!p) return;
+    if (l?.abierto) this.poner(p, l); else if (b?.que === 'carrito' || d?.donde === 'carrito') this.poner(p, 'carrito'); else this.dejar();
+  }
+  /** R: saca aunque se tenga algo en la mano. Empujando el carrito, y sin mirar otra cosa, saca de ahí. */
+  private sacar() {
+    const b = this.blanco, d = b?.que === 'pieza' ? b.p : null, l = b?.que === 'lugar' ? b.l : d?.lugar ?? null, carro = b?.que === 'carrito' || d?.donde === 'carrito' || (!b && this.jug.carro);
+    const p = l ? (l.abierto ? this.sacable(l) : null) : carro ? this.sacable('carrito') ?? this.enCarro.todas.at(-1) : null; if (!p) return;
+    const en = l ?? 'carrito'; if (this.aManos(p)) { this.flujo = { en, modo: 'sacar' }; this.hizo('sacar'); }
+  }
   private usarHub(q: CosaHub) {
-    if (q === 'cuaderno') this.abrirCuaderno(undefined, true);
-    else if (q === 'pizarron') this.abrirMapa();
+    if (q === 'pizarron') this.abrirMapa();
     else if (q === 'logros') { this.soltarMouse(); this.d.son.papel(); this.hud.logros(); }
     else { this.musicaSi = !this.musicaSi; this.d.son.musica(this.musicaSi); this.d.son.encastrar('hueso'); this.hud.aviso(this.musicaSi ? 'Radio prendida.' : 'Radio apagada.', 'pista', 2); }
   }
   private abrirMapa() { const j = this.jug.p; this.soltarMouse(); this.d.son.papel(); this.hud.plano(this.faltantes(), { x: j.x, z: j.z, yaw: this.jug.yaw }); this.hizo('mapa'); }
-  private sacar() {
-    const b = this.blanco; if (b?.que === 'pieza' && b.p.donde !== 'sala') this.aManos(b.p); else if (b?.que === 'carrito') this.deCarro();
-  }
-  /** La pieza del carrito que se está mirando o, si no, la última que se cargó. */
-  private deCarro(): boolean {
-    const b = this.blanco, p = b?.que === 'pieza' && b.p.donde === 'carrito' ? b.p : this.enCarro[this.enCarro.length - 1]; return !!p && this.aManos(p);
-  }
 
   // ---------- dónde se apoya lo que se lleva ----------
   private sitioMano(i: number, activa: boolean) {
@@ -527,8 +559,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     return { p: new THREE.Vector3(-0.1 + (i % 4) * 0.07, -0.95, -0.8), q: new THREE.Quaternion(), s: ESCALA * 0.5 };
   }
   private sitioCarro(i: number, p: Suelta) {
-    const porBandeja = Math.ceil(this.cupoCarro / 2), alta = i < porBandeja, j = alta ? i : i - porBandeja, cols = 3, filas = 4, capa = Math.floor(j / (cols * filas)), k = j % (cols * filas), s = Math.min(1, 0.36 / Math.max(p.tam.x, p.tam.z));
-    return { p: new THREE.Vector3(((k % cols) - 1) * 0.175, (alta ? 0.795 : 0.335) + capa * 0.12 + Math.floor(k / cols) % 2 * 0.004, 0.3 - Math.floor(k / cols) * 0.2), q: giroY(0.25 * ((k % 3) - 1)), s: ESCALA * s };
+    const c = celdaCarro(i, this.enCarro.cupo), e = entraEn(p.tam, c); return { p: new THREE.Vector3(c.x, c.y, c.z), q: giroY(e.giro), s: ESCALA * e.s };
   }
 
   // ---------- mirar ----------
@@ -538,8 +569,9 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     const probar = (d: number, b: () => Blanco) => { if (d < t) { t = d; mejor = b(); } };
     const L = this.ray.intersectObjects(this.lugares.flatMap((l) => (l.mueble.grupo.position.distanceTo(this.jug.p) < 5 ? l.blancos : [])), false)[0];
     if (L) probar(L.distance, () => ({ que: 'lugar', l: L.object.userData.lugar as Lugar }));
-    if (this.carro) { const h = this.ray.intersectObject(this.carro, true).find((x) => !x.object.userData.pieza && !this.enCarro.some((p) => p.nodo === x.object.parent)); if (h) probar(h.distance, () => ({ que: 'carrito' })); }
+    if (this.carro) { const h = this.ray.intersectObject(this.carro, true).find((x) => !x.object.userData.pieza && !this.enCarro.todas.some((p) => p.nodo === x.object.parent)); if (h) probar(h.distance, () => ({ que: 'carrito' })); }
     for (const [que, o] of [['planilla', this.sala!.planilla], ['puerta', this.sala!.puerta], ['perdidos', this.sala!.perdidos]] as const) { const h = this.ray.intersectObject(o, true)[0]; if (h) probar(h.distance, () => ({ que })); }
+    for (const m of this.minis) { const h = m.apuntar(this.ray); if (h) probar(h.d, () => ({ que: 'maniqui', id: h.id, mini: m })); }
     if (this.maniqui && this.maniqui.grupo.position.distanceTo(this.jug.p) < 4) { const h = this.maniqui.apuntar(this.ray); if (h) probar(h.d, () => ({ que: 'maniqui', id: h.id })); }
     { const h = this.hub?.apuntar(this.ray); if (h) probar(h.d, () => ({ que: 'hub', q: h.que })); }
     const q = new THREE.Vector3();
@@ -552,47 +584,52 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
       const d = p.alcance(r, 0.018 + 0.012 * w.distanceTo(r.origin)); if (d < tp) { tp = d; cerca = p; }
     }
     // el fondo de un cajón o de una heladera queda lejos del frente, así que ahí se da más margen
-    const b = mejor as Blanco | null, dentro = b?.que === 'lugar' && cerca && (cerca as Suelta).lugar === b.l;
+    const b = mejor as Blanco | null, dentro = cerca && ((b?.que === 'lugar' && (cerca as Suelta).lugar === b.l) || (b?.que === 'carrito' && (cerca as Suelta).donde === 'carrito'));
     if (cerca && tp < ALCANCE && tp < t + (dentro ? 0.9 : 0.28)) return { que: 'pieza', p: cerca };
     return mejor;
   }
   private resaltada: Suelta | null = null;
   private mirado: Lugar | null = null;
   private guiar() {
-    this.hud.libre(this.enJuego && this.tuvoMouse && !this.atrapado && !this.arrastra);
-    const juega = this.enJuego && !this.examen; this.blanco = juega ? this.buscar() : null;
-    const b = this.blanco, p = b?.que === 'pieza' ? b.p : null, l = b?.que === 'lugar' ? b.l : p?.lugar ?? null, act = this.manos[this.activa];
-    if (p !== this.resaltada) { this.resaltada?.resaltar(false); this.resaltada = p; if (p) this.d.son.hover(); }
-    p?.resaltar(!(act && p.donde !== 'sala'));
-    this.maniqui?.resaltar(b?.que === 'maniqui' ? b.id : null); this.hub?.resaltar(b?.que === 'hub' ? b.q : null);
+    if (this.atrapado || !this.enJuego) this.sueltoEn = this.hora;
+    this.hud.libre(this.enJuego && this.tuvoMouse && !this.atrapado && !this.arrastra && this.hora - this.sueltoEn > 1.6);
+    const juega = this.enJuego && !this.examen; this.blanco = juega ? this.buscar() : null; this.plan = juega ? this.planear() : { a: null, p: null, l: null };
+    const b = this.blanco, { a, p } = this.plan, act = this.enMano, l = b?.que === 'lugar' ? b.l : b?.que === 'pieza' ? b.p.lugar : null, carrito = b?.que === 'carrito' || (b?.que === 'pieza' && b.p.donde === 'carrito');
+    // se marca justo lo que se va a agarrar
+    const marca = a === 'agarrar' || a === 'sacar' ? p : null;
+    if (marca !== this.resaltada) { this.resaltada?.resaltar(false); this.resaltada = marca; if (marca) this.d.son.hover(); } marca?.resaltar(true);
+    const mini = b?.que === 'maniqui' ? b.mini : undefined; this.maniqui?.resaltar(b?.que === 'maniqui' && !mini ? b.id : null); for (const m of this.minis) m.resaltar(m === mini && b?.que === 'maniqui' ? b.id : null);
+    this.hub?.resaltar(b?.que === 'hub' ? b.q : null);
     if (l !== this.mirado) { this.mirado?.mirar(false); this.mirado = l; l?.mirar(true); }
-    this.apuntarFlecha(act);
+    this.apuntarFlecha(act); this.hud.verCarrito(juega && (!!this.jug.carro || carrito));
     if (!juega) { if (this.estado === 'jugando') { this.hud.mira('nada', null); this.hud.teclas(this.examen ? this.filtrar([['girar', 'Mouse', 'girar'], ['pista', 'H', 'pista']]) : []); } return; }
     let tipo: TipoMira = 'nada', n: string | null = null, latin = ''; const T: [string, string, string][] = [];
+    const quien = (q: Suelta | null, ve: boolean) => (q && ve ? minuscula(this.nombre(q.datos)) : 'esta pieza'), enCarro = `${this.enCarro.cuantas} de ${this.enCarro.cupo}`;
     if (l) {
-      const f = this.faltanEn(l), cuenta = l.abierto || this.nivelDe('lector') || l.mueble.def.tipo !== 'cajonera';
-      n = l.def.rotulo + (l.sellado ? ', completo' : cuenta ? ` (${l.cupo - f} de ${l.cupo})` : '');
-      if (l.sellado) { /* no se abre más */ } else if (!l.abierto) { tipo = 'abrir'; T.push(['abrir', 'E', 'abrir']); }
-      else if (act) {
-        if (f) { tipo = 'guardar'; T.push(['guardar', 'E', 'guardar'], ['cerrarF', 'F', 'cerrar']); } else { tipo = 'cerrar'; T.push(['cerrar', 'E', 'cerrar']); }
-        if (p) T.push(['sacar', 'R', 'sacar']);
-      } else if (p) { tipo = 'agarrar'; n = this.aj.nombreMirada ? this.nombre(p.datos) : n; T.push(['agarrar', 'E', 'sacar'], ['cerrarF', 'F', 'cerrar']); } else { tipo = 'cerrar'; T.push(['cerrar', 'E', 'cerrar']); }
-    } else if (b?.que === 'carrito' || p?.donde === 'carrito') {
-      n = p && !act && this.aj.nombreMirada ? this.nombre(p.datos) : `Carrito (${this.enCarro.length} de ${this.cupoCarro})`;
-      if (act) { tipo = 'guardar'; T.push(['cargar', 'E', 'cargar'], ['empujar', 'F', this.jug.carro ? 'soltar el carrito' : 'empujar']); if (this.enCarro.length) T.push(['sacar', 'R', 'sacar']); }
-      else if (p && !this.jug.carro) { tipo = 'agarrar'; T.push(['agarrar', 'E', 'agarrar'], ['empujar', 'F', 'empujar']); }
-      else { tipo = 'usar'; T.push(['empujar', 'E', this.jug.carro ? 'soltar el carrito' : 'empujar']); }
-    } else if (p) {
-      const lleno = this.jug.carro ? this.enCarro.length >= this.cupoCarro : this.manos.length >= this.cupoManos;
-      if (this.aj.nombreMirada) { n = this.nombre(p.datos); latin = p.datos.latin; }
-      tipo = lleno ? 'lleno' : 'agarrar'; T.push(['agarrar', 'E', this.jug.carro ? 'al carrito' : 'agarrar'], ['cerca', 'Clic derecho', 'mirar de cerca']);
+      const f = this.faltanEn(l), cuenta = l.abierto || this.nivelDe('lector') || l.mueble.def.tipo !== 'cajonera', donde = `${l.def.rotulo}${l.sellado ? ', completo' : cuenta ? ` (${l.cupo - f} de ${l.cupo})` : ''}`;
+      n = a === 'sacar' ? `Sacar ${quien(p, this.aj.nombreMirada)}` : a === 'guardar' ? `Guardar en ${donde}` : a === 'cerrar' ? `Cerrar ${donde}` : donde;
+      if (a === 'abrir') { tipo = 'abrir'; T.push(['abrir', 'E', 'abrir']); }
+      else if (a === 'guardar') { tipo = 'guardar'; T.push(['guardar', 'E', 'guardar'], ['cerrarF', 'F', 'cerrar']); if (p) T.push(['sacar', 'R', 'sacar']); }
+      else if (a === 'sacar') { tipo = 'sacar'; T.push(['sacar', 'E', 'sacar'], ['cerrarF', 'F', 'cerrar']); if (act && f) T.push(['guardar', 'Q', 'guardar acá']); }
+      else if (a === 'cerrar') { tipo = 'cerrar'; T.push(['cerrar', 'E', 'cerrar']); if (act && f) T.push(['guardar', 'Q', 'guardar acá']); if (p) T.push(['sacar', 'R', 'sacar']); }
+      else if (a === 'lleno') tipo = 'lleno';
+    } else if (carrito) {
+      const F: [string, string, string] = ['empujar', 'F', this.jug.carro ? 'dejar el carrito' : 'empujar'];
+      n = a === 'sacar' ? `Sacar ${quien(p, this.aj.nombreMirada)} del carrito` : a === 'cargar' ? `Poner en el carrito (${enCarro})` : a === 'empujar' ? `Empujar el carrito (${enCarro})` : a === 'estacionar' ? 'Dejar el carrito acá' : `Carrito (${enCarro})`;
+      if (a === 'cargar') { tipo = 'guardar'; T.push(['cargar', 'E', 'al carrito'], F); if (p) T.push(['sacar', 'R', 'sacar']); }
+      else if (a === 'sacar') { tipo = 'sacar'; T.push(['sacar', 'E', 'sacar'], F); if (act && !this.enCarro.lleno) T.push(['cargar', 'Q', 'al carrito']); }
+      else if (a === 'lleno') { tipo = 'lleno'; if (p && !this.manos.lleno) T.push(['sacar', 'R', 'sacar']); T.push(F); }
+      else { tipo = 'usar'; T.push(['empujar', 'E', F[2]]); }
+    } else if (b?.que === 'pieza') {
+      if (this.aj.nombreMirada) { n = this.nombre(b.p.datos); latin = b.p.datos.latin; }
+      tipo = a === 'lleno' ? 'lleno' : 'agarrar'; T.push(['agarrar', 'E', this.jug.carro && !this.enCarro.lleno ? 'al carrito' : 'agarrar'], ['cerca', 'Clic derecho', 'mirar de cerca']);
     } else if (b?.que === 'rastro') { tipo = 'usar'; n = b.r.def.titulo; T.push(['leer', 'E', 'mirar']); }
     else if (b?.que === 'planilla' || b?.que === 'puerta') { tipo = 'usar'; n = b.que === 'puerta' ? 'Terminar el turno' : 'Planilla: firmar y terminar'; }
     else if (b?.que === 'perdidos') { tipo = 'usar'; n = 'Objetos perdidos'; }
     else if (b?.que === 'maniqui') { const d = PIEZA.get(b.id)!; tipo = 'usar'; n = conLado(d); latin = d.latin; T.push(['ficha', 'E', 'ver la ficha']); }
-    else if (b?.que === 'hub') { tipo = 'usar'; n = b.q === 'cuaderno' ? this.cartelCuaderno(act) : { pizarron: 'Mapa de la sala', radio: this.musicaSi ? 'Apagar la radio' : 'Prender la radio', logros: 'Tus logros' }[b.q]; }
-    if (!b && act) { T.push(['soltar', 'Q', 'soltar']); if (this.manos.length > 1) T.push(['elegir', 'Rueda', 'elegir']); }
-    else if (!b && this.jug.carro) T.push(['empujar', 'E', 'soltar el carrito']);
+    else if (b?.que === 'hub') { tipo = 'usar'; n = { pizarron: 'Mapa de la sala', radio: this.musicaSi ? 'Apagar la radio' : 'Prender la radio', logros: 'Tus logros' }[b.q]; }
+    if (!b && act) { T.push(['soltar', 'Q', 'soltar']); if (this.manos.cuantas > 1) T.push(['elegir', 'Rueda', 'elegir']); }
+    else if (!b && this.jug.carro) { T.push(['empujar', 'E', 'dejar el carrito']); if (this.enCarro.cuantas) T.push(['sacar', 'R', 'sacar algo']); }
     this.hud.mira(tipo, n, latin); this.hud.teclas(this.filtrar(T));
   }
   /** Los carteles de teclas salen solo hasta que se aprenden, salvo que se pidan siempre. */
@@ -600,17 +637,13 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     const c = this.save.carteles; if (c === 'nunca') return [];
     return T.filter(([k]) => c === 'siempre' || (this.save.sabe[k === 'cerrarF' ? 'cerrar' : k] ?? 0) < ALLA).map(([, tecla, texto]) => ({ tecla, texto }));
   }
-  private cartelCuaderno(act?: Suelta) {
-    if (!act) return 'Tu cuaderno';
-    return this.aj.nombreMano || this.aj.pistas === 'libres' ? 'Cuaderno: buscar esta pieza' : this.puedeBuscar ? 'Cuaderno: buscar esta pieza (cuenta como pista)' : 'Tu cuaderno';
-  }
-  private get puedeBuscar() { return this.aj.nombreMano || this.aj.pistas === 'libres' || (this.aj.pistas === 'cuestan' && this.nivelJuego < 3); }
-  /** Con una pieza a la vista se abre en su página, si se le puede ver el nombre. En el escritorio también se puede buscar a cambio de una pista. */
-  private abrirCuaderno(id?: string, enEscritorio = false) {
-    const act = this.manos[this.activa];
-    if (!id && enEscritorio && act && this.puedeBuscar) { id = act.datos.id; if (!this.aj.nombreMano) this.cobrarPista(); }
-    if (!id && !enEscritorio) { const p = this.blanco?.que === 'pieza' ? this.blanco.p : null; id = p && this.aj.nombreMirada ? p.datos.id : act && this.aj.nombreMano ? act.datos.id : undefined; }
-    this.soltarMouse(); this.d.son.papel(); this.hud.cuaderno(id); this.hizo('cuaderno');
+  private get puedeBuscar() { return this.aj.pistas === 'libres' || (this.aj.pistas === 'cuestan' && this.nivelJuego < 3); }
+  /** Con una pieza a la vista se abre en su página, si se le puede ver el nombre. Si no, se la puede buscar a cambio de una pista. */
+  private abrirCuaderno(id?: string) {
+    const act = this.enMano, p = this.blanco?.que === 'pieza' ? this.blanco.p : null;
+    id ??= p && this.aj.nombreMirada ? p.datos.id : act && this.aj.nombreMano ? act.datos.id : undefined;
+    const buscar = !id && act && this.puedeBuscar ? { cuesta: this.aj.pistas === 'cuestan', cual: () => { this.cobrarPista(); return act.datos.id; } } : undefined;
+    this.soltarMouse(); this.d.son.papel(); this.hud.cuaderno(id, buscar); this.hizo('cuaderno');
   }
 
   // ---------- la flecha de ayuda ----------
@@ -629,7 +662,7 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
     this.flecha.position.copy(c); this.flecha.position.y += 0.1 + Math.abs(Math.sin(this.hora * 3.4)) * 0.07;
   }
   private examinar() {
-    const b = this.blanco, p = b?.que === 'pieza' ? b.p : this.manos[this.activa]; if (!p || p.viajando || this.examen) return;
+    const b = this.blanco, p = b?.que === 'pieza' ? b.p : this.enMano; if (!p || p.viajando || this.examen) return;
     this.examen = { p, de: p.donde, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(1.15, 0, 0)) };
     const w = p.nodo.getWorldPosition(new THREE.Vector3()), q = p.nodo.getWorldQuaternion(new THREE.Quaternion());
     p.nodo.userData.vuelve = { padre: p.nodo.parent, p: p.nodo.position.clone(), q: p.nodo.quaternion.clone(), s: p.nodo.scale.x, w, qw: q };
@@ -645,14 +678,20 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
   }
 
   // ---------- entrada ----------
-  private atrapar() { try { void Promise.resolve(this.d.lienzo.requestPointerLock()).catch(() => {}); } catch { /* sin captura se mira arrastrando */ } }
+  /** Pide el mouse. Después de un Esc el navegador lo niega por un segundo: se insiste un rato, mientras el gesto todavía cuenta. */
+  private atrapar(veces = 7) {
+    const otra = () => { if (veces > 0) setTimeout(() => { if (this.vivo && !this.atrapado && this.tuvoMouse && this.enJuego) this.atrapar(veces - 1); }, 260); };
+    try { void Promise.resolve(this.d.lienzo.requestPointerLock()).catch(otra); } catch { /* sin captura se mira arrastrando */ }
+  }
+  private sueltoEn = 0;
   private soltarMouse() { this.apretado = false; this.jug.teclas.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
   private escuchar() {
     const l = this.d.lienzo;
     addEventListener('resize', () => { if (this.vivo) this.tamano(); });
     document.addEventListener('pointerlockchange', () => {
       const si = document.pointerLockElement === l, tenia = this.atrapado; this.atrapado = si; if (si) this.tuvoMouse = true;
-      if (this.vivo && tenia && !si && this.enJuego) { this.dejarExamen(); this.jug.teclas.clear(); this.apretado = false; }
+      // el navegador se queda con el Esc que suelta el mouse: si nadie más lo soltó, es que se pidió el menú
+      if (this.vivo && tenia && !si && this.enJuego) { this.dejarExamen(); this.jug.teclas.clear(); this.apretado = false; this.hud.pausa(); }
     });
     addEventListener('blur', () => { this.jug.teclas.clear(); this.apretado = false; });
     l.addEventListener('pointerdown', (e) => {
@@ -671,8 +710,8 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
       if (this.examen) this.examen.q.premultiply(giroY(dx * 0.008)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.008)); else this.jug.mirar(dx, dy);
     });
     l.addEventListener('wheel', (e) => {
-      if (!this.vivo || !this.enJuego || this.manos.length < 2) return;
-      this.activa = (this.activa + (e.deltaY > 0 ? 1 : -1) + this.manos.length) % this.manos.length; this.d.son.hover(); this.refrescar(); this.hizo('elegir');
+      if (!this.vivo || !this.enJuego || this.examen || !this.manos.cuantas) return;
+      this.elegir(this.manos.rodar(this.activa, e.deltaY > 0 ? 1 : -1));
     }, { passive: true });
     addEventListener('keydown', (e) => {
       if (this.vivo && this.estado === 'cine' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.jugar(); return; }
@@ -680,13 +719,15 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
       const k = e.key.toLowerCase(); this.jug.teclas.add(k); if (k.startsWith('arrow') || k === ' ' || k === 'tab') e.preventDefault();
       if (e.repeat) return;
       if (k === 'e') this.principal('e'); else if (this.examen && k !== 'h') return;
-      else if (k === 'q') this.dejar(); else if (k === 'f') this.segunda(); else if (k === 'r') this.sacar(); else if (k === 'c') this.abrirCuaderno(); else if (k === 'm') this.abrirMapa(); else if (k === 'h') this.pista();
+      else if (k === 'q') this.soltarAca(); else if (k === 'f') this.segunda(); else if (k === 'r') this.sacar(); else if (k === 'c' || k === 'tab') this.abrirCuaderno(); else if (k === 'm') this.abrirMapa(); else if (k === 'h') this.pista();
       else if (k === 't' && this.paso !== null) this.terminarTutorial('Tutorial salteado. Se puede repetir desde la pausa.');
-      else if (/^(Digit|Numpad)\d$/.test(e.code)) { const i = (+e.code.slice(-1) + 9) % 10; if (i < this.manos.length && i !== this.activa) { this.activa = i; this.d.son.hover(); this.refrescar(); this.hizo('elegir'); } }
+      else if (/^(Digit|Numpad)\d$/.test(e.code)) { const i = (+e.code.slice(-1) + 9) % 10; if (i < this.manos.cupo) this.elegir(i === this.activa ? -1 : i); }
       else if (k === 'escape' && !this.atrapado) this.hud.pausa();
     });
     addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); this.jug.teclas.delete(k); if (k === 'e' && this.con === 'e') this.apretado = false; });
   }
+  /** Cambia de casillero. Uno vacío, o el mismo número de nuevo, deja la mano libre. */
+  private elegir(i: number) { this.activa = i; this.flujo = null; this.d.son.hover(); this.refrescar(); this.hizo('elegir'); }
   private principal(con: 'e' | 'clic') {
     if (this.examen) return;
     this.con = con; this.guiar(); this.gesto = this.actuar(false); this.apretado = !!this.gesto; this.repetir = 0.32;
@@ -727,12 +768,12 @@ const q = m.grupo.userData.repisa as { x: number; y: number; z: number; lado: nu
       if (this.aj.meta === 'tiempo') { const a = Math.ceil(this.resto); this.resto = Math.max(0, this.resto - dt); if (this.resto < 10 && Math.ceil(this.resto) < a) this.d.son.hover(); if (!this.resto) { this.seAcabo = true; this.terminar(); return; } }
       this.jug.avanzar(dt, this.jug.carro ? this.cajas : [...this.cajas, this.carroCaja], !this.examen);
       if (this.paso === 0 && (this.andado += Math.hypot(this.jug.p.x - x, this.jug.p.z - z)) > 3) this.hizo('caminar');
-      if (this.apretado) { this.repetir -= dt; if (this.repetir <= 0) { this.repetir = 0.15; this.guiar(); if (!this.actuar(true) && this.gesto !== 'agarrar') this.apretado = false; } }
+      if (this.apretado) { this.repetir -= dt; if (this.repetir <= 0) { this.repetir = 0.15; this.guiar(); if (!this.actuar(true) && this.gesto !== 'agarrar' && this.gesto !== 'sacar') this.apretado = false; } }
     }
     const c = this.jug.carro; if (c) { this.cajaCarro(); if (c.v > 0.05) this.sombras = true; this.d.son.ruedas(this.enJuego ? Math.min(1, c.v / 3) : 0); }
     for (const p of this.piezas) if (p.paso(dt) && p.donde !== 'manos') this.sombras = true;
     for (const m of this.muebles) m.paso(dt, this.hora);
-    this.manos.forEach((p, i) => { if (p === this.examen?.p) return; const s = this.sitioMano(i, i === this.activa); p.ajustar(s.p, s.q, s.s, dt); });
+    this.manos.lista.forEach((p, i) => { if (!p || p === this.examen?.p) return; const s = this.sitioMano(i, i === this.activa); p.ajustar(s.p, s.q, s.s, dt); });
     if (this.examen && !this.examen.p.viajando) this.examen.p.nodo.quaternion.copy(this.examen.q);
     this.sala?.paso(dt, this.hora); this.hub?.paso(dt, this.hora, this.musicaSi && this.vivo); this.fx.paso(dt, this.hora);
   }

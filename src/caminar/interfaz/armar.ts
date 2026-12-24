@@ -35,18 +35,19 @@ const listar = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).j
 const marca = (h?: Hecho) => (!h ? '' : h.nivel === 0 ? `<em class="hd-hecho" aria-label="Practicado">${ICONO.bien}</em>` : `<em class="calif" aria-label="Nota ${num(h.nota)}">${num(h.nota)}</em>`);
 
 /** Todo lo que depende del turno elegido y de los ajustes. */
-export function armado(p: PartidaDeposito, t: DefTurno): string {
+export function armado(p: PartidaDeposito, t: DefTurno, finos: boolean): string {
   const a = p.ajustes, n = nivelDe(a), pre = presetDe(a), para2 = faltaPara(a, 2), para3 = faltaPara(a, 3), meta = METAS.find((m) => m[0] === a.meta)!;
   const cuentan = n >= 2 && a.cantidad >= CANTIDAD_MINIMA, falta = n < 2 ? `Para que cuenten los logros falta ${listar(para2)}.` : !cuentan ? 'Para que cuenten los logros hace falta al menos la mitad de las piezas.' : n < 3 ? `Los logros cuentan. Para los de difícil falta ${listar(para3)}.` : 'Cuentan todos los logros, también los exclusivos de difícil.';
   return `<h3>${esc(t.titulo)}</h3><p class="hd-de">${esc(t.consigna)}</p>
     <div class="hd-presets" role="radiogroup" aria-label="Dificultad">${(Object.keys(PRESETS) as Preset[]).map((k) => `<button role="radio" aria-checked="${pre === k}" data-a="preset" data-v="${k}">${PRESETS[k].nombre}</button>`).join('')}</div>
     <p class="hd-para">${pre ? PRESETS[pre].para : `A tu medida. Por las ayudas que elegiste, vale como ${NOMBRE_NIVEL[n].toLowerCase()}.`}</p>
-    <dl class="hd-ayudas">${AYUDAS.map(([k, nombre, ops]) => `<div><dt>${nombre}</dt><dd>${opta(k, a, nombre, ops)}</dd></div>`).join('')}
-      <div><dt>Objetivo</dt><dd>${opta('meta', a, 'Objetivo', METAS.map(([v, x]) => [v, x]))}</dd></div>
+    <dl class="hd-ayudas"><div><dt>Objetivo</dt><dd>${opta('meta', a, 'Objetivo', METAS.map(([v, x]) => [v, x]))}</dd></div>
       <div><dt>Piezas sueltas</dt><dd>${opta('cantidad', a, 'Piezas sueltas', CANTIDADES.map((c) => [c, String(cuantasPiezas(t, c))]))}</dd></div></dl>
-    <p class="hd-vale">${a.meta === 'tranquilo' ? '' : meta[2] + ' '}${falta}</p>`;
+    <p class="hd-vale">${a.meta === 'tranquilo' ? '' : meta[2] + ' '}${falta}</p>
+    <button class="hd-finos" data-a="finos" aria-expanded="${finos}">${finos ? 'Esconder las ayudas' : 'Elegir las ayudas una por una'}${ICONO.derecha}</button>
+    ${finos ? `<dl class="hd-ayudas">${AYUDAS.map(([k, nombre, ops]) => `<div><dt>${nombre}</dt><dd>${opta(k, a, nombre, ops)}</dd></div>`).join('')}</dl>` : ''}`;
 }
-export function mapa(p: PartidaDeposito, elegido: number): string {
+export function mapa(p: PartidaDeposito, elegido: number, finos = false): string {
   const proximo = TURNOS.findIndex((t, i) => abierto(p, i) && !(t.id in p.turnos)), ganados = LOGROS.filter((l) => p.logros[l.id]).length;
   const salas = SALAS.map((s) => {
     const propios = TURNOS.map((t, i) => ({ t, i })).filter((x) => x.t.sala === s.id), cerrada = !abierto(p, propios[0].i), cosas = propios.flatMap((x) => x.t.rastros), vistas = cosas.filter((c) => p.rastros.includes(c.id)).length;
@@ -60,8 +61,8 @@ export function mapa(p: PartidaDeposito, elegido: number): string {
   return `<div class="hoja hd-plano"><header><h2>Depósito de anatomía</h2>
       <div class="opta" role="radiogroup" aria-label="Turnos"><button role="radio" aria-checked="${!p.libre}" data-a="libre" data-v="0">Campaña</button><button role="radio" aria-checked="${p.libre}" data-a="libre" data-v="1">Modo libre</button></div>
       <p>${p.libre ? 'Todos los turnos abiertos, en el orden que quieras.' : 'Los turnos se abren de a uno.'}</p></header>
-    <ol class="hd-salas">${salas}</ol><section class="hd-armar" aria-label="Armar la partida">${armado(p, TURNOS[elegido])}</section>
-    <footer><button class="boton" data-a="menu">Volver al menú</button><button class="boton" data-a="cuaderno">${ICONO.cuaderno}Cuaderno</button><button class="boton" data-a="logros">Logros, ${ganados} de ${LOGROS.length}</button><button class="boton" data-a="mejoras">Mejoras, ${horas(p.horas)}</button>
+    <ol class="hd-salas">${salas}</ol><section class="hd-armar" aria-label="Armar la partida">${armado(p, TURNOS[elegido], finos)}</section>
+    <footer><button class="boton" data-a="menu">${ICONO.volver}Volver al menú</button><button class="boton" data-a="cuaderno">${ICONO.cuaderno}Cuaderno</button><button class="boton" data-a="logros">Logros, ${ganados} de ${LOGROS.length}</button><button class="boton" data-a="mejoras">Mejoras, ${horas(p.horas)}</button><button class="boton" data-a="ajustes">${ICONO.ajustes}Ajustes</button>
       <button class="boton fuerte" data-a="empezar" data-foco>Empezar el turno</button></footer></div>`;
 }
 export function logros(p: PartidaDeposito): string {

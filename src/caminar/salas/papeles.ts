@@ -26,8 +26,9 @@ export interface OpCartel { fondo?: string; tinta?: string; fuente?: 'mano' | 'm
 /** Cartel simple: líneas separadas con |. Un * adelante agranda la línea. */
 export const cartel = (texto: string, o: OpCartel = {}): Pintor => (x, w, h) => {
   papelViejo(x, w, h, o.fondo ?? '#f8f1dd');
-  if (o.marco) { x.strokeStyle = o.marco; x.lineWidth = w * 0.018; x.strokeRect(w * 0.035, w * 0.035, w * 0.93, h - w * 0.07); }
   let y0 = h * 0.06, y1 = h * (o.pie ? 0.8 : 0.94);
+  // el marco se mide con el lado corto: en un cartel apaisado no tiene que pisar las letras
+  if (o.marco) { const m = Math.min(w * 0.035, h * 0.06), g = Math.min(w * 0.018, h * 0.03); x.strokeStyle = o.marco; x.lineWidth = g; x.strokeRect(m, m, w - m * 2, h - m * 2); y0 = Math.max(y0, m + g + h * 0.03); if (!o.pie) y1 = h - y0; }
   if (o.cabeza) { x.fillStyle = o.cabeza.fondo; x.fillRect(0, 0, w, h * 0.22); x.fillStyle = o.cabeza.tinta ?? '#fff8e6'; x.textAlign = 'center'; x.textBaseline = 'middle'; linea(x, o.cabeza.texto, w / 2, h * 0.115, h * 0.13, w * 0.88, PALO, '700'); y0 = h * 0.26; }
   const f = { mano: MANO, maquina: MAQ, palo: PALO, serif: SERIF }[o.fuente ?? 'palo'], peso = o.fuente === 'mano' ? '400' : '700', ls = texto.split('|'), pesoL = ls.map((l) => (l.startsWith('*') ? 1.7 : 1)), tot = pesoL.reduce((a, b) => a + b, 0), u = (y1 - y0) / tot;
   x.fillStyle = o.tinta ?? '#2f2a28'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -96,7 +97,7 @@ export const pizarronAula = (figs: Record<'corazon' | 'femur' | 'craneo' | 'rino
   const u = h / 100; x.textBaseline = 'middle'; x.textAlign = 'left';
   const t = (s: string, a: number, b: number, px: number, c = '#f3efe2') => { x.fillStyle = c; x.font = `${px * u}px ${MANO}`; x.fillText(s, a, b * u); };
   t('Repaso general', w * 0.022, 13, 15); subrayado(x, w * 0.022, w * 0.2, 22 * u, '#f0c968', u * 0.9);
-  ['1. Huesos largos, cortos y planos', '2. Cinturas: escapular y pélvica', '3. Sesamoideos (la rótula y sus fans)', '4. Órganos por sistema', '5. Derecho e izquierdo: el del CUERPO,', '    no el tuyo mirándolo'].forEach((s, i) => t(s, w * 0.024, 32 + i * 9.6, 7.4, i === 4 || i === 5 ? '#f5b7a8' : '#f3efe2'));
+  ['1. Huesos largos, cortos y planos', '2. Cinturas: escapular y pélvica', '3. Sesamoideos: la rótula', '4. Órganos por sistema', '5. Derecho e izquierdo: el del CUERPO,', '    no el tuyo mirándolo'].forEach((s, i) => t(s, w * 0.024, 32 + i * 9.6, 7.4, i === 4 || i === 5 ? '#f5b7a8' : '#f3efe2'));
   t('Lo que entra: todo.  Lo que no entra: nada.', w * 0.024, 92, 5.6, '#cfe0c8');
   const dib = (f: HTMLCanvasElement, cx: number, cy: number, s: number, rot = 0) => { x.save(); x.translate(cx * w, cy * u); x.rotate(rot); x.drawImage(f, -s * u / 2, -s * u / 2, s * u, s * u); x.restore(); };
   dib(enTiza(figs.corazon, '#f7c1b4'), 0.41, 45, 74); dib(enTiza(figs.femur), 0.53, 47, 86, 0.12); dib(enTiza(figs.craneo), 0.622, 40, 52); dib(enTiza(figs.rinon, '#f0d28c'), 0.622, 81, 26);
@@ -104,7 +105,7 @@ export const pizarronAula = (figs: Record<'corazon' | 'femur' | 'craneo' | 'rino
   fl(0.44, 24, 0.462, 14, 'corazón'); fl(0.54, 72, 0.557, 91, 'fémur'); fl(0.648, 30, 0.662, 16, 'él: Norberto'); fl(0.636, 82, 0.652, 88, 'riñón (hay dos)');
   t('Avisos', w * 0.735, 13, 13); subrayado(x, w * 0.735, w * 0.81, 21 * u, '#f5b7a8', u * 0.9);
   ['Martes: PARCIAL', 'Miércoles: traer mate', 'Jueves: recuperatorio', 'Viernes: no hay clase', 'Viernes: sí hay, perdón'].forEach((s, i) => { t(s, w * 0.737, 32 + i * 10, 7.4); if (i === 3) subrayado(x, w * 0.735, w * 0.86, (33 + i * 10) * u, '#f3efe2', u * 0.8); });
-  x.strokeStyle = '#f0c968'; x.lineWidth = u * 0.8; x.strokeRect(w * 0.872, 4 * u, w * 0.105, 17 * u); t('NO BORRAR', w * 0.88, 13, 9, '#f0c968'); { const g = garabato(w * 0.19, 'tiza', 'alto', 5), an = w * 0.114; x.drawImage(g, w * 0.876, 30 * u, an, (an * g.height) / g.width); } t('Si se borró, no fui yo.', w * 0.737, 87, 6, '#cfe0c8');
+  x.strokeStyle = '#f0c968'; x.lineWidth = u * 0.8; x.strokeRect(w * 0.872, 4 * u, w * 0.105, 17 * u); t('NO BORRAR', w * 0.88, 13, 9, '#f0c968'); { const g = garabato(w * 0.19, 'tiza', 'alto', 5), an = w * 0.114; x.drawImage(g, w * 0.876, 30 * u, an, (an * g.height) / g.width); }
   polvoDeTiza(x, w, h);
 };
 /** Diapositiva del proyector. */

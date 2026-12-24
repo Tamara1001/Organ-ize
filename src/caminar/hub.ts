@@ -1,4 +1,4 @@
-// El escritorio de quien juega: cuaderno, radio y carpeta de logros sobre la mesa, y al lado un pizarrón con el mapa de la sala.
+// El escritorio de quien juega: radio y carpeta de logros sobre la mesa, y al lado un pizarrón con el mapa de la sala.
 import * as THREE from 'three';
 import { aTextura } from '../escena/texturas';
 import { huella } from './interfaz/planta';
@@ -8,7 +8,7 @@ import { garabato } from './salas/garabatos';
 
 let mascota: HTMLCanvasElement | undefined;
 
-export type CosaHub = 'cuaderno' | 'pizarron' | 'radio' | 'logros';
+export type CosaHub = 'pizarron' | 'radio' | 'logros';
 export interface Hub {
   grupo: THREE.Group;
   caja: Caja;
@@ -54,14 +54,6 @@ export function armarHub(def: DefSala): Hub {
     const l = new Lote(), g = new THREE.Group(); arma(l); l.armar(M, [], g); g.position.set(mesa.x + x, mesa.alto, mesa.z + z); g.rotation.y = giro; grupo.add(g); partes[que] = g;
     const b = new THREE.Mesh(new THREE.BoxGeometry(...zona), invisible); b.position.y = zona[1] / 2; g.add(b); blancos[que] = b;
   };
-  // cuaderno abierto, con anillado, señaladores y una birome
-  poner('cuaderno', 0, 0.08, 0, [0.62, 0.12, 0.44], (l) => {
-    l.pon('mate', caja(0.56, 0.012, 0.38, 0.005), '#b5202d', 0, 0.006, 0);
-    for (const s of [-1, 1]) { l.pon('papel', caja(0.262, 0.018, 0.355, 0.004), '#cfc8b4', s * 0.136, 0.021, 0); for (let i = 0; i < 9; i++) l.pon('papel', caja(0.2 - ((i * 7) % 4) * 0.016, 0.0006, 0.0035), '#7f9db8', s * 0.136 - ((i * 7) % 4) * 0.008, 0.0305, -0.125 + i * 0.031); l.pon('papel', caja(0.0025, 0.0007, 0.35), '#d9594f', s < 0 ? -0.24 : 0.032, 0.0305, 0); }
-    for (let i = 0; i < 12; i++) l.pon('metal', new THREE.TorusGeometry(0.012, 0.0022, 6, 12), '#d8d8d4', 0, 0.026, -0.16 + i * 0.029, Math.PI / 2 * 0, 0, 0);
-    for (const [i, c] of ['#f0b429', '#4f9d69', '#4a7fb0', '#b5202d'].entries()) l.pon('papel', caja(0.034, 0.002, 0.03), c, 0.282, 0.02 + i * 0.003, -0.12 + i * 0.055);
-    l.pon('brillo', cil(0.0055, 0.0055, 0.15, 10), '#23406b', 0.15, 0.037, 0.08, 0.5, 0, Math.PI / 2); l.pon('metal', cil(0.0055, 0.001, 0.016, 10), '#d8d8d4', 0.077, 0.037, 0.12, 0.5, 0, Math.PI / 2);
-  });
   // radio de madera con perillas
   poner('radio', -mesa.w / 2 + 0.3, -0.16, 0.35, [0.36, 0.4, 0.2], (l) => {
     l.pon('brillo', caja(0.32, 0.19, 0.13, 0.024), '#8a4b2a', 0, 0.105, 0); l.pon('mate', caja(0.16, 0.13, 0.006, 0.01), '#e6d3a8', -0.062, 0.105, 0.065);
@@ -91,7 +83,7 @@ export function armarHub(def: DefSala): Hub {
   const cn = document.createElement('canvas'); cn.width = cn.height = 64; { const x = cn.getContext('2d')!; x.fillStyle = '#fff4d0'; x.beginPath(); x.ellipse(22, 48, 12, 9, -0.3, 0, 7); x.fill(); x.fillRect(31, 10, 5, 38); x.beginPath(); x.moveTo(36, 10); x.quadraticCurveTo(54, 18, 50, 34); x.quadraticCurveTo(48, 24, 36, 22); x.fill(); }
   const tn = aTextura(cn), notas = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tn, transparent: true, depthWrite: false, opacity: 0 })); s.scale.setScalar(0.07); grupo.add(s); return s; });
 
-  const alza: Record<CosaHub, number> = { cuaderno: 0, pizarron: 0, radio: 0, logros: 0 }; let mirada: CosaHub | null = null, antes = '';
+  const alza: Record<CosaHub, number> = { pizarron: 0, radio: 0, logros: 0 }; let mirada: CosaHub | null = null, antes = '';
   const c = Math.abs(Math.cos(def.pizarron.giro)), s = Math.abs(Math.sin(def.pizarron.giro)), w = (1.32 * c + 0.5 * s) / 2, d = (1.32 * s + 0.5 * c) / 2, q = def.pizarron, ENTRADA = new THREE.Vector3();
   return {
     grupo, caja: { x0: q.x - w, x1: q.x + w, z0: q.z - d, z1: q.z + d, alto: 1.85 },
@@ -103,7 +95,7 @@ export function armarHub(def: DefSala): Hub {
     resaltar(que) { mirada = que; },
     dibujar(faltan) { const k = faltan.join(); if (k === antes) return; antes = k; pizarra(def, lienzo, faltan); tex.needsUpdate = true; },
     paso(dt, hora, musica) {
-      for (const k of ['cuaderno', 'radio', 'logros'] as const) { const v = mirada === k ? 1 : 0; if (Math.abs(alza[k] - v) < 0.002 && !v) { alza[k] = 0; partes[k].position.y = mesa.alto; continue; } alza[k] += (v - alza[k]) * (1 - Math.exp(-dt * 12)); partes[k].position.y = mesa.alto + alza[k] * 0.018; }
+      for (const k of ['radio', 'logros'] as const) { const v = mirada === k ? 1 : 0; if (Math.abs(alza[k] - v) < 0.002 && !v) { alza[k] = 0; partes[k].position.y = mesa.alto; continue; } alza[k] += (v - alza[k]) * (1 - Math.exp(-dt * 12)); partes[k].position.y = mesa.alto + alza[k] * 0.018; }
       const r = partes.radio; r.scale.y = musica ? 1 + Math.max(0, Math.sin(hora * 9)) * 0.012 : 1;
       notas.forEach((n, i) => { const t = (hora * 0.35 + i / 3) % 1; n.visible = musica; n.position.set(r.position.x + 0.05 + Math.sin(t * 7 + i) * 0.05, r.position.y + 0.24 + t * 0.34, r.position.z); (n.material as THREE.SpriteMaterial).opacity = Math.sin(t * Math.PI) * 0.75; });
     },

@@ -3,11 +3,17 @@ import { PIEZA, type DatosPieza } from '../contenido/piezas';
 import { ENTRADAS, type Entrada } from '../interfaz/cuaderno';
 
 export type Tema = 'todo' | 'hueso' | 'organo';
-export interface Config { tema: Tema; reloj: boolean }
+/** `seg` por pieza, 0 sin reloj. `fotos`: si se ven al buscar en el cuaderno. */
+export interface Config { tema: Tema; seg: number; fotos: boolean }
 /** `sabe`: -1 la última vez no salió, 0 nunca vista, 1 a 3 cada vez más segura. */
-export interface GuardadoQuiz { record: Record<string, number>; sabe: Record<string, number>; tema: Tema; reloj: boolean }
-export const RONDA = 10, SEGUNDOS = 45, INTENTOS = 3, DE_MEMORIA = 2;
-export const PUNTOS = { escrita: 100, cuaderno: 60, rapidez: 50, racha: 10, rachaMax: 50, lado: 20, pista: 20, error: 20, minimo: 10 };
+export interface GuardadoQuiz { record: Record<string, number>; sabe: Record<string, number>; tema: Tema; seg: number; fotos: boolean }
+export const TIEMPOS = [10, 20, 30, 45, 0];
+/** Completa lo que falte y acepta lo guardado cuando solo había 45 segundos o nada. */
+export function sanear(g: Partial<GuardadoQuiz> & { reloj?: boolean } = {}): GuardadoQuiz {
+  return { record: g.record ?? {}, sabe: g.sabe ?? {}, tema: g.tema ?? 'todo', seg: TIEMPOS.includes(g.seg!) ? g.seg! : g.reloj === false ? 0 : 45, fotos: g.fotos ?? true };
+}
+export const RONDA = 10, INTENTOS = 3, DE_MEMORIA = 2;
+export const PUNTOS = { escrita: 100, cuaderno: 60, cuadernoSinFotos: 80, rapidez: 50, racha: 10, rachaMax: 50, lado: 20, pista: 20, error: 20, minimo: 10 };
 
 // ---------- leer lo que se escribió ----------
 const ALIAS: Record<string, string[]> = {
@@ -75,8 +81,8 @@ export function leer(texto: string, p: DatosPieza): Lectura {
 
 // ---------- puntaje ----------
 export interface Cuenta { base: number; rapidez: number; racha: number; lado: number; resta: number; total: number }
-export function contar(o: { via: 'escrita' | 'cuaderno'; queda: number; racha: number; errores: number; pistas: number; lado: boolean; repaso: boolean }): Cuenta {
-  const b = PUNTOS[o.via], rapidez = Math.round((PUNTOS.rapidez * o.queda) / 5) * 5, racha = Math.min(PUNTOS.rachaMax, o.racha * PUNTOS.racha), lado = o.lado ? PUNTOS.lado : 0;
+export function contar(o: { via: 'escrita' | 'cuaderno'; sinFotos?: boolean; queda: number; racha: number; errores: number; pistas: number; lado: boolean; repaso: boolean }): Cuenta {
+  const b = PUNTOS[o.via === 'cuaderno' && o.sinFotos ? 'cuadernoSinFotos' : o.via], rapidez = Math.round((PUNTOS.rapidez * o.queda) / 5) * 5, racha = Math.min(PUNTOS.rachaMax, o.racha * PUNTOS.racha), lado = o.lado ? PUNTOS.lado : 0;
   const resta = o.errores * PUNTOS.error + o.pistas * PUNTOS.pista, suma = Math.max(PUNTOS.minimo, b + rapidez + racha + lado - resta);
   return { base: b, rapidez, racha, lado, resta, total: o.repaso ? Math.round(suma / 2) : suma };
 }
@@ -93,11 +99,11 @@ export function elegir(tema: Tema, sabe: Record<string, number>, azar: () => num
 export interface Resultado { id: string; via: 'escrita' | 'cuaderno' | null; cuenta?: Cuenta; repaso: boolean; lado?: 'bien' | 'mal'; corregida?: boolean; porQue?: 'tiempo' | 'intentos' | 'pasar' }
 export class Ronda {
   cola: { id: string; repaso: boolean }[];
-  i = 0; puntos = 0; racha = 0; mejorRacha = 0; errores = 0; pistas = 0; queda = SEGUNDOS;
+  i = 0; puntos = 0; racha = 0; mejorRacha = 0; errores = 0; pistas = 0; queda: number;
   fase: 'pregunta' | 'ficha' | 'fin' = 'pregunta';
   resultados: Resultado[] = [];
   readonly total: number;
-  constructor(readonly cfg: Config, private g: GuardadoQuiz, azar: () => number) { this.cola = elegir(cfg.tema, g.sabe, azar).map((id) => ({ id, repaso: false })); this.total = this.cola.length; }
+  constructor(readonly cfg: Config, private g: GuardadoQuiz, azar: () => number) { this.queda = cfg.seg; this.cola = elegir(cfg.tema, g.sabe, azar).map((id) => ({ id, repaso: false })); this.total = this.cola.length; }
   get actual() { return this.cola[this.i]; }
   get datos() { return PIEZA.get(this.actual.id)!; }
   get ultimo() { return this.resultados[this.resultados.length - 1]; }
@@ -105,7 +111,7 @@ export class Ronda {
   get aciertos() { return this.resultados.filter((r) => !r.repaso && r.via).length; }
   /** Corre el reloj. Devuelve true cuando se acaba. */
   paso(dt: number): boolean {
-    if (this.fase !== 'pregunta' || !this.cfg.reloj) return false;
+    if (this.fase !== 'pregunta' || !this.cfg.seg) return false;
     this.queda = Math.max(0, this.queda - dt);
     if (this.queda > 0) return false;
     this.perder('tiempo'); return true;
@@ -130,12 +136,12 @@ export class Ronda {
   pasar() { if (this.fase === 'pregunta') this.perder('pasar'); }
   siguiente() {
     if (this.fase !== 'ficha') return;
-    this.i++; this.errores = this.pistas = 0; this.queda = SEGUNDOS;
+    this.i++; this.errores = this.pistas = 0; this.queda = this.cfg.seg;
     this.fase = this.i < this.cola.length ? 'pregunta' : 'fin';
   }
   private ganar(via: 'escrita' | 'cuaderno', lado?: 'bien' | 'mal', corregida?: boolean) {
     const { id, repaso } = this.actual, k = entradaDe(id).ids[0], s = this.g.sabe[k] ?? 0;
-    const cuenta = contar({ via, queda: this.cfg.reloj ? this.queda / SEGUNDOS : 0, racha: this.racha, errores: this.errores, pistas: this.pistas, lado: lado === 'bien', repaso });
+    const cuenta = contar({ via, sinFotos: !this.cfg.fotos, queda: this.cfg.seg ? this.queda / this.cfg.seg : 0, racha: this.racha, errores: this.errores, pistas: this.pistas, lado: lado === 'bien', repaso });
     this.puntos += cuenta.total; this.racha++; this.mejorRacha = Math.max(this.mejorRacha, this.racha);
     // de memoria es escribirla sin ayuda; encontrarla en el cuaderno la deja como vista
     if (!repaso) this.g.sabe[k] = via === 'escrita' && !this.pistas && !this.errores ? Math.min(3, Math.max(0, s) + 1) : Math.max(1, Math.min(s, 2));
@@ -150,5 +156,6 @@ export class Ronda {
     this.resultados.push({ id, via: null, repaso, porQue }); this.fase = 'ficha';
   }
 }
-export const clave = (c: Config) => `${c.tema}-${c.reloj ? 'reloj' : 'libre'}`;
+/** Un récord por combinación. Los nombres de 45 segundos y sin reloj son los de siempre, para no perder los que ya había. */
+export const clave = (c: Config) => `${c.tema}-${c.seg === 45 ? 'reloj' : c.seg ? c.seg + 's' : 'libre'}${c.fotos ? '' : '-sin-fotos'}`;
 export const deMemoria = (g: GuardadoQuiz, t: Tema = 'todo') => delTema(t).filter((e) => (g.sabe[e.ids[0]] ?? 0) >= DE_MEMORIA).length;

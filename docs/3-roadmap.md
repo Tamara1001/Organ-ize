@@ -4,7 +4,7 @@ Las etapas no tienen fechas porque dependen de cuántas horas por semana le dedi
 
 ## Estado (23/12/2026)
 
-El prototipo jugable adelantó partes de las etapas 1 a 3: 8 niveles, guardias al azar, cuaderno, premios, sonido y guardado. El depósito está hecho por código, con luz en tiempo real. Falta lo que depende de personas: probarlo con jugadores, la revisión anatómica y medirlo en una notebook común.
+El prototipo jugable adelantó partes de las etapas 1 a 3: 12 prácticos en la mesa, prácticos al azar, cuaderno, premios, sonido y guardado. El depósito está hecho por código, con luz en tiempo real. Falta lo que depende de personas: probarlo con jugadores, la revisión anatómica y medirlo en una notebook común.
 
 Desde el 23/12 hay dos modos. El depósito en primera persona es la idea original del juego: cinco salas (huesos, mano y pie, cámara fría, cabeza y cuello, aula), diez turnos, turnos extra al azar, partida a medida con cuatro niveles, modo libre, 27 logros, escritorio con maniquí, cuaderno y mapa, tutorial, presentación de cada turno, carrito, mejoras y olvidos de alumnos. La mesa queda como modo aparte. Falta decidir, jugando los dos, cuál es el principal.
 
@@ -41,7 +41,7 @@ El nivel 3 (forma de los huesos) con la calidad final.
 
 ## Etapa 3. Primera versión pública
 
-- [ ] Las 24 piezas y los 8 niveles
+- [x] Las piezas y los niveles de la mesa (12 prácticos)
 - [ ] Revisión anatómica de cada ficha por alguien de la materia
 - [x] Guardado en el navegador, opciones de sonido y tamaño de texto
 - [x] Fichas con fuentes que se pueden abrir

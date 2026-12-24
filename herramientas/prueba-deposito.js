@@ -30,7 +30,7 @@ export const centro = (p) => { const v = p.malla.geometry.boundingBox.max.clone(
 /** Va hasta la pieza, la mira y la agarra con un clic. */
 export function agarrar(p, probs) {
   const m = M();
-  for (const d of [1.1, 0.8, 1.5]) for (const a of [0, 2.1, 4.2]) { if (!ir(centro(p), d, a)) continue; if (m.blanco?.que === 'pieza' && m.blanco.p === p) { clic(); suelta(); paso(0.3); return m.manos.includes(p) || m.enCarro.includes(p); } }
+  for (const d of [1.1, 0.8, 1.5]) for (const a of [0, 2.1, 4.2]) { if (!ir(centro(p), d, a)) continue; if (m.blanco?.que === 'pieza' && m.blanco.p === p) { clic(); suelta(); paso(0.3); return m.manos.de(p) >= 0 || m.enCarro.de(p) >= 0; } }
   probs?.push('no se deja apuntar: ' + p.datos.id + ' en ' + p.nodo.position.toArray().map((x) => x.toFixed(1)) + ' ve ' + (m.blanco ? m.blanco.que + (m.blanco.p?.datos.id ?? '') : 'nada'));
   return false;
 }
@@ -43,7 +43,7 @@ export function frenteA(l, d = 1.25) {
 export function abrir(l, probs) { if (l.abierto) return true; const ok = frenteA(l); if (!ok) { probs?.push('no apunta a ' + l.def.rotulo); return false; } clic(); suelta(); paso(0.8); return l.abierto; }
 export function guardar(p, l, probs) {
   const m = M(); abrir(l, probs); if (!frenteA(l)) { probs?.push('abierto, no apunta a ' + l.def.rotulo); return false; }
-  m.activa = m.manos.indexOf(p); clic(); suelta(); paso(0.35); if (p.lugar !== l) probs?.push('no guardó ' + p.datos.id + ' en ' + l.def.rotulo); return p.lugar === l;
+  m.activa = m.manos.de(p); m.guiar(); clic(); suelta(); paso(0.35); if (p.lugar !== l) probs?.push('no guardó ' + p.datos.id + ' en ' + l.def.rotulo); return p.lugar === l;
 }
 export function cerrar(l, probs) { if (!frenteA(l)) probs?.push('para cerrar no apunta a ' + l.def.rotulo); tecla('f'); tecla('f', 'keyup'); paso(1.1); return !l.abierto; }
 /** Resuelve el turno entero con clics y teclas. */
@@ -55,19 +55,50 @@ export function resolver() {
     const l = m.lugares.find((x) => !x.sellado && sueltas.some((p) => acepta(p.datos, x))), tanda = sueltas.filter((p) => acepta(p.datos, l)).slice(0, m.cupoManos);
     for (const p of tanda) agarrar(p);
     // lo tapado se destapa: se agarra cualquier otra que se deje
-    if (!m.manos.length) for (const p of sueltas) if (agarrar(p)) { tapadas++; break; }
-    const mano = [...m.manos]; if (!mano.length) { probs.push('traba en ' + l.def.rotulo); break; }
+    if (!m.manos.cuantas) for (const p of sueltas) if (agarrar(p)) { tapadas++; break; }
+    const mano = m.manos.todas; if (!mano.length) { probs.push('traba en ' + l.def.rotulo); break; }
     if (!acepta(mano[0].datos, l)) { const p = mano[0], otro = m.lugares.find((x) => acepta(p.datos, x));
       // un cajón abierto tapa a los de abajo: se cierra, como haría cualquiera
       destapar(otro);
       guardar(p, otro, probs); continue; }
     destapar(l);
     for (const p of mano) guardar(p, l, probs);
-    if (m.manos.length) { probs.push('quedó en la mano: ' + m.manos.map((p) => p.datos.id)); break; }
+    if (m.manos.cuantas) { probs.push('quedó en la mano: ' + m.manos.todas.map((p) => p.datos.id)); break; }
     if (l.abierto && !m.piezas.some((p) => p.donde === 'sala' && acepta(p.datos, l))) cerrar(l, probs);
   }
   if (m.estado === 'jugando') for (const l of m.lugares) if (l.abierto) cerrar(l, probs);
   m.tapadas = tapadas; m.estorbos = estorbos; return probs;
+}
+/** Lo que se queja: dos piezas en el mismo lugar del carrito o de un cajón, o encimadas a la vista. */
+export function encimadas() {
+  const m = M(), r = []; m.carro.updateMatrixWorld(true); const inv = m.carro.matrixWorld.clone().invert(), cajas = m.enCarro.todas.map((p) => ({ p, c: p.malla.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(p.malla.matrixWorld)) }));
+  for (let i = 0; i < cajas.length; i++) for (let j = 0; j < i; j++) { const a = cajas[i].c, b = cajas[j].c, s = [0, 1, 2].map((k) => Math.min(a.max.getComponent(k), b.max.getComponent(k)) - Math.max(a.min.getComponent(k), b.min.getComponent(k))); if (s.every((x) => x > 0.006)) r.push(`carrito: ${cajas[i].p.datos.id} y ${cajas[j].p.datos.id}`); }
+  for (const l of m.lugares) { const h = m.piezas.filter((p) => p.lugar === l).map((p) => p.hueco); if (new Set(h).size !== h.length) r.push('cajón: ' + l.def.rotulo); }
+  return r;
+}
+/** Usa el carrito como cualquiera: lo llena, saca varias seguidas, las guarda y vuelve a cargarlo. */
+export function probarCarro() {
+  const m = M(), log = [], pasos = (n) => { for (let i = 0; i < n; i++) { clic(); suelta(); paso(0.35); } };
+  const verCarro = () => { if (m.jug.carro) { tecla('f'); tecla('f', 'keyup'); paso(0.3); } return ir(mundo(m.carro).setY(0.8), 1.05); };
+  verCarro(); tecla('f'); tecla('f', 'keyup'); paso(0.4); log.push('empuja ' + !!m.jug.carro);
+  for (const p of m.piezas.filter((x) => x.donde === 'sala')) { if (m.enCarro.lleno) break; agarrar(p); }
+  log.push(`cargó ${m.enCarro.cuantas} de ${m.enCarro.cupo}, en la mano ${m.manos.cuantas}`, ...encimadas());
+  for (const p of m.manos.todas) { m.activa = m.manos.de(p); tecla('q'); paso(0.3); }
+  verCarro(); log.push('mira ' + m.blanco?.que + ' / ' + m.plan.a); const antes = m.enCarro.cuantas; pasos(6);
+  log.push(`sacó seguidas ${antes - m.enCarro.cuantas}, tiene ${m.manos.cuantas}`, ...encimadas());
+  verCarro(); tecla('q'); paso(0.35); tecla('q'); paso(0.35); log.push(`con Q devolvió ${m.enCarro.cuantas - (antes - 6)}`, ...encimadas());
+  pasos(4); log.push(`después de devolver, el clic guarda: quedan ${m.manos.cuantas} en la mano`, ...encimadas());
+  return log;
+}
+/** Saca y mete varias de un mismo cajón. */
+export function probarCajon() {
+  const m = M(), log = [], l = m.lugares.filter((x) => !x.sellado).sort((a, b) => m.piezas.filter((p) => acepta(p.datos, b)).length - m.piezas.filter((p) => acepta(p.datos, a)).length)[0], n = () => m.piezas.filter((p) => p.lugar === l).length;
+  if (n() < 4) for (const p of m.piezas.filter((x) => x.donde === 'sala' && acepta(x.datos, l)).slice(0, 5)) if (agarrar(p)) guardar(p, l);
+  log.push('recién guardada la última: ' + m.plan.a); ir(mundo(m.sala.planilla), 1.3); abrir(l); log.push('al frente: ' + m.plan.a);
+  const adentro = () => { const c = centro(m.piezas.find((p) => p.lugar === l)); return ir(c, 1.1, FRENTE[l.mueble.def.giro]) || mirarA(c); }; adentro(); log.push('mira ' + m.blanco?.que); const a = n(); log.push(`${l.def.rotulo}: ${a} adentro, acción ${m.plan.a}`);
+  const k = Math.min(4, a); for (let i = 0; i < k; i++) { clic(); suelta(); paso(0.35); } log.push(`${k} clics: sacó ${a - n()}, tiene ${m.manos.cuantas}, ahora ${m.plan.a}`);
+  const cuantas = m.manos.cuantas; tecla('q'); paso(0.35); for (let i = 1; i < cuantas; i++) { clic(); suelta(); paso(0.35); } log.push(`Q y clics: adentro ${n()}, tiene ${m.manos.cuantas}, ahora ${m.plan.a}`, ...encimadas());
+  return log;
 }
 /** Juega entero el turno n con esos ajustes ({ preset, meta, cantidad, ... }). */
 export async function jugarTurno(n, aj = {}) {

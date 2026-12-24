@@ -140,7 +140,7 @@ export interface Resultado {
   /** Logros que se destrabaron recién. */
   logros: string[];
 }
-export type TipoMira = 'nada' | 'agarrar' | 'guardar' | 'abrir' | 'cerrar' | 'usar' | 'lleno';
+export type TipoMira = 'nada' | 'agarrar' | 'sacar' | 'guardar' | 'abrir' | 'cerrar' | 'usar' | 'lleno';
 // ---------- agregados a src/sonido.ts ----------
 export interface SonidoDeposito {
   paso(piso: 'madera' | 'baldosa', corriendo: boolean): void;

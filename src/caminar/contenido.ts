@@ -70,7 +70,7 @@ export const SALAS: SalaBase[] = [
       { id: 'cara', tipo: 'cajonera', x: -4.4, z: -6.05, giro: 0, cartel: 'Huesos de la cara y cuello', pedazo: 'cabeza', lugares: nom('Maxilar', 'Mandíbula', 'Cigomático', 'Nasal', 'Lagrimal', 'Palatino', 'Cornete inferior', 'Vómer', 'Hioides', 'Martillo', 'Yunque', 'Estribo') },
       { id: 'dientes', tipo: 'vitrina', x: 0.6, z: -6.18, giro: 0, cartel: 'Dientes', lugares: nom('Incisivo', 'Canino', 'Premolar', 'Molar') },
       { id: 'nervioso', tipo: 'heladera', x: 5.6, z: -6.05, giro: 0, cartel: 'Encéfalo y sentidos', pedazo: 'cabeza', lugares: nom('Encéfalo', 'Cerebelo', 'Tronco encefálico', 'Hipófisis', 'Médula espinal', 'Ojo') },
-      { id: 'cuello', tipo: 'heladera', x: 9.55, z: -0.6, giro: 3, cartel: 'Boca, cuello y glándulas', pedazo: 'cabeza', lugares: nom('Lengua', 'Laringe', 'Tiroides', 'Parótida', 'Glándula submandibular', 'Glándula sublingual', 'Glándula lagrimal', 'Amígdala palatina') },
+      { id: 'cuello', tipo: 'heladera', x: 9.55, z: -0.75, giro: 3, cartel: 'Boca, cuello y glándulas', pedazo: 'cabeza', lugares: nom('Lengua', 'Laringe', 'Tiroides', 'Parótida', 'Glándula submandibular', 'Glándula sublingual', 'Glándula lagrimal', 'Amígdala palatina') },
     ],
     apoyos: [
       { tipo: 'mesa', x: -4.4, z: 1.2, w: 2.8, d: 1.2, alto: 0.78 }, { tipo: 'mesa', x: 4.4, z: 1.2, w: 2.8, d: 1.2, alto: 0.78 },

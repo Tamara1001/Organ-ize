@@ -31,19 +31,21 @@ export function veredicto(n: number): string {
 const TITULOS: Partial<Record<Atributo, string>> = { region: 'por región', forma: 'por forma', cavidad: 'por cavidad', sistema: 'por sistema' };
 const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** Nivel al azar con las piezas y criterios existentes. */
-export function guardia(azar: () => number): Nivel {
-  const criterios = ['region', 'forma', 'cavidad', 'sistema'] as const;
-  const c = criterios[Math.floor(azar() * criterios.length)];
+export const CRITERIOS = ['region', 'forma', 'cavidad', 'sistema'] as const;
+export interface AlAzar { criterio: '' | (typeof CRITERIOS)[number]; cantidad: number; sinNombres: boolean }
+export const AL_AZAR: AlAzar = { criterio: '', cantidad: 12, sinNombres: false };
+/** Práctico al azar con las piezas y criterios existentes. */
+export function guardia(azar: () => number, o: AlAzar = AL_AZAR): Nivel {
+  const c = o.criterio || CRITERIOS[Math.floor(azar() * CRITERIOS.length)];
   const mezclar = <T,>(a: T[]) => a.map((x) => [azar(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   const candidatas = PIEZAS.filter((p) => p[c]);
   const valores = mezclar([...new Set(candidatas.flatMap((p) => p[c]!))]).slice(0, 5);
   const cajones = valores.map((v) => ({ rotulo: mayus(v), pide: { [c]: v } }));
   const vistas = new Set<string>(), piezas: string[] = [];
-  const sumar = (p: DatosPieza) => { if (!vistas.has(p.nombre) && piezas.length < 12) { vistas.add(p.nombre); piezas.push(p.id); } };
+  const sumar = (p: DatosPieza) => { if (!vistas.has(p.nombre) && piezas.length < o.cantidad) { vistas.add(p.nombre); piezas.push(p.id); } };
   for (const v of valores) mezclar(candidatas.filter((p) => p[c]!.includes(v))).slice(0, 1).forEach(sumar);
   mezclar(candidatas.filter((p) => p[c]!.some((v) => valores.includes(v)))).forEach(sumar);
   // un cajón puede quedar vacío si su única pieza se repitió: se saca
   const usados = cajones.filter((d) => piezas.some((id) => acepta(PIEZAS.find((p) => p.id === id)!, d)));
-  return { id: 'guardia', titulo: 'Guardia ' + TITULOS[c], consigna: `Turno extra. Hoy se ordena ${TITULOS[c]}. Nadie sabe cómo llegó todo esto acá.`, cajones: usados, piezas };
+  return { id: 'guardia', titulo: 'Al azar, ' + TITULOS[c], sinNombres: o.sinNombres, consigna: `Turno extra. Hoy se ordena ${TITULOS[c]}. Nadie sabe cómo llegó todo esto acá.`, cajones: usados, piezas };
 }

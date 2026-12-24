@@ -132,26 +132,51 @@ function placa(): THREE.Texture {
 }
 
 // ---------- armado ----------
+const LUZ = new THREE.Color('#ffc93d');
+const uniformes = () => ({ uPieza: { value: -1 }, uBrillo: { value: 0 }, uApaga: { value: 0 } });
+/** La pieza `uPieza` brilla y el resto se apaga un poco. */
+function conBrillo<M extends THREE.MeshStandardMaterial>(m: M, u: ReturnType<typeof uniformes>): M {
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, { uLuz: { value: LUZ } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pieza; uniform float uPieza; varying float vToca;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvToca = 1. - step(.5, abs(pieza - uPieza));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBrillo, uApaga; uniform vec3 uLuz; varying float vToca;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1. - uApaga * (1. - vToca);')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float toca = vToca * uBrillo, canto = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.);
+        totalEmissiveRadiance += toca * (diffuseColor.rgb * .25 + uLuz * (.16 + canto * .8));`);
+  };
+  m.customProgramCacheKey = () => 'maniqui';
+  return m;
+}
+/** Busca qué pieza toca el rayo, con ayuda para las chicas. */
+function apuntador(o3: THREE.Object3D, arbol: Arbol, ids: string[]): Maniqui['apuntar'] {
+  const inv = new THREE.Matrix4(), o = new THREE.Vector3(), d = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cerca = new THREE.Vector3(), rayo = new THREE.Ray(), zona = arbol.caja.clone().expandByScalar(MARGEN);
+  return (ray) => {
+    o3.updateWorldMatrix(true, false); inv.copy(o3.matrixWorld).invert();
+    o.copy(ray.ray.origin).applyMatrix4(inv); d.copy(ray.ray.direction).transformDirection(inv);
+    const escala = o3.matrixWorld.getMaxScaleOnAxis(), lejos = ray.far / escala;
+    rayo.origin.copy(o); rayo.direction.copy(d);
+    if (!rayo.intersectBox(zona, cerca) || (cerca.distanceTo(o) > lejos && !zona.containsPoint(o))) return null;
+    a.set(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0).cross(d).normalize(); b.crossVectors(d, a);
+    let centro = -1, dc = 0, mejor = -1, dm = 0;
+    for (let i = 0; i < PUNTOS.length; i++) {
+      const [x, y] = PUNTOS[i], r = Math.hypot(x, y), t = arbol.tocar(o.x + a.x * x + b.x * y, o.y + a.y * x + b.y * y, o.z + a.z * x + b.z * y, d.x, d.y, d.z, lejos);
+      if (t < 0) continue;
+      const k = arbol.ultima, ayuda = AYUDA[ids[k]] ?? 0;
+      if (i === 0) { centro = k; dc = t; if (ayuda) break; } // le acertó a una chica: no hay más que buscar
+      else if (mejor < 0 && (ayuda >= r - 1e-4 || centro < 0)) { mejor = k; dm = t; break; }
+    }
+    const k = mejor >= 0 ? mejor : centro;
+    return k < 0 ? null : { id: ids[k], d: (mejor >= 0 ? dm : dc) * escala };
+  };
+}
 export async function cargarManiqui(): Promise<Maniqui> {
   const { cuerpo, piel, arbol, ids, tramos } = await (molde ??= cargar().catch((e) => { molde = null; throw e; }));
   const grupo = new THREE.Group(); grupo.name = 'maniqui';
-  const u = { uPieza: { value: -1 }, uBrillo: { value: 0 }, uApaga: { value: 0 } }, luz = new THREE.Color('#ffc93d');
-  const conBrillo = <M extends THREE.MeshStandardMaterial>(m: M): M => {
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, u, { uLuz: { value: luz } });
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pieza; uniform float uPieza; varying float vToca;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvToca = 1. - step(.5, abs(pieza - uPieza));');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBrillo, uApaga; uniform vec3 uLuz; varying float vToca;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1. - uApaga * (1. - vToca);')
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          float toca = vToca * uBrillo, canto = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.);
-          totalEmissiveRadiance += toca * (diffuseColor.rgb * .25 + uLuz * (.16 + canto * .8));`);
-    };
-    m.customProgramCacheKey = () => 'maniqui';
-    return m;
-  };
+  const u = uniformes();
   const mats = [
-    conBrillo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, envMapIntensity: 0.8 })),
-    conBrillo(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 0.9 })),
+    conBrillo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, envMapIntensity: 0.8 }), u),
+    conBrillo(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 0.9 }), u),
   ];
   const malla = new THREE.Mesh(cuerpo, mats); malla.castShadow = malla.receiveShadow = true; grupo.add(malla);
 
@@ -191,27 +216,9 @@ export async function cargarManiqui(): Promise<Maniqui> {
     if (!quiere && b < 0.01 && u.uApaga.value < 0.01) { u.uPieza.value = -1; u.uApaga.value = 0; elegida = ''; fantasma.visible = false; }
     (fantasma.material as THREE.MeshBasicMaterial).opacity = b * 0.42;
   };
-  const inv = new THREE.Matrix4(), o = new THREE.Vector3(), d = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), cerca = new THREE.Vector3(), rayo = new THREE.Ray(), zona = arbol.caja.clone().expandByScalar(MARGEN);
   return {
     grupo, caja: { w: 0.66, d: 0.48, alto: 1.77 },
-    apuntar(ray) {
-      grupo.updateWorldMatrix(true, false); inv.copy(grupo.matrixWorld).invert();
-      o.copy(ray.ray.origin).applyMatrix4(inv); d.copy(ray.ray.direction).transformDirection(inv);
-      const escala = grupo.matrixWorld.getMaxScaleOnAxis(), lejos = ray.far / escala;
-      rayo.origin.copy(o); rayo.direction.copy(d);
-      if (!rayo.intersectBox(zona, cerca) || (cerca.distanceTo(o) > lejos && !zona.containsPoint(o))) return null;
-      a.set(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0).cross(d).normalize(); b.crossVectors(d, a);
-      let centro = -1, dc = 0, mejor = -1, dm = 0;
-      for (let i = 0; i < PUNTOS.length; i++) {
-        const [x, y] = PUNTOS[i], r = Math.hypot(x, y), t = arbol.tocar(o.x + a.x * x + b.x * y, o.y + a.y * x + b.y * y, o.z + a.z * x + b.z * y, d.x, d.y, d.z, lejos);
-        if (t < 0) continue;
-        const k = arbol.ultima, ayuda = AYUDA[ids[k]] ?? 0;
-        if (i === 0) { centro = k; dc = t; if (ayuda) break; } // le acertó a una chica: no hay más que buscar
-        else if (mejor < 0 && (ayuda >= r - 1e-4 || centro < 0)) { mejor = k; dm = t; break; }
-      }
-      const k = mejor >= 0 ? mejor : centro;
-      return k < 0 ? null : { id: ids[k], d: (mejor >= 0 ? dm : dc) * escala };
-    },
+    apuntar: apuntador(grupo, arbol, ids),
     resaltar(id) {
       const t = id ? tramos.get(id) : undefined;
       if (!t) { quiere = 0; return; }
@@ -246,7 +253,7 @@ const CORTES: Record<Pedazo, { x: [number, number]; y: [number, number]; z?: [nu
 type Punto = number[]; // posición, normal y color
 /** Corta los triángulos con planos rectos, para que el borde quede limpio como en un modelo de yeso. */
 function cortar(g: THREE.BufferGeometry, planos: { eje: number; signo: number; v: number }[], hasta = g.index!.count): THREE.BufferGeometry {
-  const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color?.array, I = g.index!.array, P: number[] = [], N: number[] = [], C: number[] = [];
+  const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color?.array, I = g.index!.array, P: number[] = [], N: number[] = [], C: number[] = [], Z: number[] = [], pz = g.attributes.pieza?.array;
   const dado = (k: number): Punto => { const i = k * 3; return [p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2], c ? c[i] : 1, c ? c[i + 1] : 1, c ? c[i + 2] : 1]; };
   for (let t = 0; t < hasta; t += 3) {
     if (planos.some(({ eje, signo, v }) => [0, 1, 2].every((e) => (p[I[t + e] * 3 + eje] - v) * signo < 0))) continue; // casi todos se descartan acá
@@ -256,14 +263,16 @@ function cortar(g: THREE.BufferGeometry, planos: { eje: number; signo: number; v
       pol.forEach((a, i) => { const b = pol[(i + 1) % pol.length], da = (a[eje] - v) * signo, db = (b[eje] - v) * signo; if (da >= 0) r.push(a); if (da >= 0 !== db >= 0) { const k = da / (da - db); r.push(a.map((x, j) => x + (b[j] - x) * k)); } });
       pol = r; if (pol.length < 3) break;
     }
-    for (let i = 1; i + 1 < pol.length; i++) for (const q of [pol[0], pol[i], pol[i + 1]]) { P.push(q[0], q[1], q[2]); N.push(q[3], q[4], q[5]); C.push(q[6], q[7], q[8]); }
+    for (let i = 1; i + 1 < pol.length; i++) for (const q of [pol[0], pol[i], pol[i + 1]]) { P.push(q[0], q[1], q[2]); N.push(q[3], q[4], q[5]); C.push(q[6], q[7], q[8]); Z.push(pz ? pz[I[t]] : 254); }
   }
-  const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); r.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return r;
+  const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); r.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); r.setAttribute('pieza', new THREE.Float32BufferAttribute(Z, 1)); return r;
 }
-const moldes = new Map<Pedazo, { cuerpo: THREE.BufferGeometry; piel: THREE.BufferGeometry; tam: THREE.Vector3 }>();
-let comun: { cuerpo: THREE.Material; piel: THREE.Material; base: THREE.Material } | null = null;
+const moldes = new Map<Pedazo, { cuerpo: THREE.BufferGeometry; piel: THREE.BufferGeometry; tam: THREE.Vector3; arbol: Arbol }>();
+let comun: { piel: THREE.Material; base: THREE.Material } | null = null;
+/** Miniatura de un mueble: también dice qué pieza se le señala. */
+export type Mini = Pick<Maniqui, 'grupo' | 'apuntar' | 'resaltar' | 'soltar'>;
 /** Miniatura de una parte del maniquí sobre una base, apoyada en y = 0 y mirando a +z. Las geometrías duran toda la partida. */
-export async function cargarPedazo(id: Pedazo): Promise<THREE.Group> {
+export async function cargarPedazo(id: Pedazo): Promise<Mini> {
   const m = await (molde ??= cargar().catch((e) => { molde = null; throw e; })), q = CORTES[id];
   let k = moldes.get(id);
   if (!k) {
@@ -272,18 +281,25 @@ export async function cargarPedazo(id: Pedazo): Promise<THREE.Group> {
     cuerpo.computeBoundingBox(); const b = cuerpo.boundingBox!.clone(); if (!q.huesos) { piel.computeBoundingBox(); b.union(piel.boundingBox!); }
     const tam = b.getSize(new THREE.Vector3()), s = q.alto / tam.y;
     for (const g of [cuerpo, piel]) if (g.attributes.position) { g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s); g.computeBoundingSphere(); }
-    moldes.set(id, (k = { cuerpo, piel, tam: tam.multiplyScalar(s) }));
+    // solo se le puede apuntar a lo que es una pieza del juego
+    const Z = cuerpo.attributes.pieza.array, tri: number[] = [], de: number[] = []; for (let t = 0; t < Z.length; t += 3) if (Z[t] < 254) { tri.push(t, t + 1, t + 2); de.push(Z[t]); }
+    moldes.set(id, (k = { cuerpo, piel, tam: tam.multiplyScalar(s), arbol: new Arbol(cuerpo.attributes.position.array as Float32Array, Uint32Array.from(tri), Uint8Array.from(de)) }));
   }
   if (!comun) {
     const piel = new THREE.MeshStandardMaterial({ color: '#ffc9a4', roughness: 0.3, transparent: true, depthWrite: false, envMapIntensity: 0.7, side: THREE.DoubleSide });
     piel.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float filo = 1. - abs(dot(normalize(normal), normalize(vViewPosition)));
       diffuseColor.a = .1 + .72 * filo * filo * filo;
       #include <opaque_fragment>`); };
-    comun = { cuerpo: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, envMapIntensity: 0.8, side: THREE.DoubleSide }), piel, base: new THREE.MeshStandardMaterial({ color: '#4a2c1a', roughness: 0.45 }) };
+    comun = { piel, base: new THREE.MeshStandardMaterial({ color: '#4a2c1a', roughness: 0.45 }) };
   }
   const g = new THREE.Group(); g.name = 'pedazo_' + id;
-  const cuerpo = new THREE.Mesh(k.cuerpo, comun.cuerpo); cuerpo.castShadow = cuerpo.receiveShadow = true; cuerpo.position.y = 0.028;
+  const u = uniformes(), mat = conBrillo(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, envMapIntensity: 0.8, side: THREE.DoubleSide }), u), cuerpo = new THREE.Mesh(k.cuerpo, mat); cuerpo.castShadow = cuerpo.receiveShadow = true; cuerpo.position.y = 0.028;
   const r = Math.max(k.tam.x, k.tam.z) / 2 + 0.03, base = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(r, 0.24), Math.min(r, 0.24) + 0.012, 0.028, 28), comun.base); base.position.y = 0.014; base.castShadow = base.receiveShadow = true;
   g.add(base, cuerpo); if (!q.huesos) { const piel = new THREE.Mesh(k.piel, comun.piel); piel.renderOrder = 2; piel.position.y = 0.028; g.add(piel); }
-  g.rotation.y = q.giro ?? 0; return g;
+  g.rotation.y = q.giro ?? 0;
+  return {
+    grupo: g, apuntar: apuntador(cuerpo, k.arbol, m.ids),
+    resaltar(id) { u.uPieza.value = id ? m.ids.indexOf(id) : -1; u.uBrillo.value = id ? 1 : 0; u.uApaga.value = id ? 0.5 : 0; },
+    soltar() { g.removeFromParent(); mat.dispose(); base.geometry.dispose(); },
+  };
 }

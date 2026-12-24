@@ -8,16 +8,16 @@ Prototipo web. Para jugarlo hace falta [Node.js](https://nodejs.org) 22.12 o má
 Tiene tres modos:
 
 - **Recorrer el depósito**: primera persona, cinco salas y diez turnos. Los muebles ya tienen parte de sus piezas y falta justo lo que quedó suelto. Antes de empezar se arma la partida: nivel (aprender, fácil, medio, difícil), nombres a la vista o no, pistas, rótulos en castellano o latín, pares juntos o separados, puntaje o contrarreloj y cantidad de piezas. En campaña los turnos se abren de a uno; en modo libre están todos. Hay 27 logros: cuentan desde medio, y algunos son solo de difícil.
-- **Quiz**: aparece una pieza y hay que decir cuál es, escribiendo el nombre o buscándola en el cuaderno. Rondas de 10, con 45 segundos por pieza o sin reloj.
-- **Ordenar en la mesa**: pocas piezas, de cerca, un cajón a la vez.
+- **Quiz**: aparece una pieza y hay que decir cuál es, escribiendo el nombre o buscándola en el cuaderno. Rondas de 10. Se elige el tiempo por pieza (10, 20, 30, 45 segundos o sin reloj) y si el cuaderno muestra las fotos o solo los nombres; cada combinación guarda su récord.
+- **Ordenar en la mesa**: pocas piezas, de cerca, un cajón a la vez. Son 12 prácticos, más uno al azar en el que se elige el criterio, la cantidad y si se ven los nombres.
 
-Controles del depósito: WASD camina, Shift corre, E o clic agarra, abre, guarda y usa (mantenido, sigue con varias). Para soltar, E sin apuntar a nada, o Q. F cierra un cajón con las manos ocupadas y R saca una pieza de adentro. Clic derecho mira de cerca, los números (arriba o en el numpad) o la rueda eligen la pieza, H da una pista, C abre el cuaderno y M el mapa. Esc suelta el mouse y otra vez Esc abre la pausa. Los carteles de teclas desaparecen después de usarlas tres veces (se cambia en la pausa).
+Controles del depósito: WASD camina, Shift corre, E o clic agarra, abre, guarda y usa (mantenido, sigue con varias). Frente a un cajón abierto o al carrito, con la mano vacía E saca y con algo en la mano guarda; si venís sacando, sigue sacando. Q siempre deja lo que llevás (ahí mismo, o en el piso), R siempre saca y F cierra el cajón o toma y deja el carrito. Clic derecho mira de cerca, los números (arriba o en el numpad) o la rueda eligen el casillero (uno vacío, o el mismo número otra vez, deja la mano libre), H da una pista, Tab abre el cuaderno y M el mapa. Esc abre la pausa. Los carteles de teclas desaparecen después de usarlas tres veces (se cambia en los ajustes).
 
-Si no conocés las piezas: en el medio de cada sala está tu escritorio, con el maniquí, el cuaderno, un pizarrón con el mapa, la carpeta de logros y una radio. Apuntale a una parte del maniquí para saber qué es. Si tocás el cuaderno con una pieza en la mano, se abre en su página y dice en qué mueble va.
+Si no conocés las piezas: en el medio de cada sala está tu escritorio, con el maniquí, un pizarrón con el mapa, la carpeta de logros y una radio. Apuntale a una parte del maniquí para saber qué es; los pedazos de maniquí que hay sobre cada mueble también responden. El cuaderno va siempre con vos: si lo abrís con una pieza en la mano, va a su página y dice en qué mueble va.
 
-Controles del Quiz: escribir y Enter para responder, arrastrar para girar la pieza, rueda para acercarla, Esc para pausar. En el menú, los cajones se eligen con el mouse o con las flechas y Enter.
+Controles del Quiz: escribir y Enter para responder, arrastrar para girar la pieza, rueda para acercarla, Esc para pausar. En el menú, los cajones y las cosas de la mesa (cuaderno, ajustes y créditos) se eligen con el mouse o con las flechas y Enter.
 
-La interfaz imita una hoja de carpeta corregida en rojo. En las opciones y en la pausa se elige el tamaño del texto (normal, grande o extra).
+La interfaz imita una hoja de carpeta corregida en rojo. En los ajustes se elige el tamaño del texto (normal, grande o extra).
 
 - `npm test`: pruebas de las reglas y los niveles
 - `npm run build`: versión para publicar, en `dist/`

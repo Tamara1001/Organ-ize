@@ -109,7 +109,7 @@ export class Deposito {
     const hoja = (tipo: number, x: number, z: number, r: number, y: number) => { const h = malla(new THREE.PlaneGeometry(1.75, 2.4, 1, 1), std('#ffffff', 0.92, { map: apunte(tipo) }), x, y, z); h.rotation.set(-Math.PI / 2, 0, r); h.castShadow = false; this.grupo.add(h); };
     hoja(0, -7.35, 1.5, 0.22, 0.012); hoja(1, -7.9, 3.1, -0.16, 0.018); hoja(2, 7.7, 2.7, -0.24, 0.012); hoja(4, 6.95, 0.75, 0.13, 0.016);
     const nota = (t: string, c: string, x: number, y: number, z: number, r: number, plano = false) => { const q = new THREE.PlaneGeometry(0.72, 0.72, 1, 4), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.pow(Math.max(0, -P.getY(i) + 0.1), 2) * 0.35); q.computeVertexNormals(); const k = malla(q, std('#ffffff', 0.9, { map: nota3d(t, c), side: THREE.DoubleSide }), x, y, z); if (plano) k.rotation.set(-Math.PI / 2, 0, r); else k.rotation.z = r; this.grupo.add(k); };
-    nota('NO tocar|la vianda', '#ffd968', 3.9, 4.35, -5.52, 0.06); nota('parcial|LUNES', '#ffb3a4', 3.95, 3.45, -5.52, -0.08); nota('¿y la otra|rótula?', '#b9dfa9', -4.3, 5.5, -5.52, 0.07); nota('regar la|planta', '#ffd968', -4.25, 4.55, -5.52, -0.05);
+    nota('NO tocar|la vianda', '#ffd968', 3.9, 4.35, -5.52, 0.06); nota('parcial|LUNES', '#ffb3a4', 3.95, 3.45, -5.52, -0.08); nota('devolver|el fémur', '#b9dfa9', -4.3, 5.5, -5.52, 0.07); nota('regar la|planta', '#ffd968', -4.25, 4.55, -5.52, -0.05);
     nota('repasar|carpo', '#b9dfa9', 7.1, 0.03, 3.7, 0.3, true);
   }
   private lapicero() {

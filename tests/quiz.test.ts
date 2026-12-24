@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PIEZA, PIEZAS } from '../src/contenido/piezas';
-import { contar, distancia, elegir, entradaDe, INTENTOS, leer, NOMBRES, Ronda, SEGUNDOS, tolera, type GuardadoQuiz } from '../src/reglas/quiz';
+import { contar, distancia, elegir, entradaDe, INTENTOS, leer, NOMBRES, Ronda, clave, sanear, tolera, type GuardadoQuiz } from '../src/reglas/quiz';
 
 const P = (id: string) => PIEZA.get(id)!;
 const semilla = (s = 7) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-const nuevo = (): GuardadoQuiz => ({ record: {}, sabe: {}, tema: 'todo', reloj: true });
+const nuevo = (): GuardadoQuiz => ({ record: {}, sabe: {}, tema: 'todo', seg: 45, fotos: true });
 
 describe('quiz: leer respuestas', () => {
   it.each(PIEZAS.map((p) => p.id))('%s: vale su nombre, sin tildes, en mayúsculas y en latín', (id) => {
@@ -62,8 +62,8 @@ describe('quiz: puntaje y ronda', () => {
     expect(f).toBeGreaterThan(s * 2);
   });
   it('se juega entera: lo que no salió vuelve una sola vez', () => {
-    const g = nuevo(), r = new Ronda({ tema: 'todo', reloj: true }, g, semilla(5)), primera = r.actual.id;
-    expect(r.paso(SEGUNDOS + 1)).toBe(true); expect(r.fase).toBe('ficha'); expect(r.ultimo.porQue).toBe('tiempo'); r.siguiente();
+    const g = nuevo(), r = new Ronda({ tema: 'todo', seg: 20, fotos: true }, g, semilla(5)), primera = r.actual.id;
+    expect(r.paso(21)).toBe(true); expect(r.fase).toBe('ficha'); expect(r.ultimo.porQue).toBe('tiempo'); r.siguiente();
     const segunda = r.actual.id; for (let i = 0; i < INTENTOS; i++) r.senalar(primera); expect(r.ultimo.porQue).toBe('intentos'); r.siguiente();
     let vueltas = 0;
     while (r.fase !== 'fin' && vueltas++ < 40) { expect(r.escribir(entradaDe(r.actual.id).nombre).que).toBe('bien'); r.siguiente(); }
@@ -72,7 +72,7 @@ describe('quiz: puntaje y ronda', () => {
     expect(g.sabe[entradaDe(primera).ids[0]]).toBe(-1);
   });
   it('sin reloj no corre el tiempo ni suma rapidez, y tres pistas son el máximo', () => {
-    const r = new Ronda({ tema: 'hueso', reloj: false }, nuevo(), semilla());
+    const r = new Ronda({ tema: 'hueso', seg: 0, fotos: true }, nuevo(), semilla());
     expect(r.paso(999)).toBe(false); expect(r.pista()).toBeTruthy(); r.pista(); expect(r.pista()).toMatch(/Empieza con/); expect(r.pista()).toBeNull();
     r.senalar(r.actual.id); expect(r.ultimo.cuenta!.rapidez).toBe(0); expect(r.ultimo.via).toBe('cuaderno');
   });
