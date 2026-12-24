@@ -103,7 +103,7 @@ export class Juego {
   }
   async preparar() {
     this.tamano();
-    await this.r.compileAsync(this.escena, this.cam);
+    await this.post.compilar();
     this.antes = performance.now();
     this.lentos = -4;
     this.r.setAnimationLoop((t) => this.cuadro(t));

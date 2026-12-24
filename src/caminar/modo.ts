@@ -261,7 +261,7 @@ export class ModoDeposito {
     this.colocarInicio(); this.anotar(); this.hud.empezar(def, this.save.mapita);
     this.d.son.iniciar(); this.d.son.musica(this.musicaSi); this.d.son.ambiente(def.id);
     await this.trayendo;
-    await this.d.r.compileAsync(this.escena, this.cam);
+    await this.post.compilar();
     this.sombras = true; this.antes = performance.now(); this.ritmo.t = -0.6; this.ritmo.n = 0;
     if (repite || movimientoReducido()) { this.lluvia = []; this.jugar(); await this.hud.telon(false); return; }
     // el desorden cae mientras la cámara recorre la sala

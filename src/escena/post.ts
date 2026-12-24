@@ -37,6 +37,11 @@ export class Post {
     this.comp.setPixelRatio(pr); this.comp.setSize(w, h);
     this.fin.uniforms.uPx.value.set(1 / w, 1 / h);
   }
+  /** Prepara los materiales para donde se van a dibujar de verdad: la pantalla y el posproceso piden versiones distintas. */
+  async compilar(cam = this.c) {
+    const antes = this.r.getRenderTarget(); if (this.alta) this.r.setRenderTarget(this.comp.readBuffer);
+    const listo = this.r.compileAsync(this.e, cam); this.r.setRenderTarget(antes); await listo;
+  }
   dibujar(t: number, foco: number, mini: number) {
     if (!this.alta) { this.r.render(this.e, this.c); return; }
     this.fin.uniforms.uT.value = t; this.fin.uniforms.uFoco.value = foco; this.fin.uniforms.uMini.value = mini;
