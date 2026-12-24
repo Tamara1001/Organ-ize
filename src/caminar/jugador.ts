@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Resorte, clamp, giroCorto } from '../escena/util';
-import { OJOS, type Caja } from './tipos';
+import { AGACHADO, OJOS, type Caja } from './tipos';
 
 const RADIO = 0.29, RADIO_CARRO = 0.44, DIST_CARRO = 0.92;
 
@@ -31,11 +31,13 @@ export class Jugador {
   private lado = new Resorte(0, 90, 15);
   teclas = new Set<string>();
   velocidad = 1;
+  agachado = false;
+  private altura = OJOS;
   sensibilidad = 1;
   carro: { grupo: THREE.Group; yaw: number; v: number } | null = null;
   alPisar: (corriendo: boolean) => void = () => {};
 
-  colocar(x: number, z: number, yaw: number) { this.p.set(x, 0, z); this.v.set(0, 0); this.yaw = this.yawS = yaw; this.pitch = this.pitchS = -0.08; this.teclas.clear(); }
+  colocar(x: number, z: number, yaw: number) { this.p.set(x, 0, z); this.v.set(0, 0); this.yaw = this.yawS = yaw; this.pitch = this.pitchS = -0.08; this.teclas.clear(); this.agachado = false; this.altura = OJOS; }
   mirar(dx: number, dy: number) {
     const k = 0.0021 * this.sensibilidad;
     this.yaw -= dx * k; this.pitch = clamp(this.pitch - dy * k, -1.35, 1.2);
@@ -48,7 +50,7 @@ export class Jugador {
     const t = this.teclas, a = (s: string, b: string) => (t.has(s) || t.has(b) ? 1 : 0);
     let ax = 0, az = 0;
     if (libre) { ax = a('d', 'arrowright') - a('a', 'arrowleft'); az = a('w', 'arrowup') - a('s', 'arrowdown'); }
-    const l = Math.hypot(ax, az) || 1, corre = t.has('shift') && az > 0, vel = this.velocidad * (corre ? 4.3 : 2.75) * (this.carro ? 0.82 : 1) * (az < 0 ? 0.75 : 1);
+    const l = Math.hypot(ax, az) || 1, corre = t.has('shift') && az > 0 && !this.agachado, vel = this.velocidad * (corre ? 4.3 : this.agachado ? 1.6 : 2.75) * (this.carro ? 0.82 : 1) * (az < 0 ? 0.75 : 1);
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), ox = ((ax * c - az * s) / l) * vel, oz = ((-ax * s - az * c) / l) * vel;
     const k = 1 - Math.exp(-dt * (ax || az ? 11 : 14));
     this.v.x += (ox - this.v.x) * k; this.v.y += (oz - this.v.y) * k;
@@ -63,6 +65,7 @@ export class Jugador {
     const b = this.paso; this.paso += real * dt * (corre ? 1.12 : 1.32);
     if (Math.floor(this.paso) !== Math.floor(b) && real > 0.4) this.alPisar(corre);
     this.lado.obj = -ax * 0.012; this.lado.paso(dt); this.hundir.paso(dt);
+    this.altura += ((this.agachado ? AGACHADO : OJOS) - this.altura) * (1 - Math.exp(-dt * 11));
   }
   private empujar(dt: number, cajas: Caja[]) {
     const g = this.carro!, d = giroCorto(this.yaw - g.yaw), antes = g.grupo.position.clone();
@@ -82,7 +85,7 @@ export class Jugador {
     const k = quieta ? 1 : 1 - Math.exp(-dt * 38);
     this.yawS += (this.yaw - this.yawS) * k; this.pitchS += (this.pitch - this.pitchS) * k;
     const b = quieta ? 0 : this.bamboleo, f = this.paso * Math.PI, s = temblor * temblor * 0.03;
-    cam.position.set(this.p.x + Math.cos(this.yawS) * Math.sin(f) * 0.013 * b + Math.sin(hora * 41) * s, OJOS - Math.abs(Math.sin(f)) * 0.028 * b + this.hundir.x * 0.02 + Math.sin(hora * 53) * s, this.p.z - Math.sin(this.yawS) * Math.sin(f) * 0.013 * b);
+    cam.position.set(this.p.x + Math.cos(this.yawS) * Math.sin(f) * 0.013 * b + Math.sin(hora * 41) * s, this.altura - Math.abs(Math.sin(f)) * 0.028 * b + this.hundir.x * 0.02 + Math.sin(hora * 53) * s, this.p.z - Math.sin(this.yawS) * Math.sin(f) * 0.013 * b);
     cam.rotation.set(this.pitchS + this.hundir.x * 0.012, this.yawS, quieta ? 0 : this.lado.x + Math.sin(f) * 0.0022 * b, 'YXZ');
   }
 }

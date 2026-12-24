@@ -46,11 +46,15 @@ export function notaTurno(total: number, mal: number, pistas: number): number {
   if (!total) return 10;
   return Math.max(4, Math.round((10 - (mal / total) * 14 - pistas * 0.2) * 2) / 2);
 }
-/** Horas de ayudantía que paga el turno. La primera vez paga entero; repetirlo, la mitad. */
-export function horas(nota: number, nivel: Nivel, rastros: number, repetido: boolean, cantidad = 1): number {
-  const h = Math.round((nota - 2) * [0.4, 0.6, 0.75, 1][nivel] * Math.min(1.25, 0.5 + cantidad / 2)) + rastros;
-  return Math.max(1, repetido ? Math.ceil(h / 2) : h);
+/** El puntaje general no baja nunca: canjear mejoras gasta los puntos disponibles, no el rango. */
+export const RANGOS: [number, string][] = [[0, 'Ingresante'], [2500, 'Cursante'], [8000, 'Ayudante de segunda'], [18000, 'Ayudante de primera'], [32000, 'JTP'], [50000, 'Docente'], [80000, 'Titular de cátedra'], [120000, 'Eminencia']];
+export function rango(total: number): { nombre: string; desde: number; sigue: string | null; hasta: number } {
+  let i = 0; while (i + 1 < RANGOS.length && total >= RANGOS[i + 1][0]) i++;
+  const s = RANGOS[i + 1]; return { nombre: RANGOS[i][1], desde: RANGOS[i][0], sigue: s?.[1] ?? null, hasta: s?.[0] ?? total };
 }
+/** Partidas de cuando se pagaba con horas de ayudantía: cada una vale esto, y lo ya canjeado cuenta para el rango. */
+export const POR_HORA = 600;
+export const desdeHoras = (horas: number, canjeado: number) => ({ puntos: horas * POR_HORA, total: horas * POR_HORA + canjeado });
 /** Puntos de una pieza bien guardada, según cuántas seguidas van. */
 export const puntosPieza = (racha: number) => PUNTOS.pieza + Math.min(PUNTOS.rachaMax, Math.floor(racha / 3) * PUNTOS.racha);
 export const puntosFinales = (base: number, sobra: number, nivel: Nivel) => Math.max(0, Math.round((base + Math.max(0, Math.floor(sobra)) * PUNTOS.segundo) * FACTOR[nivel]));

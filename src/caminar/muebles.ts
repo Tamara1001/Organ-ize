@@ -16,7 +16,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 // ---------- reparto de huecos (puro, sin escena) ----------
 export interface Espacio { w: number; d: number; alto: number; /** mínimo y máximo de estantes */ estantes: [number, number]; /** lo que ocupa cada estante */ grosor: number }
 export interface Hueco { x: number; y: number; z: number; giro: number }
-export interface Reparto { huecos: Hueco[]; estantes: number; /** Los primeros `base` apoyan en un piso; el resto va encimado. */ base: number; /** distancia al vecino más cercano de la fila */ aire: number; /** solapamiento, de 0 a 1 */ encima: number }
+export interface Reparto { huecos: Hueco[]; estantes: number; /** Los primeros `base` apoyan en un piso; el resto va encimado. */ base: number; /** distancia al vecino más cercano de la fila */ aire: number; /** solapamiento, de 0 a 1 */ encima: number; /** Casilleros iguales que nunca se tocan, para los lugares que mezclan piezas distintas. */ celda: { w: number; d: number }; centros: { x: number; z: number }[]; ancho: number; fondo: number }
 
 const centros = (n: number, total: number, t: number) => Array.from({ length: n }, (_, i) =>
   n === 1 ? 0 : total / n >= t ? (total * (i + 0.5)) / n - total / 2 : -total / 2 + t / 2 + (i * (total - t)) / (n - 1));
@@ -43,19 +43,24 @@ export function repartir({ cupo, tam }: Carga, e: Espacio): Reparto {
   }
   const lineas = m.est * m.filas, porCapa = Math.ceil(n / m.capas), zs = centros(m.filas, e.d, m.pd).reverse();
   const aire = m.cols > 1 ? Math.max(e.w / m.cols, 0) : e.w, largas = Math.max(m.pw, m.pd) / Math.min(m.pw, m.pd) > 2 && (aire < m.pw * 1.2 || m.capas > 1);
-  const huecos: Hueco[] = [];
+  const huecos: Hueco[] = [], medios: { x: number; z: number }[] = [], celda = { w: e.w / m.cols, d: e.d / m.filas };
   for (let capa = 0, resta = n; resta > 0; capa++) {
-    const hay = Math.min(porCapa, resta), orden: (Hueco & { k: number; l: number })[] = [];
+    const hay = Math.min(porCapa, resta), orden: (Hueco & { k: number; l: number; cx: number; cz: number })[] = [];
     resta -= hay;
     for (let l = 0; l < lineas; l++) {
       const cant = Math.floor(hay / lineas) + (l < hay % lineas ? 1 : 0), fila = Math.floor(l / m.est), est = l % m.est, xs = centros(cant, e.w, m.pw);
       // del centro hacia afuera; adelante y arriba primero
-      xs.forEach((x, i) => orden.push({ x, y: ((m.est - 1 - est) * e.alto) / m.est + capa * m.hy, z: zs[fila], giro: (m.rot * Math.PI) / 2 + (largas && (i + capa) % 2 ? Math.PI : 0), k: Math.abs(i - (cant - 1) / 2) + (i > (cant - 1) / 2 ? 0.1 : 0) + (estanteria ? fila * 100 : 0), l }));
+      xs.forEach((x, i) => orden.push({ cx: (i - (cant - 1) / 2) * celda.w, cz: ((m.filas - 1) / 2 - fila) * celda.d, x, y: ((m.est - 1 - est) * e.alto) / m.est + capa * m.hy, z: zs[fila], giro: (m.rot * Math.PI) / 2 + (largas && (i + capa) % 2 ? Math.PI : 0), k: Math.abs(i - (cant - 1) / 2) + (i > (cant - 1) / 2 ? 0.1 : 0) + (estanteria ? fila * 100 : 0), l }));
     }
     orden.sort((a, b) => a.k - b.k || a.l - b.l);
-    huecos.push(...orden.map(({ x, y, z, giro }) => ({ x, y, z, giro })));
+    huecos.push(...orden.map(({ x, y, z, giro }) => ({ x, y, z, giro }))); medios.push(...orden.map((o) => ({ x: o.cx, z: o.cz })));
   }
-  return { huecos, estantes: m.est, base: Math.min(n, porCapa), aire, encima: m.encima };
+  return { huecos, estantes: m.est, base: Math.min(n, porCapa), aire, encima: m.encima, celda, centros: medios, ancho: e.w, fondo: e.d };
+}
+/** Dónde se apoya una pieza en su casillero: al medio, corrida lo justo para no salirse del cajón. `k` la achica un poco si invade a las de al lado. */
+export function enCelda(r: Reparto, i: number, tam?: { x: number; z: number }): Hueco & { k: number } {
+  const h = r.huecos[i], c = r.centros[i], cruz = Math.abs(Math.sin(h.giro)) > 0.5, w0 = tam ? (cruz ? tam.z : tam.x) : 0, d0 = tam ? (cruz ? tam.x : tam.z) : 0, k = clamp(Math.min(r.celda.w / (w0 || 1e-3), r.celda.d / (d0 || 1e-3)), 0.6, 1), w = w0 * k, d = d0 * k, mx = Math.max(0, (r.ancho - w) / 2), mz = Math.max(0, (r.fondo - d) / 2);
+  return { x: clamp(c.x, -mx, mx), y: h.y, z: clamp(c.z, -mz, mz), giro: h.giro, k };
 }
 
 // ---------- geometría ----------
@@ -233,7 +238,7 @@ function atlas(def: DefMueble, estilo: EstiloSala, chapa: boolean): THREE.Textur
 const CEL = 256, MARGEN = 0.09, FS = 5;
 /** La única pieza que acepta el lugar (o el par), si es una sola: entonces el hueco tiene su forma. */
 function unica(d: DefLugar): G | null { const ids = PIEZAS.filter((p) => acepta(p, d)); return ids.length && ids.every((p) => p.nombre === ids[0].nombre) ? MODELOS.get(ids[0].id) ?? null : null; }
-function atlasSiluetas(formas: (G | null)[], medidas: { w: number; d: number }[]): THREE.Texture {
+function atlasSiluetas(formas: (G | null)[], medidas: ({ w: number; d: number } | undefined)[]): THREE.Texture {
   const [c, x] = lienzo(CEL * 4, CEL * FS), util = CEL * (1 - 2 * MARGEN);
   formas.forEach((g, i) => {
     const [m, k] = lienzo(CEL, CEL);
@@ -250,8 +255,8 @@ function atlasSiluetas(formas: (G | null)[], medidas: { w: number; d: number }[]
       }
       k.fill(); k.lineWidth = 5; k.lineJoin = 'round'; k.stroke();
     } else {
-      // forma genérica: un óvalo blando con la proporción de la pieza
-      const { w, d } = medidas[i], r = 0.46 * Math.min(w, d);
+      // acá van piezas distintas: una bandeja con divisiones parejas, que no dice cuál va en cada lado
+      const { w, d } = medidas[i] ?? { w: 1, d: 1 }, r = Math.min(0.016, 0.2 * Math.min(w, d));
       k.save(); k.translate(CEL * MARGEN, CEL * MARGEN); k.scale(util / w, util / d); k.roundRect(0, 0, w, d, r); k.restore(); k.fill();
     }
     const tenir = (color: string) => { const [t, y] = lienzo(CEL, CEL); y.drawImage(m, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, CEL, CEL); return t; };
@@ -268,13 +273,14 @@ function atlasSiluetas(formas: (G | null)[], medidas: { w: number; d: number }[]
   });
   return aTextura(c);
 }
-function siluetas(i: number, rep: Reparto, tam: Carga['tam'], forma: G | null, w: number, y: number): G[] {
+/** Lo que separa un casillero de otro, en metros. */
+const AIRE = 0.012;
+function siluetas(i: number, rep: Reparto, forma: G | null, w: number, y: number): G[] {
   const uv: Recorte = [(i % 4) / 4, Math.floor(i / 4) / FS, ((i % 4) + 1) / 4, (Math.floor(i / 4) + 1) / FS], k = 1 / (1 - 2 * MARGEN);
   const s = forma?.boundingBox?.getSize(V(0, 0, 0));
-  return rep.huecos.slice(0, rep.base).map((h) => {
-    const cruz = Math.abs(Math.sin(h.giro)) > 0.5, tw = (s ? s.x * ESCALA : tam.w * 0.94) * k, td = (s ? s.z * ESCALA : tam.d * 0.94) * k;
-    const aw = s || cruz ? tw : Math.min(tw, rep.aire * 0.94 * k), ad = !s && cruz ? Math.min(td, rep.aire * 0.94 * k) : td;
-    return lamina(Math.min(aw, w * k), ad, 0, 0, 0, uv).rotateX(-Math.PI / 2).rotateY(h.giro).translate(h.x, h.y + y, h.z);
+  return rep.huecos.slice(0, rep.base).map((h, j) => {
+    if (!s) return lamina((rep.celda.w - AIRE) * k, (rep.celda.d - AIRE) * k, 0, 0, 0, uv).rotateX(-Math.PI / 2).translate(rep.centros[j].x, h.y + y, rep.centros[j].z);
+    return lamina(Math.min(s.x * ESCALA * k, w * k), s.z * ESCALA * k, 0, 0, 0, uv).rotateX(-Math.PI / 2).rotateY(h.giro).translate(h.x, h.y + y, h.z);
   });
 }
 
@@ -342,11 +348,10 @@ function llenar(T: Taller, x0: number, x1: number, y: number, z: number, alto: n
     }
   }
 }
-/** Cartel al centro y, a los costados, más cosas guardadas. Si lleva un pedazo de maniquí, la izquierda queda libre para apoyarlo. */
+/** Cartel al centro y, a los costados, más cosas guardadas. */
 function corona(o: Obra, y: number, z: number, zc: number, prof: number, lote: 'mueble' | 'pintado', hay: string, c?: string) {
   const w = anchoCartel(o.ancho) + 0.1;
-  if (o.def.pedazo) o.grupo.userData.repisa = { x: -(o.ancho + w) / 4, y, z: zc, lado: (o.ancho - w) / 2 };
-  for (const s of o.def.pedazo ? [1] : [-1, 1]) { const a = s * (w / 2), b = s * (o.ancho / 2 - 0.03); llenar(o.T, Math.min(a, b), Math.max(a, b), y, zc, 0.34, prof, o.rnd, hay); }
+  for (const s of [-1, 1]) { const a = s * (w / 2), b = s * (o.ancho / 2 - 0.03); llenar(o.T, Math.min(a, b), Math.max(a, b), y, zc, 0.34, prof, o.rnd, hay); }
   return y + cartel(o.T, o.ancho, y, z, lote, c);
 }
 const anchoCartel = (ancho: number) => Math.min(ancho * 0.64, 1.7);
@@ -390,6 +395,8 @@ class Casillero implements Lugar {
   reloj = 9;
   luz = 0;
   despierto = true;
+  /** Junta piezas distintas: se apoyan al medio de su casillero. */
+  mezcla = false;
   /** Aplica la posición actual a las instancias. */
   poner: (l: Casillero) => void = () => {};
   colorear: (l: Casillero, c: THREE.Color) => void = () => {};
@@ -398,9 +405,9 @@ class Casillero implements Lugar {
     this.a = new Resorte(0, peso, Math.sqrt(peso) * 0.95);
   }
   get abierto() { return this.a.obj === 1; }
-  hueco(i: number) { const h = this.rep.huecos, k = h[((Math.floor(i) % h.length) + h.length) % h.length] ?? h[0]; return { ...k, y: k.y + this.piso }; }
+  hueco(i: number, tam?: { x: number; z: number }) { const h = this.rep.huecos, j = ((Math.floor(i) % h.length) + h.length) % h.length || 0, k = this.mezcla ? enCelda(this.rep, j, tam) : { ...h[j], k: 1 }; return { ...k, y: k.y + this.piso }; }
   frente() { this.mueble.grupo.updateWorldMatrix(true, false); return this.mueble.grupo.localToWorld(this.pie.clone()); }
-  abrir() { if (this.sellado || this.abierto) return; this.a.obj = 1; this.reloj = 0; this.despierto = true; }
+  abrir() { if (this.abierto) return; this.a.obj = 1; this.reloj = 0; this.despierto = true; }
   cerrar() { if (!this.abierto) return; this.a.obj = 0; this.despierto = true; }
   sellar(si: boolean) {
     if (si === this.sellado) return;
@@ -446,16 +453,16 @@ class Casillero implements Lugar {
 const BIEN = new THREE.Color(1.15, 1.9, 1.05), MAL = new THREE.Color(2, 0.62, 0.5);
 
 // ---------- mueble ----------
-interface Obra { T: Taller; def: DefMueble; cargas: Carga[]; mueble: Mueble; grupo: THREE.Group; ancho: number; rnd: () => number; lugares: Casillero[]; blanco: THREE.Material; adentro: THREE.Material; formas: (G | null)[]; alListo: (() => void)[] }
+interface Obra { T: Taller; def: DefMueble; cargas: Carga[]; mueble: Mueble; grupo: THREE.Group; ancho: number; rnd: () => number; lugares: Casillero[]; blanco: THREE.Material; adentro: THREE.Material; formas: (G | null)[]; celdas: Reparto['celda'][]; alListo: (() => void)[] }
 
 function blanco(o: Obra, l: Casillero, padre: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, adentro = false) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), adentro ? o.adentro : o.blanco);
   m.position.set(x, y, z); m.userData.lugar = l; padre.add(m); l.blancos.push(m);
   return m;
 }
-/** Sello: llega desde el aire, grande, y se achica al pegar. */
-function moverSello(T: Taller, l: Casillero, id: number, base: THREE.Matrix4, x: number, y: number, z: number) {
-  const s = l.sello.x, si = l.sellado ? l.a.x < 0.02 : s > 0.03;
+/** Sello: llega desde el aire, grande, y se achica al pegar. En un cajón viaja con el frente; con hojas, se ve solo cerrado. */
+function moverSello(T: Taller, l: Casillero, id: number, base: THREE.Matrix4, x: number, y: number, z: number, viaja = false) {
+  const s = l.sello.x, junto = l.a.x < 0.02 || (viaja && l.pegado), si = junto && (l.sellado || s > 0.03);
   T.ver('pintado', id, si);
   if (!si) return;
   const k = l.sellado ? 1 + (1 - s) * 1.7 : Math.max(0.01, s);
@@ -478,8 +485,12 @@ function cajonera(o: Obra): number {
   // alzada con guardado viejo
   const y0 = tope + 0.036, zA = -0.215, pA = 0.34, hA = 0.385;
   for (let c = 0; c <= def.columnas; c++) T.fijo('mueble', caja(0.024, hA * 2, pA, (c - def.columnas / 2) * (col - 0.02), y0 + hA, zA, { eje: 'y' }));
-  T.fijo('mueble', caja(ancho - 0.05, hA * 2, 0.012, 0, y0 + hA, -0.382, { r: 0 }), caja(ancho - 0.05, 0.02, pA - 0.01, 0, y0 + hA, zA, { r: 0.003 }), caja(ancho, 0.028, pA + 0.05, 0, y0 + hA * 2 + 0.01, zA + 0.012, { r: 0.008 }), caja(ancho - 0.03, 0.03, 0.018, 0, y0 + hA * 2 - 0.018, zA + pA / 2 + 0.004));
-  for (let c = 0; c < def.columnas; c++) for (let f = 0; f < 2; f++) { const x = (c + 0.5 - def.columnas / 2) * (col - 0.02); llenar(T, x - col / 2 + 0.03, x + col / 2 - 0.03, y0 + f * (hA + 0.01), zA, hA - 0.04, pA - 0.02, rnd); }
+  T.fijo('mueble', caja(ancho - 0.05, hA * 2, 0.012, 0, y0 + hA, -0.382, { r: 0 }), caja(ancho, 0.028, pA + 0.05, 0, y0 + hA * 2 + 0.01, zA + 0.012, { r: 0.008 }), caja(ancho - 0.03, 0.03, 0.018, 0, y0 + hA * 2 - 0.018, zA + pA / 2 + 0.004));
+  // con miniatura, la primera columna queda sin estante ni cajas: es su vitrina, a la altura de los ojos
+  const nicho = def.pedazo ? 1 : 0, xA = (c: number) => (c + 0.5 - def.columnas / 2) * (col - 0.02);
+  T.fijo('mueble', caja((def.columnas - nicho) * (col - 0.02), 0.02, pA - 0.01, (xA(nicho) + xA(def.columnas - 1)) / 2, y0 + hA, zA, { r: 0.003 }));
+  if (nicho) o.grupo.userData.repisa = { x: xA(0), y: y0, z: -0.08, w: 0.8, h: 0.72, d: 0.54 };
+  for (let c = nicho; c < def.columnas; c++) for (let f = 0; f < 2; f++) { const x = xA(c); llenar(T, x - col / 2 + 0.03, x + col / 2 - 0.03, y0 + f * (hA + 0.01), zA, hA - 0.04, pA - 0.02, rnd); }
   const yC = y0 + hA * 2 + 0.024, alto = corona(o, yC, zA + pA / 2 + 0.01, zA, pA, 'mueble', 'cajas');
 
   // cajones
@@ -499,8 +510,8 @@ function cajonera(o: Obra): number {
     };
     if (!d) { o.alListo.push(() => { pone(0, 0, 0); T.tinta('papel', pap, _c.set('#d8d0c0')); }); continue; }
     const carga = o.cargas[i] ?? { cupo: 4, tam: { w: 0.2, h: 0.1, d: 0.2 } }, rep = repartir(carga, { w: w - 0.034, d: prof - 0.05, alto: 0.24, estantes: [1, 1], grosor: 0 }), g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null);
-    const pan = T.movil('pano', caja(w - 0.03, 0.006, prof - 0.02, 0, piso - 0.004, 0, { r: 0 })), sil = T.movil('siluetas', ...siluetas(i, rep, carga.tam, g, w, piso + 0.0008)), sel = T.movil('pintado', ...geoSello());
-    const l = new Casillero(d, i, o.mueble, carga.cupo, rep, piso, V(x, 0, fondo / 2 + 0.95), 62);
+    const pan = T.movil('pano', caja(w - 0.03, 0.006, prof - 0.02, 0, piso - 0.004, 0, { r: 0 })), sil = T.movil('siluetas', ...siluetas(i, rep, g, w, piso + 0.0008)), sel = T.movil('pintado', ...geoSello());
+    const l = new Casillero(d, i, o.mueble, carga.cupo, rep, piso, V(x, 0, fondo / 2 + 0.95), 62); l.mezcla = !g; if (!g) o.celdas[i] = rep.celda;
     const movil = new THREE.Group(); o.grupo.add(movil, l.nodo);
     const bCel = blanco(o, l, o.grupo, col, fila, 0.05, x, y + fila / 2, F + 0.01), bFre = blanco(o, l, movil, col - 0.02, hf + 0.02, 0.06, 0, hf / 2, F + 0.05), bAde = blanco(o, l, movil, w + 0.02, 0.4, prof + 0.04, 0, 0.2, 0, true);
     bAde.layers.disable(0); bFre.layers.disable(0);
@@ -511,7 +522,7 @@ function cajonera(o: Obra): number {
       l.nodo.visible = ve; T.ver('siluetas', sil, ve); T.ver('pano', pan, ve);
       T.mover('pano', pan, base); T.mover('siluetas', sil, base);
       if (bCel.layers.isEnabled(0) === l.abierto) { bCel.layers.toggle(0); bFre.layers.toggle(0); bAde.layers.toggle(0); }
-      moverSello(T, l, sel, mf, 0.345, hf / 2 + 0.004, 0.03);
+      moverSello(T, l, sel, mf, 0.345, hf / 2 + 0.004, 0.03, true);
     };
     l.colorear = (_, k) => T.tinta('papel', pap, k);
     o.alListo.push(() => T.tinta('pano', pan, _c.set(FIELTROS[(i + Math.floor(i / def.columnas)) % FIELTROS.length])));
@@ -545,7 +556,7 @@ function conHojas(o: Obra, i: number, x: number, y: number, k: Hojas, geos: (s: 
   if (!d) { o.alListo.push(() => { pone(0, 0, 0); T.tinta('papel', rot.lote, _c.set('#d8d0c0')); }); return null; }
   const l = new Casillero(d, i, o.mueble, carga.cupo, rep, piso, V(x, 0, MEDIDAS[def.tipo].fondo / 2 + 0.85), k.peso), sel = T.movil('pintado', ...geoSello());
   l.nodo.position.set(x, y, vol.z); o.grupo.add(l.nodo);
-  const bCel = blanco(o, l, o.grupo, k.col, k.fila, 0.05, x, y + k.fila / 2, k.z), bAde = blanco(o, l, o.grupo, vol.w + 0.03, k.fila, vol.d + 0.04, x, y + k.fila / 2, vol.z, true);
+  const bCel = blanco(o, l, o.grupo, k.col, k.fila, 0.05, x, y + k.fila / 2, k.z), bAde = blanco(o, l, o.grupo, k.col - 0.02, k.fila, vol.d + 0.04, x, y + k.fila / 2, vol.z, true);
   const bHojas = hojas.map(({ s }) => { const p = new THREE.Group(); o.grupo.add(p); p.position.set(x - s * k.w, y + k.y, k.z); return { s, p, b: blanco(o, l, p, k.w, k.h, 0.04, (s * k.w) / 2, k.h / 2, 0.02) }; });
   // el dintel con el rótulo sigue apuntable con la puerta abierta
   blanco(o, l, o.grupo, k.col - 0.01, k.fila - k.y - k.h + 0.01, 0.05, x, y + (k.fila + k.y + k.h) / 2, k.z);
@@ -603,7 +614,7 @@ function heladera(o: Obra, estilo: EstiloSala): number {
     const en = new THREE.Matrix4().makeTranslation(x, y, 0);
     o.alListo.push(() => { T.mover('luz', luz, en); T.tinta('luz', luz, _c.setScalar(0.3)); });
     if (!l) continue;
-    const g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null), sil = T.movil('siluetas', ...siluetas(i, rep, carga.tam, g, iw, pisoI + 0.001)), tinta = l.colorear;
+    const g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null), sil = T.movil('siluetas', ...siluetas(i, rep, g, iw, pisoI + 0.001)), tinta = l.colorear; l.mezcla = !g; if (!g) o.celdas[i] = rep.celda;
     o.alListo.push(() => T.mover('siluetas', sil, _m.makeTranslation(x, y, zi)));
     l.colorear = (q, k) => { tinta(q, k); const b = 0.3 + q.luz * 0.95; T.tinta('luz', luz, _c.setRGB(b * 0.97, b, b * 1.02)); };
   }
@@ -642,7 +653,7 @@ function vitrina(o: Obra): number {
       };
     }, { lote: pap }, rep, carga, pisoI, { w: iw, h: ih, d: id, z: zi });
     if (!l) continue;
-    const g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null), sil = T.movil('siluetas', ...siluetas(i, rep, carga.tam, g, iw, pisoI + 0.001));
+    const g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null), sil = T.movil('siluetas', ...siluetas(i, rep, g, iw, pisoI + 0.001)); l.mezcla = !g; if (!g) o.celdas[i] = rep.celda;
     o.alListo.push(() => T.mover('siluetas', sil, _m.makeTranslation(x, y, zi)));
   }
   return alto;
@@ -662,10 +673,10 @@ export const armarMueble: FabricaMueble = (def, cargas, estilo) => {
       propios.forEach((p) => p.dispose());
     },
   };
-  const o: Obra = { T, def, cargas, mueble, grupo, ancho, rnd, lugares, blanco: new THREE.MeshBasicMaterial(invisible), adentro: new THREE.MeshBasicMaterial({ ...invisible, side: THREE.BackSide }), formas: def.lugares.map(unica), alListo: [] };
+  const o: Obra = { T, def, cargas, mueble, grupo, ancho, rnd, lugares, blanco: new THREE.MeshBasicMaterial(invisible), adentro: new THREE.MeshBasicMaterial({ ...invisible, side: def.tipo === 'cajonera' ? THREE.BackSide : THREE.DoubleSide }), formas: def.lugares.map(unica), celdas: [], alListo: [] };
   cuerpo.alto = def.tipo === 'cajonera' ? cajonera(o) : def.tipo === 'heladera' ? heladera(o, estilo) : vitrina(o);
 
-  const tPapel = atlas(def, estilo, def.tipo === 'heladera'), tSil = atlasSiluetas(o.formas, cargas.map((c) => c.tam)), tPano = texPano(), tVidrio = texVidrio(def.tipo === 'heladera');
+  const tPapel = atlas(def, estilo, def.tipo === 'heladera'), tSil = atlasSiluetas(o.formas, o.celdas), tPano = texPano(), tVidrio = texVidrio(def.tipo === 'heladera');
   const mats: Partial<Record<NomLote, THREE.Material>> = {
     mueble: estilo.mueble, madera: estilo.madera, metal: estilo.metal,
     pintado: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: def.tipo === 'heladera' ? 0.42 : 0.7 }),

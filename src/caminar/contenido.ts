@@ -189,14 +189,15 @@ export const TURNOS: DefTurno[] = [
 ];
 
 export const MEJORAS: DefMejora[] = [
-  { id: 'brazos', nombre: 'Práctica con las pilas', texto: 'Llevás una pieza más en los brazos.', precios: [4, 7] },
-  { id: 'carrito', nombre: 'Bandeja extra', texto: 'Seis lugares más en el carrito.', precios: [4, 7] },
-  { id: 'zapatillas', nombre: 'Zapatillas cómodas', texto: 'Caminás más rápido, también con el carrito.', precios: [3, 6] },
-  { id: 'lector', nombre: 'Lector de etiquetas', texto: 'Al mirar un rótulo ves cuántas piezas faltan ahí, sin tener que abrirlo.', precios: [5] },
+  { id: 'brazos', nombre: 'Práctica con las pilas', texto: 'Un lugar más en la mano. Se puede canjear tres veces.', precios: [1000, 2500, 5000] },
+  { id: 'carrito', nombre: 'Bandeja extra', texto: 'Seis lugares más en el carrito.', precios: [2500, 5000] },
+  { id: 'zapatillas', nombre: 'Zapatillas cómodas', texto: 'Caminás más rápido, también con el carrito.', precios: [2000, 4000] },
+  { id: 'lector', nombre: 'Lector de etiquetas', texto: 'Al mirar un rótulo ves cuántas piezas faltan ahí, sin tener que abrirlo.', precios: [3000] },
+  { id: 'campanita', nombre: 'Campanita de bolsillo', texto: 'Con la G hacés brillar las piezas sueltas desde donde estés, sin volver al escritorio.', precios: [2000] },
 ];
 /** En la campaña los turnos se abren de a uno; en modo libre están todos. */
 export const abierto = (p: Pick<PartidaDeposito, 'libre' | 'turnos'>, i: number) => p.libre || i === 0 || TURNOS[i].id in p.turnos || TURNOS[i - 1].id in p.turnos;
-export const CUPO = { brazos: 8, porBrazos: 1, carrito: 18, porCarrito: 6 };
+export const CUPO = { brazos: 5, porBrazos: 1, carrito: 18, porCarrito: 6 };
 
 /** Turno al azar con cualquier pieza que tenga lugar en la sala. */
 export function turnoLibre(sala: SalaBase, n = 90): DefTurno {

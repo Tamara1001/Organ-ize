@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { celdaCarro, entraEn, Huecos, queHace, type Situacion } from '../src/caminar/manos';
+import { celdaCarro, entraEn, Huecos, queHace, queMueve, type Situacion } from '../src/caminar/manos';
 
 describe('casilleros', () => {
   it('nunca hay dos cosas en el mismo, aunque se saque del medio', () => {
@@ -19,25 +19,32 @@ describe('casilleros', () => {
   it('la rueda no rompe con las manos vacías', () => { expect(new Huecos<string>(3).rodar(0, 1)).toBe(-1); });
 });
 
-describe('qué hace E', () => {
-  const s = (o: Partial<Situacion>): Situacion => ({ mira: 'lugar', lugar: 'abierto', mano: false, cabe: true, empuja: false, hay: true, entra: true, venia: null, ...o });
-  it('mano vacía saca, mano llena guarda', () => { expect(queHace(s({}))).toBe('sacar'); expect(queHace(s({ mano: true }))).toBe('guardar'); expect(queHace(s({ mira: 'carrito', mano: true }))).toBe('cargar'); });
-  it('se pueden sacar varias seguidas de un cajón o del carrito sin volver a meterlas', () => {
+describe('qué hace cada tecla', () => {
+  const s = (o: Partial<Situacion>): Situacion => ({ mira: 'lugar', abierto: true, mano: false, cabe: true, empuja: false, hay: true, entra: true, venia: null, ...o });
+  it('E: mano vacía saca, mano llena guarda', () => { expect(queHace(s({}))).toBe('sacar'); expect(queHace(s({ mano: true }))).toBe('guardar'); expect(queHace(s({ mira: 'carrito', mano: true }))).toBe('cargar'); });
+  it('E: se pueden sacar varias seguidas de un cajón o del carrito sin volver a meterlas', () => {
     for (const mira of ['lugar', 'carrito'] as const) {
       let dentro = 5, mano = 0, venia: Situacion['venia'] = null;
       for (let i = 0; i < 5; i++) { expect(queHace(s({ mira, mano: mano > 0, hay: dentro > 0, venia }))).toBe('sacar'); dentro--; mano++; venia = 'sacar'; }
-      expect(queHace(s({ mira, mano: true, hay: false, venia }))).toBe(mira === 'lugar' ? 'cerrar' : 'empujar');
+      expect(queHace(s({ mira, mano: true, hay: false, venia }))).toBeNull();
     }
   });
-  it('se pueden guardar varias seguidas, y la de más cierra en vez de sacar la última', () => {
+  it('E: se pueden guardar varias seguidas, y la de más no saca la última', () => {
     let mano = 4, venia: Situacion['venia'] = null;
     while (mano) { expect(queHace(s({ mano: true, venia }))).toBe('guardar'); mano--; venia = 'guardar'; }
-    expect(queHace(s({ venia }))).toBe('cerrar'); expect(queHace(s({ mira: 'carrito', venia }))).toBe('empujar');
+    expect(queHace(s({ venia }))).toBeNull(); expect(queHace(s({ mira: 'carrito', venia }))).toBeNull();
   });
-  it('sin lugar avisa o cierra', () => { expect(queHace(s({ mano: true, entra: false }))).toBe('cerrar'); expect(queHace(s({ mira: 'carrito', mano: true, entra: false }))).toBe('lleno'); expect(queHace(s({ cabe: false }))).toBe('lleno'); });
-  it('lo que está suelto siempre se agarra', () => { expect(queHace(s({ mira: 'suelta', mano: true }))).toBe('agarrar'); expect(queHace(s({ mira: 'suelta', cabe: false }))).toBe('lleno'); });
-  it('sin mirar nada suelta lo de la mano y después el carrito', () => { expect(queHace(s({ mira: 'nada', mano: true, empuja: true }))).toBe('soltar'); expect(queHace(s({ mira: 'nada', empuja: true }))).toBe('estacionar'); expect(queHace(s({ mira: 'nada' }))).toBeNull(); });
-  it('lo sellado no se toca y lo cerrado se abre', () => { expect(queHace(s({ lugar: 'sellado' }))).toBeNull(); expect(queHace(s({ lugar: 'cerrado', mano: true }))).toBe('abrir'); });
+  it('E: sin lugar avisa', () => { expect(queHace(s({ mano: true, entra: false }))).toBe('lleno'); expect(queHace(s({ mira: 'carrito', mano: true, entra: false }))).toBe('lleno'); expect(queHace(s({ cabe: false }))).toBe('lleno'); });
+  it('E: lo que está suelto siempre se agarra', () => { expect(queHace(s({ mira: 'suelta', mano: true }))).toBe('agarrar'); expect(queHace(s({ mira: 'suelta', cabe: false }))).toBe('lleno'); });
+  it('E nunca suelta, abre ni empuja', () => {
+    for (const mano of [true, false]) for (const empuja of [true, false]) { expect(queHace(s({ mira: 'nada', mano, empuja }))).toBeNull(); expect(queHace(s({ abierto: false, mano, empuja }))).toBeNull(); }
+    expect(queHace(s({ mira: 'carrito', hay: false }))).toBeNull();
+  });
+  it('clic y F: siempre lo mismo, haya lo que haya en la mano', () => {
+    for (const empuja of [true, false]) { expect(queMueve({ mira: 'lugar', abierto: false, empuja })).toBe('abrir'); expect(queMueve({ mira: 'lugar', abierto: true, empuja })).toBe('cerrar'); }
+    expect(queMueve({ mira: 'carrito', empuja: false })).toBe('empujar'); expect(queMueve({ mira: 'carrito', empuja: true })).toBe('estacionar');
+    expect(queMueve({ mira: 'nada', empuja: true })).toBe('estacionar'); expect(queMueve({ mira: 'suelta', empuja: false })).toBeNull(); expect(queMueve({ mira: 'nada', empuja: false })).toBeNull();
+  });
 });
 
 describe('carrito', () => {

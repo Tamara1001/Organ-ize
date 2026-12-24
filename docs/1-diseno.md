@@ -31,7 +31,7 @@ El juego reutiliza las piezas y cambia la consigna. Eso trae tres ventajas:
 5. Lo que está mal vuelve a la mesa con una nota corta que da una pista, no la respuesta.
 6. Al terminar ves el antes y el después, y se suma una ficha por pieza a tu cuaderno.
 
-Eso describe el modo Mesa. En el modo Depósito se recorre la sala, se juntan piezas repetidas en los brazos o en el carrito y se guardan en muebles con rótulo fijo. Cada mueble ya tiene parte de sus piezas: si entran 5 y hay 3 sueltas, 2 están guardadas. Arriba lleva un pedazo de maniquí de su región. Cada sala tiene su clima y se abre al terminar los dos turnos de la anterior, salvo en modo libre. Las horas de ayudantía que paga cada turno se cambian por mejoras.
+Eso describe el modo Mesa. En el modo Depósito se recorre la sala, se juntan piezas repetidas en los brazos o en el carrito y se guardan en muebles con rótulo fijo. Cada mueble ya tiene parte de sus piezas: si entran 5 y hay 3 sueltas, 2 están guardadas. Al lado, o en su propia vitrina, lleva un pedazo de maniquí de su región. Cada sala tiene su clima y se abre al terminar los dos turnos de la anterior, salvo en modo libre. Cada turno da puntos según lo bien que se guardó y la dificultad: suman para un rango que nunca baja y se canjean por mejoras.
 
 El desorden cuenta una historia y sube de a poco: primero las piezas están sobre las mesas, después también en el piso y en montones, y al final por todos lados. Nada interrumpe el turno: la pausa solo se abre si la pedís. Para quien no sabe anatomía hay un maniquí con las piezas puestas en su lugar, y el cuaderno se puede leer entero desde el principio (guardar bien una pieza solo le pone un tilde).
 

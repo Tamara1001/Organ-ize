@@ -5,7 +5,10 @@ const TEXTOS: [number, string][] = [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Extr
 let vista: Vista = { texto: 1 };
 function aplicar() {
   const r = document.documentElement;
-  r.style.setProperty('--esc', String(Math.max(0.8, Math.min(1.7, innerWidth / 1280, innerHeight / 720)) * vista.texto));
+  const esc = Math.max(0.8, Math.min(1.7, innerWidth / 1280, innerHeight / 720)) * vista.texto;
+  r.style.setProperty('--esc', String(esc));
+  // cuánto lugar queda de verdad, ya descontado el tamaño del texto
+  r.dataset.ancho = innerWidth / esc < 1120 ? 'chico' : 'normal';
   for (const b of document.querySelectorAll<HTMLElement>('[data-texto-v]')) b.setAttribute('aria-checked', String(+b.dataset.textoV! === vista.texto));
 }
 let puesto = false;

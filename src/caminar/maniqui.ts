@@ -270,7 +270,7 @@ function cortar(g: THREE.BufferGeometry, planos: { eje: number; signo: number; v
 const moldes = new Map<Pedazo, { cuerpo: THREE.BufferGeometry; piel: THREE.BufferGeometry; tam: THREE.Vector3; arbol: Arbol }>();
 let comun: { piel: THREE.Material; base: THREE.Material } | null = null;
 /** Miniatura de un mueble: también dice qué pieza se le señala. */
-export type Mini = Pick<Maniqui, 'grupo' | 'apuntar' | 'resaltar' | 'soltar'>;
+export type Mini = Pick<Maniqui, 'grupo' | 'apuntar' | 'resaltar' | 'soltar'> & { /** Ancho, alto y fondo, con la base. */ tam: THREE.Vector3 };
 /** Miniatura de una parte del maniquí sobre una base, apoyada en y = 0 y mirando a +z. Las geometrías duran toda la partida. */
 export async function cargarPedazo(id: Pedazo): Promise<Mini> {
   const m = await (molde ??= cargar().catch((e) => { molde = null; throw e; })), q = CORTES[id];
@@ -298,7 +298,7 @@ export async function cargarPedazo(id: Pedazo): Promise<Mini> {
   g.add(base, cuerpo); if (!q.huesos) { const piel = new THREE.Mesh(k.piel, comun.piel); piel.renderOrder = 2; piel.position.y = 0.028; g.add(piel); }
   g.rotation.y = q.giro ?? 0;
   return {
-    grupo: g, apuntar: apuntador(cuerpo, k.arbol, m.ids),
+    grupo: g, tam: new THREE.Vector3(Math.max(k.tam.x, Math.min(r, 0.24) * 2), k.tam.y + 0.028, Math.max(k.tam.z, Math.min(r, 0.24) * 2)), apuntar: apuntador(cuerpo, k.arbol, m.ids),
     resaltar(id) { u.uPieza.value = id ? m.ids.indexOf(id) : -1; u.uBrillo.value = id ? 1 : 0; u.uApaga.value = id ? 0.5 : 0; },
     soltar() { g.removeFromParent(); mat.dispose(); base.geometry.dispose(); },
   };

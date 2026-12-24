@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { repartir, type Espacio } from '../src/caminar/muebles';
+import { enCelda, repartir, type Espacio } from '../src/caminar/muebles';
 
 const CAJON: Espacio = { w: 0.854, d: 0.685, alto: 0.24, estantes: [1, 1], grosor: 0 }, HELADERA: Espacio = { w: 0.855, d: 0.62, alto: 0.786, estantes: [2, 3], grosor: 0.012 }, VITRINA: Espacio = { w: 0.966, d: 0.43, alto: 0.44, estantes: [1, 2], grosor: 0.016 };
 const TAMS: Record<string, [Espacio, [number, number, number][]]> = {
@@ -25,6 +25,18 @@ describe('reparto de huecos', () => {
     for (const [e, tams] of Object.values(TAMS)) for (const [w, h, d] of tams) for (const cupo of [4, 6, 10, 14]) {
       const { huecos } = repartir({ cupo, tam: { w, h, d } }, e);
       huecos.forEach((a, i) => huecos.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `${w}x${h}x${d} cupo ${cupo}`).toBeGreaterThan(0.03)));
+    }
+  });
+  it('los casilleros de los lugares mezclados no se tocan ni se salen', () => {
+    for (const [e, tams] of Object.values(TAMS)) for (const [w, h, d] of tams) for (let cupo = 1; cupo <= 40; cupo++) {
+      const r = repartir({ cupo, tam: { w, h, d } }, e), que = `${w}x${h}x${d} cupo ${cupo}`, base = r.centros.slice(0, r.base).map((c, i) => ({ ...c, y: r.huecos[i].y }));
+      expect(r.centros.length, que).toBe(cupo);
+      base.forEach((a, i) => {
+        expect(Math.abs(a.x) + r.celda.w / 2, que).toBeLessThanOrEqual(e.w / 2 + 1e-6); expect(Math.abs(a.z) + r.celda.d / 2, que).toBeLessThanOrEqual(e.d / 2 + 1e-6);
+        for (const b of base.slice(i + 1)) expect(a.y !== b.y || Math.abs(a.x - b.x) > r.celda.w - 1e-6 || Math.abs(a.z - b.z) > r.celda.d - 1e-6, que).toBe(true);
+      });
+      // una pieza de cualquier tamaño permitido queda adentro
+      for (const t of [{ x: w, z: d }, { x: 0.03, z: 0.03 }]) for (let i = 0; i < cupo; i++) { const q = enCelda(r, i, t), cruz = Math.abs(Math.sin(q.giro)) > 0.5; expect(Math.abs(q.x) + ((cruz ? t.z : t.x) * q.k) / 2, que).toBeLessThanOrEqual(e.w / 2 + 1e-6); expect(Math.abs(q.z) + ((cruz ? t.x : t.z) * q.k) / 2, que).toBeLessThanOrEqual(e.d / 2 + 1e-6); expect(q.k, que).toBeGreaterThanOrEqual(0.6); expect(q.k, que).toBeLessThanOrEqual(1); }
     }
   });
   it('aguanta medidas imposibles', () => {

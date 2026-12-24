@@ -9,6 +9,8 @@ import type { Ajustes, Meta, Nivel } from './ajustes';
 /** Las geometrías de MODELOS están en unidades de la mesa: acá se dibujan multiplicadas por esto (fémur: 0,52 m). */
 export const ESCALA = 0.22;
 export const OJOS = 1.62;
+/** Altura de los ojos agachado: alcanza para ver el piso debajo de las mesas y los cajones de abajo. */
+export const AGACHADO = 0.86;
 
 export type IdSala = 'huesos' | 'extremos' | 'frio' | 'craneo' | 'aula';
 export type Giro = 0 | 1 | 2 | 3;
@@ -88,13 +90,14 @@ export interface Lugar {
   readonly blancos: THREE.Object3D[];
   readonly abierto: boolean;
   readonly sellado: boolean;
-  /** Posición y giro del hueco i, en coordenadas de `nodo`. La pieza se apoya con su base (y = 0 de su geometría) en y. */
-  hueco(i: number): { x: number; y: number; z: number; giro: number };
+  /** Posición y giro del hueco i, en coordenadas de `nodo`. La pieza se apoya con su base (y = 0 de su geometría) en y. Con `tam` (en metros) la centra en su casillero sin que se salga. */
+  /** `k`: cuánto se achica la pieza para no invadir el casillero de al lado. */
+  hueco(i: number, tam?: { x: number; z: number }): { x: number; y: number; z: number; giro: number; k: number };
   /** Punto del mundo justo enfrente, sobre el piso, donde caen las piezas rechazadas. */
   frente(): THREE.Vector3;
   abrir(): void;
   cerrar(): void;
-  /** Muestra el sello verde (o lo saca). Un lugar sellado no se abre. */
+  /** Muestra el sello verde de completo (o lo saca). Sellado también se puede abrir. */
   sellar(si: boolean): void;
   /** Resalta el rótulo cuando se lo mira. */
   mirar(si: boolean): void;
@@ -114,14 +117,14 @@ export interface Carga { cupo: number; tam: { w: number; h: number; d: number } 
 export type FabricaMueble = (def: DefMueble, cargas: Carga[], estilo: EstiloSala) => Mueble;
 
 // ---------- src/caminar/interfaz ----------
-export type IdMejora = 'brazos' | 'carrito' | 'zapatillas' | 'lector';
+export type IdMejora = 'brazos' | 'carrito' | 'zapatillas' | 'lector' | 'campanita';
 export interface DefMejora { id: IdMejora; nombre: string; texto: string; precios: number[] }
 /** `nivel`: dificultad con la que se logró esa nota. `puntos` y `tiempo`: mejor puntaje jugando por puntaje y contra reloj. */
 export interface Hecho { nota: number; dificil: boolean; nivel?: Nivel; puntos?: number; tiempo?: number }
 /** Lo que se va sumando partida tras partida, para los logros. Solo cuenta de dificultad media para arriba. */
 export interface Cuentas { piezas: number; turnos: number; perfectos: number; salas: string[]; tipos: string[]; dificiles: string[]; impecables: string[] }
 export interface PartidaDeposito {
-  turnos: Record<string, Hecho>; mejoras: Partial<Record<IdMejora, number>>; horas: number; rastros: string[];
+  turnos: Record<string, Hecho>; mejoras: Partial<Record<IdMejora, number>>; /** Los que quedan para canjear por mejoras. */ puntos: number; /** Todos los que se ganaron: de acá sale el rango y nunca baja. */ total: number; rastros: string[];
   ajustes: Ajustes;
   /** Todos los turnos abiertos, sin orden. */
   libre: boolean;
@@ -136,7 +139,8 @@ export interface Resultado {
   puntos: number; /** Mejor marca anterior en este turno, si había. */ antes: number | null; record: boolean; seAcabo: boolean;
   /** Solo las que quedaron mal o sin guardar. */
   errores: { id: string; nombre: string; estaba: string; iba: string }[];
-  horasGanadas: number; rastros: DefRastro[]; abreSala: string | null; haySiguiente: boolean;
+  /** Lo que se sumó al puntaje general, y de dónde salió. */ ganados: number; detalle: [string, number][]; /** Rango nuevo, si se llegó a uno. */ subio: string | null;
+  rastros: DefRastro[]; abreSala: string | null; haySiguiente: boolean;
   /** Logros que se destrabaron recién. */
   logros: string[];
 }
@@ -151,4 +155,6 @@ export interface SonidoDeposito {
   /** Fondo continuo de la sala, muy bajo; null lo apaga con un fundido. */
   ambiente(sala: IdSala | null): void;
   compra(): void;
+  /** Campanita de mostrador, clara y larga. */
+  campana(): void;
 }

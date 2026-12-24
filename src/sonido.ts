@@ -871,6 +871,16 @@ export class Sonido implements SonidoDeposito {
     if (!abre) this.golpe(t + 0.3, 240 * p, 170, 0.09, 0.07);
   }
 
+  /** Botón apretado: seco y bajito, en el momento justo. */
+  toca(): void {
+    if (!this.listo) return;
+    this.marimba(392 * this.varPitch(), this.ctx!.currentTime, 0.09, 0.05);
+  }
+  campana(): void {
+    if (!this.listo) return;
+    const t = this.ctx!.currentTime;
+    for (const [f, v, d] of [[2093, 0.2, 0], [2093 * 1.504, 0.09, 0], [2093 * 2.01, 0.05, 0], [2093, 0.13, 0.16]] as const) this.campanita(f, t + d, v);
+  }
   compra(): void {
     if (!this.listo) return;
     const t = this.ctx!.currentTime;

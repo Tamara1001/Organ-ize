@@ -6,12 +6,12 @@ import { ENTRADAS, montarCuaderno, sabidas, type OpcionesCuaderno } from '../../
 import { ICONO } from '../../interfaz/iconos';
 import { barra, comunes } from '../../interfaz/ventanas';
 import { veredicto } from '../../reglas/clasificar';
-import { NOMBRE_NIVEL, PRESETS, type Ajustes, type Meta, type Preset } from '../ajustes';
+import { FACTOR, NOMBRE_NIVEL, PRESETS, type Ajustes, type Meta, type Preset } from '../ajustes';
 import { abierto, MEJORAS, muebleDe, SALAS, salaPara, TURNOS } from '../contenido';
 import { LOGRO, LOGROS } from '../logros';
 import type { DefRastro, DefSala, IdMejora, PartidaDeposito, Resultado, TipoMira, TipoRastro } from '../tipos';
 import * as armar from './armar';
-import { esc, horas, miles, num } from './armar';
+import { esc, miles, num } from './armar';
 import { donde, planta } from './planta';
 
 export interface OpcionesHud { efectos: number; musica: number; alta: boolean; sensibilidad: number; fichas: string[] }
@@ -22,13 +22,16 @@ export interface AccionesHud {
   /** Se cerró un panel chico: el juego recupera el mouse. */
   seguir(): void;
   salir(): void; mapa(): void; comprar(id: IdMejora): void; opciones(): void; guardar(): void; tutorial(): void;
-  foto(id: string): string; sonar(que: 'papel' | 'hover'): void;
+  foto(id: string): string; sonar(que: 'papel' | 'hover' | 'toca'): void;
+  pantalla(): void;
 }
 interface EnMano { id: string; nombre: string; latin: string }
 type Deslizable = 'efectos' | 'musica' | 'sensibilidad';
 type Panel = '' | 'rastro' | 'mapa' | 'resultado' | 'confirmar' | 'pausa' | 'cuaderno' | 'plano' | 'logros' | 'mejoras' | 'bienvenida' | 'ajustes';
 
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** Paneles que vuelven a donde se abrieron. */
+const CON_VUELTA: Panel[] = ['cuaderno', 'plano', 'logros', 'mejoras', 'ajustes'];
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dibujo = (caja: string, cuerpo: string, clase: string) => `<svg class="${clase}" viewBox="${caja}" aria-hidden="true">${cuerpo}</svg>`;
 
@@ -95,6 +98,7 @@ export class HudDeposito {
     this.juego = this.$('.hd-juego'); this.capa = this.$('.hd-capa');
     this.dibujarMira('nada');
     this.raiz.addEventListener('click', (e) => this.clic(e));
+    this.raiz.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('button:not(:disabled), input[type=checkbox]')) this.a.sonar('toca'); });
     this.raiz.addEventListener('input', (e) => this.ajustar(e.target as HTMLInputElement));
     this.raiz.addEventListener('pointerover', (e) => { if ((e.target as Element).closest('button:not(:disabled)') && !(e.relatedTarget as Element | null)?.closest?.('button')) this.a.sonar('hover'); });
     addEventListener('keydown', (e) => this.tecla(e), true);
@@ -112,9 +116,11 @@ export class HudDeposito {
   }
   mira(tipo: TipoMira, nombre: string | null, latin = '') {
     if (!this.cambio('mira', `${tipo}|${nombre}|${latin}`)) return;
-    this.dibujarMira(tipo);
+    const era = this.$('.hd-mira').dataset.t; this.dibujarMira(tipo); if (era !== tipo && tipo !== 'nada') this.reanimar(this.$('.hd-mira svg'), 'aparece');
     const e = this.$('.hd-etiqueta'); e.hidden = !nombre; e.innerHTML = esc(nombre ?? '') + (latin ? `<i class="latin" lang="la">${esc(latin)}</i>` : '');
   }
+  /** Se hizo algo con lo que se mira: la mira lo acusa. */
+  toque() { this.reanimar(this.$('.hd-mira svg'), 'golpe'); }
   /** Las teclas que hacen falta ahora, en una esquina. */
   teclas(t: Tecla[]) {
     if (this.cambio('teclas', t.map((x) => x.tecla + x.texto).join())) this.$('.hd-teclas').innerHTML = t.map((x) => `<li><kbd>${esc(x.tecla)}</kbd>${esc(x.texto)}</li>`).join('');
@@ -136,10 +142,10 @@ export class HudDeposito {
     while (lista.children.length < manos.length) lista.append(document.createElement('li'));
     [...lista.children].forEach((li, i) => {
       const p = manos[i], id = p ? p.id + (sinNombres ? '?' : '') : '', e = li as HTMLElement;
-      if (e.dataset.id !== id || !e.firstChild) { e.dataset.id = id; e.innerHTML = `<b>${(i + 1) % 10}</b>${p ? `<img src="${this.foto(p.id)}" alt="${sinNombres ? 'Pieza' : esc(p.nombre)}">` : ''}`; }
-      e.className = `${p ? '' : 'hueco'}${i === activa ? ' activa' : ''}`.trim();
+      if (e.dataset.id !== id || !e.firstChild) { if (p && e.firstChild) this.reanimar(e, 'entra'); e.dataset.id = id; e.innerHTML = `<b>${(i + 1) % 10}</b>${p ? `<img src="${this.foto(p.id)}" alt="${sinNombres ? 'Pieza' : esc(p.nombre)}">` : ''}`; }
+      e.classList.toggle('hueco', !p); e.classList.toggle('activa', i === activa);
     });
-    const t = this.$('.hd-activa'); t.classList.toggle('vacia', !a);
+    const t = this.$('.hd-activa'); t.classList.toggle('vacia', !a); if (this.cambio('nombre', `${a?.id}|${activa}`)) this.reanimar(t, 'cambia');
     t.innerHTML = a ? (sinNombres ? 'Pieza en la mano' : `${esc(a.nombre)}<i class="latin" lang="la">${esc(a.latin)}</i>`) : manos.some(Boolean) ? 'Mano vacía' : '';
   }
   /** Lo que hay arriba del carrito, casillero por casillero. */
@@ -149,6 +155,9 @@ export class HudDeposito {
     c.classList.toggle('tope', n >= cosas.length); c.querySelector('p')!.innerHTML = `${ICONO.carrito}<span>${n >= cosas.length ? 'Lleno' : `<b>${n}</b> de ${cosas.length}`}</span>`;
     const l = c.querySelector<HTMLElement>('ol')!; l.style.gridTemplateColumns = `repeat(${por}, 31px)`; l.innerHTML = cosas.map((id) => `<li>${id ? `<img src="${this.foto(id)}" alt="">` : ''}</li>`).join('');
   }
+  /** No entra nada más: la barra se sacude. */
+  lleno() { this.reanimar(this.$('.hd-fichas'), 'sacude'); }
+  private reanimar(e: Element, clase: string) { e.classList.remove(clase); void (e as HTMLElement).offsetWidth; e.classList.add(clase); }
   /** El carrito se ve en pantalla cuando se lo mira o se lo empuja. */
   verCarrito(si: boolean) { if (this.cambio('verCarrito', String(si))) this.$('.hd-carrito').hidden = !si; }
 
@@ -156,8 +165,7 @@ export class HudDeposito {
     const c = this.$('.hd-avance'), [a, b] = c.querySelectorAll('span'), barra = c.querySelector('b')!;
     c.hidden = false;
     const x = `<strong>${guardadas}</strong> de ${total} piezas`, y = `<strong>${cerrados}</strong> de ${lugares} lugares`;
-    if (a.innerHTML !== x) a.innerHTML = x;
-    if (b.innerHTML !== y) b.innerHTML = y;
+    for (const [e, t] of [[a, x], [b, y]] as const) if (e.innerHTML !== t) { const habia = !!e.innerHTML; e.innerHTML = t; if (habia) this.reanimar(e, 'suma'); }
     const ancho = `${total ? Math.round((guardadas / total) * 100) : 0}%`;
     if (barra.style.width !== ancho) barra.style.width = ancho;
   }
@@ -225,6 +233,8 @@ export class HudDeposito {
   }
   cerrar() {
     clearInterval(this.cuenta);
+    // se va desvaneciendo, pero ya no molesta: el juego sigue en el mismo instante
+    const p = this.capa.firstElementChild; if (p && !quieto()) { const g = p.cloneNode(true) as HTMLElement; g.classList.add('se-va'); g.removeAttribute('role'); g.setAttribute('aria-hidden', 'true'); g.inert = true; this.raiz.append(g); setTimeout(() => g.remove(), 150); }
     this.panel = ''; delete this.raiz.dataset.panel; this.siConfirma = undefined;
     this.capa.innerHTML = '';
   }
@@ -246,7 +256,7 @@ export class HudDeposito {
   /** Las ayudas una por una, a la vista. */
   private finos = false;
   /** Vuelve a dibujar el mapa sin perder el foco ni animar. */
-  private repintar(foco: string) { const donde = ['.hd-salas', '.hd-armar'].map((s) => this.capa.querySelector(s)?.scrollTop ?? 0); this.mapa(this.elegido, true); ['.hd-salas', '.hd-armar'].forEach((s, i) => { this.$(s).scrollTop = donde[i]; }); this.capa.querySelector<HTMLElement>(foco)?.focus({ preventScroll: true }); }
+  private repintar(foco: string) { const donde = ['.hd-salas', '.hd-armar'].map((s) => this.capa.querySelector(s)?.scrollTop ?? 0); this.mapa(this.elegido, true); ['.hd-salas', '.hd-armar'].forEach((s, i) => { this.$(s).scrollTop = donde[i]; }); const f = this.capa.querySelector<HTMLElement>(foco); f?.focus({ preventScroll: true }); if (f) this.reanimar(f, 'elige'); }
   bienvenida() { this.mostrar('bienvenida', '¿Cuánta anatomía sabés?', armar.bienvenida()); }
   logros() { this.guardarVuelta(); this.mostrar('logros', 'Logros', armar.logros(this.partida)); }
   private mejoras(repinta = false) { this.guardarVuelta(); this.mostrar('mejoras', 'Mejoras', armar.mejoras(this.partida), repinta); }
@@ -265,32 +275,33 @@ export class HudDeposito {
     for (const e of r.errores) { const k = `${e.id}|${e.estaba}`, x = mal.get(k); if (x) x.n++; else mal.set(k, { e, n: 1 }); }
     const lineas = [...mal.values()].map(({ e, n }) => `<li><b>${esc(e.nombre)}${n > 1 ? ` (${n})` : ''}</b>: ${e.estaba === 'Sin guardar' ? 'quedó sin guardar' : `estaba en ${esc(e.estaba)}`}, iba en ${esc(e.iba)}</li>`).join('');
     const frase = r.seAcabo ? 'Se acabó el tiempo. El turno no cuenta como terminado, pero lo que aprendiste sí.' : r.nivel === 0 ? 'Practicado. Cuando quieras nota, probá en fácil.' : !r.errores.length && !r.pistas && !r.rechazos ? 'Impecable. ¿Seguro que no sos docente?' : r.errores.length < 4 ? 'Muy bien. Ya se puede caminar por acá.' : 'Quedó guardado, que no es lo mismo que ordenado.';
-    const alcanza = MEJORAS.find((m) => p.horas >= (m.precios[p.mejoras[m.id] ?? 0] ?? Infinity)), sello = r.seAcabo ? '' : r.nivel === 0 ? `<div class="sello practicado">${ICONO.bien}<small>PRACTICADO</small></div>` : `<div class="sello">${num(r.nota)}<small>${veredicto(r.nota).toUpperCase()}</small></div>`;
-    const filas: [string, string][] = [['En su lugar', `${r.guardadas} de ${r.total}`], ['Tiempo', reloj(r.segundos)], ['Mejor racha', `${r.rachaMax} seguidas`]]; if (r.rechazos) filas.push(['Rechazadas', String(r.rechazos)]); if (a.pistas !== 'no') filas.push(['Pistas', a.pistas === 'libres' ? 'gratis' : String(r.pistas)]);
-    const puntos = r.meta === 'tranquilo' ? '' : `<p class="hd-puntos"><b>${miles(r.puntos)}</b><span>puntos<br>${r.record ? (r.antes === null ? 'Primera marca de este turno' : `Récord. El anterior era ${miles(r.antes)}`) : r.antes === null ? 'Sin marca todavía' : `Tu récord es ${miles(r.antes)}`}</span></p>`;
+    const ultimo = r.detalle.filter(([k]) => k !== 'Cosas olvidadas').at(-1)?.[0], alcanza = MEJORAS.find((m) => p.puntos >= (m.precios[p.mejoras[m.id] ?? 0] ?? Infinity)), sello = r.seAcabo ? '' : r.nivel === 0 ? `<div class="sello practicado">${ICONO.bien}<small>PRACTICADO</small></div>` : `<div class="sello">${num(r.nota)}<small>${veredicto(r.nota).toUpperCase()}</small></div>`;
+    const filas: [string, string][] = [['En su lugar', `${r.guardadas} de ${r.total}`], ['Tiempo', reloj(r.segundos)], ['Mejor racha', `${r.rachaMax} seguidas`]]; if (r.rechazos) filas.push(['Rechazadas', String(r.rechazos)]); if (a.pistas !== 'no' && r.pistas) filas.push(['Pistas', a.pistas === 'libres' ? 'gratis' : String(r.pistas)]);
+    const puntos = r.meta === 'tranquilo' ? '' : `<p class="hd-puntos">${r.record ? (r.antes === null ? 'Primera marca de este turno' : `Récord. El anterior era ${miles(r.antes)}`) : r.antes === null ? 'Sin marca todavía' : `Tu récord en este turno es ${miles(r.antes)}`}</p>`, factor = FACTOR[r.nivel];
+    const cuenta = r.detalle.map(([k, v]) => `<dt>${k}</dt><dd>${v < 0 ? '−' : ''}${miles(Math.abs(v))}</dd>${k === ultimo ? `<dt>Dificultad</dt><dd>× ${num(factor)}</dd>` : ''}`).join('');
     this.mostrar('resultado', 'Resultado del turno', `<div class="hoja hd-planilla">${sello}
       <section><p class="hd-cab">Planilla de ayudantía, ${NOMBRE_NIVEL[r.nivel].toLowerCase()}</p><h2>${esc(r.turno.titulo)}</h2><p>${frase}</p>
-        <dl>${filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${puntos}
-        <p class="hd-ganadas" aria-label="Ganaste ${horas(r.horasGanadas)} de ayudantía">+<b>0</b><span>horas de ayudantía<br>Tenés ${p.horas} en total</span></p>
+        <dl>${filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+        <p class="hd-ganadas" aria-label="Ganaste ${armar.puntos(r.ganados)}">+<b>0</b><span>puntos<br>Tenés ${miles(p.puntos)} para canjear</span></p>${puntos}<dl class="hd-cuenta">${cuenta}</dl>
+        ${r.subio ? `<p class="hd-subio">Subiste a <b>${r.subio}</b></p>` : ''}
         ${alcanza ? `<p class="hd-alcanza">Ya te alcanza para «${esc(alcanza.nombre)}», en Mejoras.</p>` : ''}</section>
       <section>${r.logros.length ? `<h4>${r.logros.length > 1 ? 'Logros nuevos' : 'Logro nuevo'}</h4><ul class="hd-nuevos">${r.logros.map((i) => LOGRO.get(i)!).map((l) => `<li class="${l.dificil ? 'dificil' : ''}">${ICONO.bien}<span><b>${esc(l.nombre)}</b>${esc(l.texto)}</span></li>`).join('')}</ul>` : ''}
         <h4>Para repasar</h4>${lineas ? `<ul class="hd-errores" tabindex="0">${lineas}</ul>` : `<p class="hd-nada">${ICONO.bien}Nada fuera de lugar.</p>`}
         ${r.rastros.length ? `<h4>Encontraste</h4><ul class="hd-hallazgos">${r.rastros.map((x) => `<li>${cosa(x.tipo)}${esc(x.titulo)}</li>`).join('')}</ul>` : ''}
         ${r.abreSala ? `<p class="hd-abre">${ICONO.candado}<span>Te dieron la llave: se abrió <b>${esc(r.abreSala)}</b>.</span></p>` : ''}</section>
-      <footer>${r.haySiguiente ? '<button class="boton fuerte" data-a="siguiente" data-foco>Siguiente turno</button>' : ''}<button class="boton${r.seAcabo ? ' fuerte' : ''}" data-a="repetir" ${r.seAcabo ? 'data-foco' : ''}>Repetir</button><button class="boton${r.haySiguiente || r.seAcabo ? '' : ' fuerte'}" data-a="mapa" ${r.haySiguiente || r.seAcabo ? '' : 'data-foco'}>Elegir turno</button><button class="boton" data-a="logros">Logros, ${LOGROS.filter((l) => p.logros[l.id]).length} de ${LOGROS.length}</button></footer></div>`);
-    this.contar(r.horasGanadas); this.mapaAbierto = () => this.resultado(r);
+      <footer>${r.haySiguiente ? '<button class="boton fuerte" data-a="siguiente" data-foco>Siguiente turno</button>' : ''}<button class="boton${r.seAcabo ? ' fuerte' : ''}" data-a="repetir" ${r.seAcabo ? 'data-foco' : ''}>Repetir</button><button class="boton${r.haySiguiente || r.seAcabo ? '' : ' fuerte'}" data-a="mapa" ${r.haySiguiente || r.seAcabo ? '' : 'data-foco'}>Elegir turno</button><button class="boton" data-a="logros">Logros, ${LOGROS.filter((l) => p.logros[l.id]).length} de ${LOGROS.length}</button>${armar.carrera(p.total)}</footer></div>`);
+    this.contar(r.ganados); this.mapaAbierto = () => this.resultado(r);
   }
-  /** Las horas ganadas suben de a una. */
+  /** Los puntos suben rápido y frenan al llegar. */
   private contar(total: number) {
     const b = this.$('.hd-ganadas b');
-    if (quieto() || total <= 0) { b.textContent = String(total); return; }
-    let n = 0, espera = 4;
+    if (quieto() || total <= 0) { b.textContent = miles(total); return; }
+    const t0 = performance.now() + 500; let antes = 0;
     this.cuenta = window.setInterval(() => {
-      if (espera-- > 0) return;
-      b.textContent = String(++n); this.a.sonar('hover');
-      b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta');
-      if (n >= total) clearInterval(this.cuenta);
-    }, 170);
+      const t = Math.min(1, Math.max(0, (performance.now() - t0) / 1300)), n = Math.round(total * (1 - (1 - t) ** 3)); if (n === antes) return;
+      b.textContent = miles(n); if (Math.floor((n / total) * 14) !== Math.floor((antes / total) * 14)) this.a.sonar('hover'); antes = n;
+      if (t >= 1) { clearInterval(this.cuenta); b.classList.add('salta'); }
+    }, 33);
   }
 
   confirmar(texto: string, si: () => void) {
@@ -303,7 +314,7 @@ export class HudDeposito {
     const b = (a: string, t: string) => `<button class="boton" data-a="${a}">${t}</button>`;
     this.mostrar('pausa', 'Pausa', `<div class="hoja hd-menu"><header><h2>Pausa</h2></header>
       <div class="apilado"><button class="boton fuerte" data-a="seguir" data-foco>Seguir ordenando<kbd>Esc</kbd></button>${b('ajustes', `${ICONO.ajustes}Ajustes`)}${b('cuaderno', `${ICONO.cuaderno}Cuaderno`)}</div>
-      <div class="apilado">${b('repetir', 'Empezar el turno de nuevo')}${b('mapa', 'Elegir otro turno')}${b('salir', `${ICONO.volver}Volver al menú principal`)}</div></div>`);
+      <div class="apilado">${document.fullscreenEnabled ? b('pantalla', document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa') : ''}${b('repetir', 'Empezar el turno de nuevo')}${b('mapa', 'Elegir otro turno')}${b('salir', `${ICONO.volver}Volver al menú principal`)}</div></div>`);
   }
   ajustes(repinta = false) {
     this.guardarVuelta(); const o = this.op, arriba = repinta ? this.capa.querySelector('.hoja')?.scrollTop ?? 0 : 0;
@@ -355,8 +366,9 @@ export class HudDeposito {
     const b = (e.target as Element).closest<HTMLElement>('[data-a]');
     // El papel encontrado se cierra con un clic en cualquier lado (salvo el mismo clic que lo abrió).
     if (this.panel === 'rastro') { if (performance.now() - this.abiertoEn > 200 || b) { this.a.sonar('papel'); this.volver(); } return; }
-    if (!b) return;
-    this.a.sonar('papel');
+    // afuera de la hoja: cierra, como con Esc
+    if (!b) { if ((e.target as Element).classList.contains('velo') && performance.now() - this.abiertoEn > 250 && ['pausa', 'confirmar', ...CON_VUELTA].includes(this.panel)) { this.a.sonar('papel'); if (CON_VUELTA.includes(this.panel)) this.regresar(); else this.volver(); } return; }
+    if (!['ajuste', 'preset', 'turno', 'libre', 'finos', 'carteles', 'comprar'].includes(b.dataset.a!)) this.a.sonar('papel');
     this.accion(b.dataset.a!, b.dataset.v, b.dataset.k);
   }
   private accion(a: string, v?: string, k?: string) {
@@ -368,7 +380,7 @@ export class HudDeposito {
       case 'preset': Object.assign(p.ajustes, PRESETS[v as Preset].ajustes); this.a.guardar(); this.repintar(`[data-a="preset"][data-v="${v}"]`); break;
       case 'ajuste': (p.ajustes as unknown as Record<string, unknown>)[k as keyof Ajustes] = JSON.parse(v!); this.a.guardar(); this.repintar(`[data-k="${k}"][aria-checked="true"]`); break;
       case 'nivel-inicial': Object.assign(p.ajustes, PRESETS[v as Preset].ajustes); p.presentado = true; this.a.guardar(); this.mapa(this.elegido); break;
-      case 'comprar': this.a.comprar(v as IdMejora); this.mejoras(true); this.capa.querySelector<HTMLElement>(`[data-v="${v}"]`)?.focus(); break;
+      case 'comprar': this.a.comprar(v as IdMejora); { this.mejoras(true); const li = this.capa.querySelector<HTMLElement>(`[data-m="${v}"]`); li?.querySelector('button')?.focus(); if (li) this.reanimar(li, 'elige'); } break;
       case 'extra': this.cerrar(); this.a.extra(v!); break;
       case 'cuaderno': this.cuaderno(); break;
       case 'ajustes': this.ajustes(); break;
@@ -380,6 +392,7 @@ export class HudDeposito {
       case 'menu': case 'salir': this.cerrar(); this.a.salir(); break;
       case 'siguiente': this.cerrar(); this.a.siguiente(); break;
       case 'repetir': this.cerrar(); this.a.repetir(); break;
+      case 'pantalla': this.a.pantalla(); this.volver(); break;
       case 'tutorial': this.volver(); this.a.tutorial(); break;
       case 'carteles': p.carteles = v as PartidaDeposito['carteles']; this.a.guardar(); this.ajustes(true); this.capa.querySelector<HTMLElement>(`[data-v="${v}"]`)?.focus(); break;
       case 'seguir': case 'dejar': this.volver(); break;
@@ -395,10 +408,14 @@ export class HudDeposito {
     this.a.opciones();
   }
   private tecla(e: KeyboardEvent) {
-    if (!this.panel || !this.raiz.isConnected) return;
-    const enCampo = (e.target as Element).matches?.('input[type=search]'), consumir = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (!this.raiz.isConnected) return;
+    if (!this.panel) { if (!e.repeat) for (const k of this.raiz.querySelectorAll('.hd-teclas kbd')) if (k.textContent!.toLowerCase() === e.key.toLowerCase()) this.reanimar(k, 'elige'); return; }
+    // las flechas pasan de una opción a la otra
+    const op = (e.target as Element).closest?.('[role="radio"]'), va = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (op && va) { const g = [...op.parentElement!.querySelectorAll<HTMLElement>('[role="radio"]')], n = g[(g.indexOf(op as HTMLElement) + va + g.length) % g.length]; e.preventDefault(); e.stopImmediatePropagation(); this.a.sonar('toca'); n.click(); return; }
+    const consumir = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (this.panel === 'bienvenida' && e.key === 'Escape') { consumir(); if (!e.repeat) this.accion('menu'); return; }
-    if (e.key === 'Escape' || (this.panel === 'rastro' && e.code === 'KeyE') || (this.panel === 'cuaderno' && !enCampo && e.code === 'KeyC') || (this.panel === 'cuaderno' && !this.vuelveA && e.key === 'Tab' && !e.shiftKey) || (this.panel === 'plano' && e.code === 'KeyM')) {
+    if (e.key === 'Escape' || (this.panel === 'rastro' && e.code === 'KeyE')  || (this.panel === 'cuaderno' && !this.vuelveA && e.key === 'Tab' && !e.shiftKey) || (this.panel === 'plano' && e.code === 'KeyM')) {
       consumir();
       if (e.repeat) return;
       if (this.panel === 'mapa') this.accion('menu');

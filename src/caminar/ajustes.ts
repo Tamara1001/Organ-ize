@@ -66,7 +66,7 @@ export function sanear(a: Partial<Ajustes> | undefined): Ajustes {
 }
 
 // ---------- puntaje y reloj ----------
-export const PUNTOS = { pieza: 10, racha: 2, rachaMax: 10, lugar: 50, mal: -20, pista: -15, segundo: 2 };
+export const PUNTOS = { pieza: 10, racha: 2, rachaMax: 10, lugar: 50, mal: -20, pista: -15, segundo: 2, rastro: 150 };
 /** Multiplica los puntos finales según la dificultad. */
 export const FACTOR = [0.5, 1, 1.5, 2.5] as const;
 /** Segundos para el modo por tiempo. Cada lugar completo devuelve unos segundos. */

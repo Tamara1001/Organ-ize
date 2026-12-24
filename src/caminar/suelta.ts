@@ -11,6 +11,14 @@ const borde = new THREE.ShaderMaterial({
   vertexShader: 'void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal); m.xyz+=n*clamp(-m.z*.0032,.002,.014); gl_Position=projectionMatrix*m; }',
   fragmentShader: 'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC*1.1,1.); }',
 });
+/** El brillo de la campanita: se ve a través de todo, más fuerte en el borde. */
+const eco = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false, uniforms: { uA: { value: 0 } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); m.xyz+=vN*clamp(-m.z*.003,.002,.02); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
+  fragmentShader: 'uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),vV)); gl_FragColor=vec4(mix(vec3(1.,.2,.02),vec3(1.,.78,.08),f*f),uA*(.62+.38*f)); }',
+});
+/** Qué tan fuerte brilla todo lo que está destellando, de 0 a 1. */
+export const fuerzaEco = (a: number) => { eco.uniforms.uA.value = a; };
 /** Cerca del ojo el sol las quemaría: en la mano van un poco más apagadas. */
 const enMano = { hueso: null as THREE.Material | null, organo: null as THREE.Material | null };
 const comunes = { hueso: null as THREE.Material | null, organo: null as THREE.Material | null };
@@ -25,6 +33,8 @@ export class Suelta {
   donde: Donde = 'sala';
   lugar: Lugar | null = null;
   hueco = -1;
+  /** Ya estaba guardada al empezar: se puede sacar, pero devolverla no suma. */
+  deAntes = false;
   private viaje: { p0: THREE.Vector3; q0: THREE.Quaternion; s0: number; p1: THREE.Vector3; q1: THREE.Quaternion; s1: number; t: number; dur: number; arco: number; fin?: () => void } | null = null;
   private aplaste = new Resorte(0, 420, 19);
   constructor(readonly datos: DatosPieza) {
@@ -43,6 +53,12 @@ export class Suelta {
     if (si && !enMano[o]) { const m = materialPieza(o === 'organo'); m.color.set('#f6f2ea'); m.emissive.set(o === 'organo' ? '#120a08' : '#2b2721'); enMano[o] = m; }
     this.malla.castShadow = !si; this.malla.receiveShadow = true; this.malla.material = si ? enMano[o]! : comunes[o]!;
   }
+  private halo?: THREE.Mesh;
+  destellar(si: boolean) {
+    if (!si) { if (this.halo) this.halo.visible = false; return; }
+    if (!this.halo) { this.halo = new THREE.Mesh(this.malla.geometry, eco); this.halo.renderOrder = 18; this.nodo.add(this.halo); }
+    this.halo.visible = true;
+  }
   resaltar(si: boolean) { this.contorno.visible = si; }
   /** Cambia de dueño sin moverse en el mundo y vuela a su nuevo sitio (en coordenadas de `padre`). */
   irA(padre: THREE.Object3D, p1: THREE.Vector3, q1: THREE.Quaternion, s1: number, dur: number, arco: number, fin?: () => void) {
@@ -53,6 +69,8 @@ export class Suelta {
     }
     this.viaje = { p0: this.nodo.position.clone(), q0: this.nodo.quaternion.clone(), s0: this.nodo.scale.x, p1, q1, s1, t: 0, dur, arco, fin };
   }
+  /** Dónde está, o a dónde va si todavía vuela. */
+  get destino() { return this.viaje?.p1 ?? this.nodo.position; }
   /** Corrige el destino sin reiniciar el vuelo. Si ya llegó, se desliza. */
   ajustar(p1: THREE.Vector3, q1: THREE.Quaternion, s1: number, dt: number) {
     if (this.viaje) { this.viaje.p1 = p1; this.viaje.q1 = q1; this.viaje.s1 = s1; return; }

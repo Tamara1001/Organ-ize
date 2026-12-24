@@ -3,7 +3,7 @@ import { PIEZA } from '../src/contenido/piezas';
 import { CANTIDADES, INICIAL, PRESETS, faltaPara, nivelDe, presetDe, sanear, type Ajustes } from '../src/caminar/ajustes';
 import { MEJORAS, SALAS, TURNOS, muebleDe, salaPara, turnoLibre } from '../src/caminar/contenido';
 import { LOGROS, SIN_CUENTAS, premiar } from '../src/caminar/logros';
-import { acepta, armar, cuantasPiezas, errores, horas, lugarDe, lugaresDe, notaTurno } from '../src/caminar/reglas';
+import { acepta, armar, cuantasPiezas, desdeHoras, errores, lugarDe, lugaresDe, notaTurno, puntosFinales, puntosPieza, rango, RANGOS } from '../src/caminar/reglas';
 import { MEDIDAS, type PartidaDeposito, type Resultado } from '../src/caminar/tipos';
 
 const LADOS = ['no', 'algunos', 'todos'] as const;
@@ -84,14 +84,20 @@ describe('depósito: resultado', () => {
     const L = lugaresDe(salaPara('huesos', { lados: 'algunos', rotulos: 'es' })), f = PIEZA.get('femur_d')!, i = L.findIndex((l) => l.rotulo === 'Fémur derecho');
     expect(errores([{ pieza: f, en: L[i] }, { pieza: f, en: L[i + 1] }, { pieza: f, en: null }], L).map((x) => [x.nombre, x.estaba, x.iba])).toEqual([['Fémur derecho', 'Fémur izquierdo', 'Fémur derecho'], ['Fémur derecho', 'Sin guardar', 'Fémur derecho']]);
   });
-  it('la nota y las horas son razonables', () => {
+  it('la nota y los puntos son razonables', () => {
     expect(notaTurno(40, 0, 0)).toBe(10); expect(notaTurno(40, 40, 9)).toBe(4);
-    expect(horas(10, 3, 2, false)).toBeGreaterThan(horas(10, 1, 2, false)); expect(horas(10, 1, 0, true)).toBeLessThan(horas(10, 1, 0, false));
-    const gana = TURNOS.reduce((a, t) => a + horas(9, 1, t.rastros.length, false), 0), cuesta = MEJORAS.flatMap((m) => m.precios).reduce((a, b) => a + b, 0);
-    expect(gana).toBeGreaterThan(cuesta * 0.7);
+    // jugando toda la campaña en fácil, sin errores, alcanza para casi todas las mejoras, y con el primer turno, para una
+    const turno = (t: typeof TURNOS[number]) => { let n = 0; for (let i = 1; i <= cuantasPiezas(t, 1); i++) n += puntosPieza(i); return puntosFinales(n, 0, 1); };
+    const gana = TURNOS.reduce((a, t) => a + turno(t), 0), cuesta = MEJORAS.flatMap((m) => m.precios).reduce((a, b) => a + b, 0);
+    expect(gana).toBeGreaterThan(cuesta * 0.7); expect(gana).toBeLessThan(cuesta * 2); expect(turno(TURNOS[0])).toBeGreaterThan(Math.min(...MEJORAS.map((m) => m.precios[0])));
   });
-  const partida = (): PartidaDeposito => ({ turnos: {}, mejoras: {}, horas: 0, rastros: [], ajustes: INICIAL, libre: false, logros: {}, cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sabe: {}, carteles: 'principio', mapita: true });
-  const res = (x: Partial<Resultado>): Resultado => ({ turno: TURNOS[0], ajustes: { ...INICIAL, ...PRESETS.medio.ajustes }, nivel: 2, meta: 'tranquilo', nota: 10, segundos: 300, guardadas: 80, total: 80, pistas: 0, rechazos: 0, rachaMax: 80, puntos: 0, antes: null, record: false, seAcabo: false, errores: [], horasGanadas: 1, rastros: [], abreSala: null, haySiguiente: true, logros: [], ...x });
+  it('el rango sube con el puntaje y dice cuánto falta', () => {
+    expect(rango(0)).toEqual({ nombre: 'Ingresante', desde: 0, sigue: 'Cursante', hasta: 2500 }); expect(rango(2499).nombre).toBe('Ingresante'); expect(rango(2500).nombre).toBe('Cursante');
+    expect(rango(9e9).sigue).toBeNull(); for (let i = 1; i < RANGOS.length; i++) expect(RANGOS[i][0]).toBeGreaterThan(RANGOS[i - 1][0]);
+    expect(desdeHoras(3, 1000)).toEqual({ puntos: 1800, total: 2800 });
+  });
+  const partida = (): PartidaDeposito => ({ turnos: {}, mejoras: {}, puntos: 0, total: 0, rastros: [], ajustes: INICIAL, libre: false, logros: {}, cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sabe: {}, carteles: 'principio', mapita: true });
+  const res = (x: Partial<Resultado>): Resultado => ({ turno: TURNOS[0], ajustes: { ...INICIAL, ...PRESETS.medio.ajustes }, nivel: 2, meta: 'tranquilo', nota: 10, segundos: 300, guardadas: 80, total: 80, pistas: 0, rechazos: 0, rachaMax: 80, puntos: 0, antes: null, record: false, seAcabo: false, errores: [], ganados: 1, detalle: [], subio: null, rastros: [], abreSala: null, haySiguiente: true, logros: [], ...x });
   const jugar = (p: PartidaDeposito, x: Partial<Resultado>) => premiar({ r: res(x), p, bien: new Set(), usoCarro: true, sobra: 0 }, 1);
   it('los logros no cuentan en aprender ni en fácil, ni con poquitas piezas', () => {
     const p = partida(); for (const nivel of [0, 1] as const) expect(jugar(p, { nivel })).toEqual([]);

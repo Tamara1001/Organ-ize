@@ -3,21 +3,26 @@ import { ICONO } from '../../interfaz/iconos';
 import { CANTIDADES, faltaPara, NOMBRE_NIVEL, nivelDe, PRESETS, presetDe, type Ajustes, type Meta, type Preset } from '../ajustes';
 import { abierto, MEJORAS, SALAS, salaPara, TURNOS } from '../contenido';
 import { CANTIDAD_MINIMA, LOGROS } from '../logros';
-import { cuantasPiezas } from '../reglas';
+import { cuantasPiezas, rango } from '../reglas';
 import type { DefTurno, Hecho, PartidaDeposito } from '../tipos';
 import { planta } from './planta';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export const num = (n: number) => String(n).replace('.', ',');
 export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-export const horas = (n: number) => (n === 1 ? '1 hora' : `${n} horas`);
+export const puntos = (n: number) => `${miles(n)} puntos`;
+/** El rango y cuánto falta para el próximo. */
+export function carrera(total: number): string {
+  const r = rango(total), va = r.sigue ? (total - r.desde) / (r.hasta - r.desde) : 1;
+  return `<div class="hd-rango"><p><b>${r.nombre}</b><span>${r.sigue ? `Faltan ${miles(r.hasta - total)} para ${r.sigue}` : 'No hay nada más arriba'}</span></p><u aria-hidden="true"><s style="width:${(va * 100).toFixed(1)}%"></s></u></div>`;
+}
 
 type Valor = string | number | boolean;
 /** Un botón de una opción de la partida: `data-k` dice cuál y `data-v` el valor. */
 const opta = (k: keyof Ajustes, a: Ajustes, nombre: string, ops: [Valor, string][]) =>
   `<div class="opta" role="radiogroup" aria-label="${nombre}">${ops.map(([v, t]) => `<button role="radio" aria-checked="${a[k] === v}" data-a="ajuste" data-k="${k}" data-v='${JSON.stringify(v)}'>${t}</button>`).join('')}</div>`;
 const METAS: [Meta, string, string][] = [
-  ['tranquilo', 'Tranquilo', 'Sin apuro ni puntos.'],
+  ['tranquilo', 'Tranquilo', 'Sin reloj ni marcador: los puntos se suman al final.'],
   ['puntaje', 'Puntaje', 'Cada pieza bien guardada suma, y las rachas valen más. Los errores restan.'],
   ['tiempo', 'Contra reloj', 'Cuenta regresiva: cada lugar completo te devuelve segundos.'],
 ];
@@ -43,7 +48,7 @@ export function armado(p: PartidaDeposito, t: DefTurno, finos: boolean): string 
     <p class="hd-para">${pre ? PRESETS[pre].para : `A tu medida. Por las ayudas que elegiste, vale como ${NOMBRE_NIVEL[n].toLowerCase()}.`}</p>
     <dl class="hd-ayudas"><div><dt>Objetivo</dt><dd>${opta('meta', a, 'Objetivo', METAS.map(([v, x]) => [v, x]))}</dd></div>
       <div><dt>Piezas sueltas</dt><dd>${opta('cantidad', a, 'Piezas sueltas', CANTIDADES.map((c) => [c, String(cuantasPiezas(t, c))]))}</dd></div></dl>
-    <p class="hd-vale">${a.meta === 'tranquilo' ? '' : meta[2] + ' '}${falta}</p>
+    <p class="hd-vale">${meta[2]} ${falta}</p>
     <button class="hd-finos" data-a="finos" aria-expanded="${finos}">${finos ? 'Esconder las ayudas' : 'Elegir las ayudas una por una'}${ICONO.derecha}</button>
     ${finos ? `<dl class="hd-ayudas">${AYUDAS.map(([k, nombre, ops]) => `<div><dt>${nombre}</dt><dd>${opta(k, a, nombre, ops)}</dd></div>`).join('')}</dl>` : ''}`;
 }
@@ -62,7 +67,7 @@ export function mapa(p: PartidaDeposito, elegido: number, finos = false): string
       <div class="opta" role="radiogroup" aria-label="Turnos"><button role="radio" aria-checked="${!p.libre}" data-a="libre" data-v="0">Campaña</button><button role="radio" aria-checked="${p.libre}" data-a="libre" data-v="1">Modo libre</button></div>
       <p>${p.libre ? 'Todos los turnos abiertos, en el orden que quieras.' : 'Los turnos se abren de a uno.'}</p></header>
     <ol class="hd-salas">${salas}</ol><section class="hd-armar" aria-label="Armar la partida">${armado(p, TURNOS[elegido], finos)}</section>
-    <footer><button class="boton" data-a="menu">${ICONO.volver}Volver al menú</button><button class="boton" data-a="cuaderno">${ICONO.cuaderno}Cuaderno</button><button class="boton" data-a="logros">Logros, ${ganados} de ${LOGROS.length}</button><button class="boton" data-a="mejoras">Mejoras, ${horas(p.horas)}</button><button class="boton" data-a="ajustes">${ICONO.ajustes}Ajustes</button>
+    <footer><button class="boton" data-a="menu">${ICONO.volver}Volver al menú</button><button class="boton" data-a="cuaderno">${ICONO.cuaderno}Cuaderno</button><button class="boton" data-a="logros">Logros, ${ganados} de ${LOGROS.length}</button><button class="boton" data-a="mejoras">Mejoras, ${puntos(p.puntos)}</button><button class="boton" data-a="ajustes">${ICONO.ajustes}Ajustes</button>
       <button class="boton fuerte" data-a="empezar" data-foco>Empezar el turno</button></footer></div>`;
 }
 export function logros(p: PartidaDeposito): string {
@@ -74,9 +79,9 @@ export function logros(p: PartidaDeposito): string {
     <div class="hd-rueda" tabindex="0"><h3>Desde dificultad media</h3>${lista(false)}<h3>Solo en difícil</h3>${lista(true)}</div></div>`;
 }
 export function mejoras(p: PartidaDeposito): string {
-  return `<div class="hoja hd-hoja-mejoras"><header><h2>Mejoras</h2><p>Tenés ${horas(p.horas)} de ayudantía</p><button class="boton" data-a="volver" data-foco>Volver<kbd>Esc</kbd></button></header><ul class="hd-tienda">${MEJORAS.map((m) => {
+  return `<div class="hoja hd-hoja-mejoras"><header><h2>Mejoras</h2><p>Tenés ${puntos(p.puntos)} para canjear</p><button class="boton" data-a="volver" data-foco>Volver<kbd>Esc</kbd></button></header>${carrera(p.total)}<ul class="hd-tienda">${MEJORAS.map((m) => {
     const n = p.mejoras[m.id] ?? 0, precio = m.precios[n];
-    return `<li><h4>${esc(m.nombre)}<i aria-label="Nivel ${n} de ${m.precios.length}">${m.precios.map((_, k) => `<u class="${k < n ? 'si' : ''}"></u>`).join('')}</i></h4><p>${esc(m.texto)}</p>${precio === undefined ? '<em>Al máximo</em>' : `<button class="boton" data-a="comprar" data-v="${m.id}" ${p.horas >= precio ? '' : 'disabled'}>Canjear por ${horas(precio)}</button>`}</li>`;
+    return `<li data-m="${m.id}"><h4>${esc(m.nombre)}<i aria-label="Nivel ${n} de ${m.precios.length}">${m.precios.map((_, k) => `<u class="${k < n ? 'si' : ''}"></u>`).join('')}</i></h4><p>${esc(m.texto)}</p>${precio === undefined ? '<em>Al máximo</em>' : `<button class="boton" data-a="comprar" data-v="${m.id}" ${p.puntos >= precio ? '' : 'disabled'}>${p.puntos >= precio ? `Canjear por ${puntos(precio)}` : `Cuesta ${miles(precio)}, te faltan ${miles(precio - p.puntos)}`}</button>`}</li>`;
   }).join('')}</ul></div>`;
 }
 /** La primera vez: por dónde conviene empezar. */

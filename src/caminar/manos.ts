@@ -1,4 +1,4 @@
-// Lo que se lleva y qué hace E en cada momento. Puro: sin escena ni interfaz, para poder probarlo.
+// Lo que se lleva y qué hace cada tecla en cada momento. Puro: sin escena ni interfaz, para poder probarlo.
 
 /** Casilleros fijos: cada cosa conserva el suyo aunque se saque otra, así nunca hay dos en el mismo. */
 export class Huecos<T> {
@@ -30,7 +30,10 @@ export class Huecos<T> {
   }
 }
 
-export type Accion = 'agarrar' | 'sacar' | 'guardar' | 'cargar' | 'abrir' | 'cerrar' | 'empujar' | 'estacionar' | 'soltar' | 'lleno';
+/** Lo que hace la E: siempre con piezas. */
+export type Accion = 'agarrar' | 'sacar' | 'guardar' | 'cargar' | 'lleno';
+/** Lo que hacen el clic y la F: siempre con muebles o con el carrito. */
+export type Mueve = 'abrir' | 'cerrar' | 'empujar' | 'estacionar';
 export interface Situacion {
   mira: 'nada' | 'suelta' | 'lugar' | 'carrito';
   /** Hay algo elegido en la mano. */
@@ -39,8 +42,8 @@ export interface Situacion {
   cabe: boolean;
   /** Se está empujando el carrito. */
   empuja: boolean;
-  /** Cajón, heladera o vitrina que se mira. */
-  lugar?: 'cerrado' | 'abierto' | 'sellado';
+  /** El cajón, la heladera o la vitrina que se mira está abierto. */
+  abierto?: boolean;
   /** En lo que se mira hay algo que se puede sacar, justo ahí. */
   hay?: boolean;
   /** En lo que se mira queda lugar. */
@@ -49,22 +52,21 @@ export interface Situacion {
   venia?: 'sacar' | 'guardar' | null;
 }
 /**
- * Qué hace E (o el clic). La regla es corta: con la mano vacía saca y con algo en la mano guarda.
- * Pero si venís sacando sigue sacando, y si venías guardando y ya no te queda nada, cierra o empuja.
+ * Qué hace la E. Con la mano vacía saca y con algo en la mano guarda; si venís sacando, sigue sacando.
+ * Nunca abre, cierra, empuja ni suelta: para eso están el clic, la F y la Q.
  */
 export function queHace(s: Situacion): Accion | null {
-  if (s.mira === 'nada') return s.mano ? 'soltar' : s.empuja ? 'estacionar' : null;
+  if (s.mira === 'nada' || (s.mira === 'lugar' && !s.abierto)) return null;
   if (s.mira === 'suelta') return s.cabe ? 'agarrar' : 'lleno';
-  const saca = !!s.hay && (s.venia === 'sacar' || (!s.mano && s.venia !== 'guardar'));
-  if (s.mira === 'lugar') {
-    if (s.lugar === 'sellado') return null;
-    if (s.lugar === 'cerrado') return 'abrir';
-    if (saca) return s.cabe ? 'sacar' : 'lleno';
-    return s.mano && s.entra && s.venia !== 'sacar' ? 'guardar' : 'cerrar';
-  }
-  if (saca) return s.cabe ? 'sacar' : 'lleno';
-  if (s.mano && s.venia !== 'sacar') return s.entra ? 'cargar' : 'lleno';
-  return s.empuja ? 'estacionar' : 'empujar';
+  if (s.hay && (s.venia === 'sacar' || (!s.mano && s.venia !== 'guardar'))) return s.cabe ? 'sacar' : 'lleno';
+  if (!s.mano || s.venia === 'sacar') return null;
+  return s.entra ? (s.mira === 'lugar' ? 'guardar' : 'cargar') : 'lleno';
+}
+/** Qué hacen la F y el clic, sin importar qué haya en la mano ni qué piezas haya adentro. */
+export function queMueve(s: Pick<Situacion, 'mira' | 'empuja' | 'abierto'>): Mueve | null {
+  if (s.mira === 'lugar') return s.abierto ? 'cerrar' : 'abrir';
+  if (s.empuja) return 'estacionar';
+  return s.mira === 'carrito' ? 'empujar' : null;
 }
 
 /** Dónde va cada casillero del carrito, en metros desde su centro: dos bandejas, tres por fila, sin tocarse. */
