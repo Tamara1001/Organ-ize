@@ -1,5 +1,20 @@
 # Organ-ize
 
+<p align="center"><img src="arte/promo/logo.png" width="420" alt="Organ-ize"></p>
+
+Juego web tranquilo de ordenar maquetas de huesos y órganos en el depósito de anatomía de la facultad. Gratis, para jugar en la computadora.
+
+<p align="center">
+<img src="arte/promo/capturas/01-camara-fria.jpg" width="49%" alt="Cámara fría con órganos sobre una mesada">
+<img src="arte/promo/capturas/02-sala-de-huesos.jpg" width="49%" alt="Archivo de huesos con mesas llenas de piezas">
+<img src="arte/promo/capturas/05-manos-y-pies.jpg" width="49%" alt="Cajón abierto para guardar huesos del pie">
+<img src="arte/promo/capturas/04-rompecabezas.jpg" width="49%" alt="Gabinete de cabeza y cuello con un cráneo desarmado">
+<img src="arte/promo/capturas/10-campanita.jpg" width="49%" alt="La campanita hace brillar las piezas sueltas">
+<img src="arte/promo/capturas/07-quiz.jpg" width="49%" alt="Quiz: decir qué pieza es">
+<img src="arte/promo/capturas/08-cuaderno.jpg" width="49%" alt="Ficha del corazón en el cuaderno">
+<img src="arte/promo/capturas/06-ordenar-en-la-mesa.jpg" width="49%" alt="Ordenar órganos por sistema en la mesa">
+</p>
+
 Prototipo web. Para jugarlo hace falta [Node.js](https://nodejs.org) 22.12 o más nuevo. En la carpeta del proyecto:
 
 1. `npm install` (solo la primera vez)
