@@ -1,6 +1,9 @@
 # Organ-ize
 
-Prototipo web. Para jugarlo: `npm run dev` y abrir http://localhost:5178
+Prototipo web. Para jugarlo hace falta [Node.js](https://nodejs.org) 22.12 o más nuevo. En la carpeta del proyecto:
+
+1. `npm install` (solo la primera vez)
+2. `npm run dev` y abrir http://localhost:5178
 
 Tiene tres modos:
 
@@ -18,7 +21,7 @@ La interfaz imita una hoja de carpeta corregida en rojo. En las opciones y en la
 
 - `npm test`: pruebas de las reglas y los niveles
 - `npm run build`: versión para publicar, en `dist/`
-- `npm run modelos`: vuelve a generar las piezas 3D desde `arte/bodyparts3d/` y `arte/hra/`
+- `npm run modelos`: vuelve a generar las piezas 3D desde `arte/bodyparts3d/`, `arte/hra/`, `arte/openear/` (huesecillos del oído) y `arte/totalsegmentator/` (tiroides). Esas carpetas no están en el repositorio; de dónde salen está en `docs/2-tecnica-y-recursos.md` (BodyParts3D) y `docs/fuentes-modelos.md` (el resto). Para jugar no hacen falta: las piezas ya vienen generadas en `public/modelos/`
 - `npm run maniqui`: vuelve a generar el maniquí
 - `npm run fichas`: pasa la investigación de `docs/fichas/` a lo que muestra el juego
 - `src/contenido/`: piezas, pistas, niveles y las fichas del cuaderno con sus fuentes (`fichas.ts`)
