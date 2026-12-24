@@ -5,6 +5,7 @@ Todo sale de los modelos, la luz y el logo del propio juego. Para regenerarlo: `
 | Archivo | Tamaño | Dónde va |
 |---|---|---|
 | `portada.png` | 1260×1000 | itch.io, *Cover image* (la muestra a 630×500) |
+| `portada.gif` | 630×500, 4,7 s en bucle | itch.io, *Cover image*, animada. Se graba con `node herramientas/promo/gif.mjs`; los tiempos están en `herramientas/promo/portada-gif.ts` |
 | `banner.png` | 1920×480 | itch.io, *Edit theme → Banner* |
 | `fondo-hoja.png`, `fondo-rojo.png`, `fondo-color.png` | 1024×1024, se repiten sin cortes | itch.io, *Edit theme → Background*, con *Repeat* |
 | `hero.png` | 3840×2160 | Imagen principal, prensa, fondo de pantalla |

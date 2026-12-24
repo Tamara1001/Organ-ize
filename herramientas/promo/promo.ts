@@ -6,6 +6,7 @@ import { cargarModelos, materialPieza, MODELOS } from '../../src/escena/modelos'
 import { PIEZA } from '../../src/contenido/piezas';
 import { cargarLetras } from '../../src/interfaz/letras';
 import { LOGO, MASCOTA } from '../../src/interfaz/logo';
+import { DURA, preparar, type Escena } from './portada-gif';
 
 const tela = document.getElementById('tela')!;
 /** x, y: centro en pantalla (0 a 1). t: tamaño según el alto. d: distancia a la cámara. r: giro. */
@@ -67,17 +68,21 @@ const ARTES: Record<string, Arte> = {
 // el fondo ancho, sin logo, con las piezas a los costados para poder poner texto encima
 ARTES['hero-ancho'] = { ...ARTES.banner, w: 1920, h: 620, fov: 25, logo: undefined, vuelan: ARTES.banner.vuelan.map(([id, x, y, t, d, r]) => [id, x, y, t * 0.84, d, r] as Vuelo) };
 
+// la animada baja un poco el logo para que el corazón pueda saltar sin cortarse
+ARTES['portada-gif'] = { ...ARTES.portada, logo: [0.5, 0.232, 0.93] };
+
 const nodo = (id: string) => { const m = new THREE.Mesh(MODELOS.get(id)!, materialPieza(PIEZA.get(id)?.tipo === 'organo')); m.castShadow = m.receiveShadow = true; return m; };
 const centrado = (id: string, r: [number, number, number]) => { const m = nodo(id), g = new THREE.Group(), s = m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere!); m.position.copy(s.center).multiplyScalar(-1); g.add(m); g.rotation.order = 'ZYX'; g.rotation.set(...r); return { g, radio: s.radius }; };
 const dibujante = (w: number, h: number, k: number, alfa = false) => { const r = new THREE.WebGLRenderer({ antialias: true, alpha: alfa, preserveDrawingBuffer: true }); r.setPixelRatio(k); r.setSize(w, h); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; return r; };
 
-let pinta: ((t: number) => void) | undefined;
+let pinta: ((t: number) => void) | undefined, escena: Escena | undefined, momento: ((t: number) => void) | undefined;
 /** Arma una composición. Después `cuadro(t)` la mueve: t de 0 a 1 es una vuelta entera, para los GIF. */
 async function arte(q: string, k = 1) {
   const a = ARTES[q]; tela.replaceChildren(); tela.style.cssText = `width:${a.w}px;height:${a.h}px`;
   const r = dibujante(a.w, a.h, k), e = new THREE.Scene(), dep = new Deposito(r, e), cam = new THREE.PerspectiveCamera(a.fov, a.w / a.h, 0.1, 80); tela.append(r.domElement);
   cam.position.set(...a.cam); cam.lookAt(...a.mira); cam.updateMatrixWorld();
-  if (a.cajon) { const c = new Cajon(0, { rotulo: 'Anatomía', pide: {} } as never, 0, a.cajon, dep.maderas); c.apertura.x = c.apertura.obj = 1; c.dibujar(0.016, 0, false); e.add(c.grupo, armarMueble([c], dep.maderas)); }
+  let cajon: Cajon | undefined;
+  if (a.cajon) { const c = cajon = new Cajon(0, { rotulo: 'Anatomía', pide: {} } as never, 0, a.cajon, dep.maderas); c.apertura.x = c.apertura.obj = 1; c.dibujar(0.016, 0, false); e.add(c.grupo, armarMueble([c], dep.maderas)); }
   // luz de contra, para separar las piezas del fondo
   const contra = new THREE.DirectionalLight('#ffe2b8', 1.5); contra.position.set(3, 7, -6); e.add(contra);
   const luz = new THREE.DirectionalLight('#fff4e4', 0.7); luz.position.set(-2, 5, 12); e.add(luz);
@@ -88,8 +93,12 @@ async function arte(q: string, k = 1) {
   if (a.logo) { tela.insertAdjacentHTML('beforeend', LOGO); const l = tela.querySelector<SVGElement>('.logo')!; l.style.left = a.logo[0] * 100 + '%'; l.style.top = a.logo[1] * 100 + '%'; l.style.width = a.logo[2] * a.w + 'px'; }
   const s = document.createElement('div'); s.className = 'sombra'; r.domElement.after(s);
   pinta = (t) => { for (const f of fl) { const w = t * Math.PI * 2 + f.i * 1.7; f.n.position.y = f.p.y + Math.sin(w) * 0.09; f.n.rotation.set(f.g[0], f.g[1] + Math.sin(w + 1) * 0.09, f.g[2] + Math.cos(w) * 0.05); } dep.paso(1 / 60, t); r.render(e, cam); };
+  escena = cajon && { fl, cajon, tela, dibujar: () => r.render(e, cam) };
   await r.compileAsync(e, cam); pinta(0); return [a.w, a.h];
 }
+
+/** La portada animada: `momento(t)` la lleva a ese segundo. */
+async function animada(k = 2) { const [w, h] = await arte('portada-gif', k); momento = preparar(escena!); return [w, h, DURA]; }
 
 /** Una pieza sola, sin fondo. */
 let solo: { r: THREE.WebGLRenderer; e: THREE.Scene; c: THREE.PerspectiveCamera } | undefined;
@@ -120,4 +129,4 @@ function mosaico(estilo: 'hoja' | 'rojo' | 'color', L = 1024) {
 function vector(svg: string, w: number, h: number, fondo = '') { tela.replaceChildren(); tela.style.cssText = `width:${w}px;height:${h}px;${fondo}`; tela.innerHTML = svg; const s = tela.querySelector('svg')!; s.style.cssText = 'position:static;translate:none;filter:none;width:100%;height:100%;display:block'; return [w, h]; }
 
 await Promise.all([cargarModelos(() => {}), cargarLetras()]);
-Object.assign(window, { arte, mosaico, cuadro: (t: number) => pinta?.(t), logo: () => vector(LOGO, 2420, 920), mascota: () => vector(MASCOTA, 940, 1160), icono: () => vector(`<svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#fdfcf6"/><path d="${Array.from({ length: 17 }, (_, i) => `M${i * 32} 0V512M0 ${i * 32}H512`).join('')}" stroke="#d3dff0" stroke-width="2"/><path d="M64 0V512" stroke="#e0323f" stroke-width="5"/><svg x="82" y="36" width="376" height="440">${MASCOTA}</svg></svg>`, 512, 512), svgs: () => ({ logo: LOGO, mascota: MASCOTA }), listo: true });
+Object.assign(window, { arte, animada, momento: (t: number) => momento?.(t), mosaico, cuadro: (t: number) => pinta?.(t), logo: () => vector(LOGO, 2420, 920), mascota: () => vector(MASCOTA, 940, 1160), icono: () => vector(`<svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#fdfcf6"/><path d="${Array.from({ length: 17 }, (_, i) => `M${i * 32} 0V512M0 ${i * 32}H512`).join('')}" stroke="#d3dff0" stroke-width="2"/><path d="M64 0V512" stroke="#e0323f" stroke-width="5"/><svg x="82" y="36" width="376" height="440">${MASCOTA}</svg></svg>`, 512, 512), svgs: () => ({ logo: LOGO, mascota: MASCOTA }), listo: true });
