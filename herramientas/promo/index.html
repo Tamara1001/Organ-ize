@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es"><head><base href="/"><meta charset="utf-8"><title>Arte promocional</title>
+<style>
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#tela { position: relative; overflow: hidden; }
+#tela canvas { position: absolute; left: 0; top: 0; }
+#tela .logo { position: absolute; display: block; translate: -50% -50%; filter: drop-shadow(0 .5vw .55vw rgba(40, 8, 10, .42)); }
+#tela .sombra { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 80% at 50% 46%, transparent 60%, rgba(38, 14, 8, .5)); }
+</style></head><body><div id="tela"></div><script type="module">import(/* @vite-ignore */ `/herramientas/promo/promo.ts?v=${Date.now()}`);</script></body></html>
