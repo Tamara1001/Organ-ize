@@ -1,5 +1,5 @@
 // Reglas del Quiz: qué piezas salen, qué respuestas valen y cuántos puntos dan. No conoce la escena ni la interfaz.
-import { PIEZA, type DatosPieza } from '../contenido/piezas';
+import { PIEZA, rubro, type DatosPieza } from '../contenido/piezas';
 import { ENTRADAS, type Entrada } from '../interfaz/cuaderno';
 import { ingles } from '../idioma';
 
@@ -97,7 +97,7 @@ export function contar(o: { via: 'escrita' | 'cuaderno'; sinFotos?: boolean; que
 
 // ---------- qué piezas salen ----------
 const PESO: Record<string, number> = { '-1': 6, 0: 3, 1: 2, 2: 1, 3: 0.5 };
-export const delTema = (t: Tema) => ENTRADAS.filter((e) => t === 'todo' || e.p.tipo === t);
+export const delTema = (t: Tema) => ENTRADAS.filter((e) => t === 'todo' || rubro(e.p) === t);
 /** Al azar y sin repetir. Las que no salieron la última vez aparecen más; las que ya se saben, menos. */
 export function elegir(tema: Tema, sabe: Record<string, number>, azar: () => number, n = RONDA): string[] {
   return delTema(tema).map((e) => ({ e, k: Math.pow(azar(), 1 / PESO[sabe[e.ids[0]] ?? 0]) })).sort((a, b) => b.k - a.k).slice(0, n).map(({ e }) => e.ids[Math.floor(azar() * e.ids.length)]);

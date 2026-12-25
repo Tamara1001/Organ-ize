@@ -91,6 +91,9 @@ const ESPEJADAS = DE_A_UNO.filter((p) => p.lado === 'derecho' && !DE_A_UNO.some(
   .map((p): DatosPieza => ({ ...p, id: p.id.replace(/_d$/, '') + '_i', lado: 'izquierdo', espejo: p.id }));
 
 export const PIEZAS: DatosPieza[] = [...DE_A_UNO, ...ESPEJADAS];
+export const esDiente = (p: DatosPieza) => /^(incisivo|canino|premolar|molar)$/.test(p.id);
+/** Dónde cae al filtrar el cuaderno y el Quiz: los dientes van con los huesos, aunque estrictamente no lo sean. */
+export const rubro = (p: DatosPieza): DatosPieza['tipo'] => (esDiente(p) ? 'hueso' : p.tipo);
 /** La que representa a esta pieza y a su par: la que tiene modelo y ficha propios. */
 export const conPar = (p: DatosPieza) => PIEZAS.filter((q) => q.nombre === p.nombre);
 const FEMENINA = /^(\S*a|falange)$/i;

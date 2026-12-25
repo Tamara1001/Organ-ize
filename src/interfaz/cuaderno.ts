@@ -1,6 +1,6 @@
 // El cuaderno: buscador y filtros arriba, categorías a la izquierda y, a la derecha, el índice con fotos o la ficha abierta. Lo usan la Mesa y el Depósito.
 import { FICHAS, type Ficha } from '../contenido/fichas';
-import { PIEZAS, conLado, type DatosPieza } from '../contenido/piezas';
+import { PIEZAS, conLado, esDiente, rubro, type DatosPieza } from '../contenido/piezas';
 import { AMPLIADAS, juntarFuentes, type Ampliada } from '../contenido/ampliadas';
 import { ingles, valor } from '../idioma';
 import { ICONO } from './iconos';
@@ -16,7 +16,7 @@ const GRUPOS: [string, (p: DatosPieza) => boolean][] = (() => {
   const mano = /^(escafoides|semilunar|piramidal|pisiforme|trape|hueso_grande|ganchoso|metacarpiano|falange_\w+_mano)/, pie = /^(calcaneo|astragalo|navicular|cuboides|cuna|metatarsiano|falange_\w+_pie)/;
   return [
     ['mano', (p) => mano.test(p.id)], ['pie', (p) => pie.test(p.id)], ['miembro superior', (p) => h(p, 'miembro superior')], ['miembro inferior', (p) => h(p, 'miembro inferior')], ['tronco', (p) => h(p, 'tronco')], ['huesos de la cabeza', (p) => h(p, 'cabeza')],
-    ['dientes', (p) => /^(incisivo|canino|premolar|molar)$/.test(p.id)], ['sistema nervioso y sentidos', (p) => !!p.sistema?.some((s) => s === 'nervioso' || s === 'sentidos') && p.id !== 'lengua' || c(p, 'craneal')], ['boca y cuello', (p) => c(p, 'cabeza y cuello')],
+    ['dientes', esDiente], ['sistema nervioso y sentidos', (p) => !!p.sistema?.some((s) => s === 'nervioso' || s === 'sentidos') && p.id !== 'lengua' || c(p, 'craneal')], ['boca y cuello', (p) => c(p, 'cabeza y cuello')],
     ['tórax', (p) => c(p, 'torácica')], ['abdomen', (p) => !p.sistema?.includes('reproductor') && c(p, 'abdominal')], ['pelvis y aparato reproductor', (p) => c(p, 'pélvica') || !!p.sistema?.includes('reproductor')], ['otros', () => true],
   ];
 })();
@@ -38,7 +38,7 @@ export const ENTRADAS: Entrada[] = (() => {
 
 function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lugar = ''): string {
   const { p, f, m } = e, lado = e.ids.length > 1 ? 'derecho e izquierdo' : '', formas = lista(p.forma);
-  const datos = ([['Tipo', p.tipo !== 'hueso' ? valor('órgano') : ingles() ? `${formas} bone` : `hueso ${formas}`], ['Región', lista(p.region)], ['Cavidad', lista(p.cavidad)], ['Sistema', lista(p.sistema)], ['Hay dos', lado]] as const).filter(([, v]) => v);
+  const datos = ([['Tipo', p.tipo !== 'hueso' ? valor(esDiente(p) ? 'diente' : 'órgano') : ingles() ? `${formas} bone` : `hueso ${formas}`], ['Región', lista(p.region)], ['Cavidad', lista(p.cavidad)], ['Sistema', lista(p.sistema)], ['Hay dos', lado]] as const).filter(([, v]) => v);
   const parte = (t: string, x?: string) => (x ? `<h4>${t}</h4><p>${esc(x)}</p>` : ''), seccion = (t: string, x?: string) => (x ? `<section>${parte(t, x)}</section>` : '');
   return `<header><img src="${foto(e.ids[0])}" alt="Modelo de ${esc(e.nombre.toLowerCase())}"><div><h3>${esc(e.nombre)}</h3><i class="latin" lang="la">${esc(f.latin)}</i><p class="cu-que">${esc(f.que)}</p>
     <dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${e.ids.some((i) => guardadas.includes(i)) ? `<p class="cu-si">${ICONO.bien}Ya la guardaste bien</p>` : ''}</div></header>${lugar}
@@ -52,13 +52,13 @@ function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lug
 // ---------- buscar y filtrar ----------
 const pelar = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Todo lo que se puede escribir para encontrar una ficha, sin tildes. */
-const TEXTO = new Map(ENTRADAS.map((e) => [e, pelar([e.nombre, e.f.latin, e.p.latin, ...(e.p.sinonimos ?? []), ...[e.grupo, ...(e.p.region ?? []), ...(e.p.sistema ?? []), ...(e.p.cavidad ?? []), ...(e.p.forma ?? []), e.p.tipo === 'hueso' ? 'hueso' : 'órgano'].map(valor)].join(' | '))]));
+const TEXTO = new Map(ENTRADAS.map((e) => [e, pelar([e.nombre, e.f.latin, e.p.latin, ...(e.p.sinonimos ?? []), ...[e.grupo, ...(e.p.region ?? []), ...(e.p.sistema ?? []), ...(e.p.cavidad ?? []), ...(e.p.forma ?? []), ...(esDiente(e.p) ? ['hueso', 'diente'] : [e.p.tipo === 'hueso' ? 'hueso' : 'órgano'])].map(valor)].join(' | '))]));
 export interface Filtro { texto: string; tipo: '' | 'hueso' | 'organo'; grupo: string; estado: '' | 'falta' | 'lista'; sala: boolean }
 export const SIN_FILTRO: Filtro = { texto: '', tipo: '', grupo: '', estado: '', sala: false };
 /** Las que empiezan con lo escrito van primero. `deSala` son las piezas que hay en la sala de ahora. */
 export function filtrar(f: Filtro, guardadas: string[], deSala?: Set<string>): Entrada[] {
   const pal = pelar(f.texto).split(/\s+/).filter(Boolean);
-  const r = ENTRADAS.filter((e) => (!f.tipo || e.p.tipo === f.tipo) && (!f.grupo || e.grupo === f.grupo) && (!f.estado || e.ids.some((i) => guardadas.includes(i)) === (f.estado === 'lista')) && (!f.sala || !deSala || e.ids.some((i) => deSala.has(i))) && pal.every((p) => TEXTO.get(e)!.includes(p)));
+  const r = ENTRADAS.filter((e) => (!f.tipo || rubro(e.p) === f.tipo) && (!f.grupo || e.grupo === f.grupo) && (!f.estado || e.ids.some((i) => guardadas.includes(i)) === (f.estado === 'lista')) && (!f.sala || !deSala || e.ids.some((i) => deSala.has(i))) && pal.every((p) => TEXTO.get(e)!.includes(p)));
   if (!pal.length) return r;
   const vale = (e: Entrada) => (pelar(e.nombre).startsWith(pal.join(' ')) ? 0 : pal.every((p) => pelar(e.nombre).includes(p)) ? 1 : 2);
   return [...r].sort((a, b) => vale(a) - vale(b));
