@@ -71,6 +71,9 @@ ARTES['hero-ancho'] = { ...ARTES.banner, w: 1920, h: 620, fov: 25, logo: undefin
 // la animada baja un poco el logo para que el corazón pueda saltar sin cortarse
 ARTES['portada-gif'] = { ...ARTES.portada, logo: [0.5, 0.232, 0.93] };
 
+// para abrir y cerrar el trailer: el mismo cajón, en pantalla ancha
+ARTES.titulo = { ...ARTES.hero, vuelan: [...monton(0.29, 0.71, 0.665, 0.17, 9.4), ...ARTES.hero.vuelan.slice(RELLENO.filter((id) => PIEZA.has(id)).length, -8).filter(([id]) => id !== 'estomago'), ['rinon_d', 0.19, 0.79, 0.22, 7.2, [1.1, 0, 0.45]], ['pulmon_d', 0.8, 0.78, 0.26, 7.4, [1.1, 0.3, -0.35]]] };
+
 const nodo = (id: string) => { const m = new THREE.Mesh(MODELOS.get(id)!, materialPieza(PIEZA.get(id)?.tipo === 'organo')); m.castShadow = m.receiveShadow = true; return m; };
 const centrado = (id: string, r: [number, number, number]) => { const m = nodo(id), g = new THREE.Group(), s = m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere!); m.position.copy(s.center).multiplyScalar(-1); g.add(m); g.rotation.order = 'ZYX'; g.rotation.set(...r); return { g, radio: s.radius }; };
 const dibujante = (w: number, h: number, k: number, alfa = false) => { const r = new THREE.WebGLRenderer({ antialias: true, alpha: alfa, preserveDrawingBuffer: true }); r.setPixelRatio(k); r.setSize(w, h); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; return r; };
@@ -82,7 +85,7 @@ async function arte(q: string, k = 1) {
   const r = dibujante(a.w, a.h, k), e = new THREE.Scene(), dep = new Deposito(r, e), cam = new THREE.PerspectiveCamera(a.fov, a.w / a.h, 0.1, 80); tela.append(r.domElement);
   cam.position.set(...a.cam); cam.lookAt(...a.mira); cam.updateMatrixWorld();
   let cajon: Cajon | undefined;
-  if (a.cajon) { const c = cajon = new Cajon(0, { rotulo: 'Anatomía', pide: {} } as never, 0, a.cajon, dep.maderas); c.apertura.x = c.apertura.obj = 1; c.dibujar(0.016, 0, false); e.add(c.grupo, armarMueble([c], dep.maderas)); }
+  if (a.cajon) { const c = cajon = new Cajon(0, { rotulo: new URLSearchParams(location.search).get('lang') === 'en' ? 'Anatomy' : 'Anatomía', pide: {} } as never, 0, a.cajon, dep.maderas); c.apertura.x = c.apertura.obj = 1; c.dibujar(0.016, 0, false); e.add(c.grupo, armarMueble([c], dep.maderas)); }
   // luz de contra, para separar las piezas del fondo
   const contra = new THREE.DirectionalLight('#ffe2b8', 1.5); contra.position.set(3, 7, -6); e.add(contra);
   const luz = new THREE.DirectionalLight('#fff4e4', 0.7); luz.position.set(-2, 5, 12); e.add(luz);
@@ -98,7 +101,7 @@ async function arte(q: string, k = 1) {
 }
 
 /** La portada animada: `momento(t)` la lleva a ese segundo. */
-async function animada(k = 2) { const [w, h] = await arte('portada-gif', k); momento = preparar(escena!); return [w, h, DURA]; }
+async function animada(k = 2, q = 'portada-gif') { const [w, h] = await arte(q, k); momento = preparar(escena!); return [w, h, DURA]; }
 
 /** Una pieza sola, sin fondo. */
 let solo: { r: THREE.WebGLRenderer; e: THREE.Scene; c: THREE.PerspectiveCamera } | undefined;

@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { cargarModelos } from '../escena/modelos';
 import { Post } from '../escena/post';
 import { SALAS, salaPara } from './contenido';
-import { crearCarrito, crearRastro } from './rastros';
+import { crearCarrito } from './carrito';
+import { crearRastro } from './rastros';
 import { construirSala } from './salas';
 import { MEDIDAS, OJOS, type IdSala, type TipoRastro } from './tipos';
 

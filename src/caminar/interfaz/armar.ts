@@ -1,4 +1,5 @@
 // Los paneles de antes y después del turno, en HTML: elegir turno y armar la partida, logros, mejoras y bienvenida.
+import { ingles, num } from '../../idioma';
 import { ICONO } from '../../interfaz/iconos';
 import { CANTIDADES, faltaPara, NOMBRE_NIVEL, nivelDe, PRESETS, presetDe, type Ajustes, type Meta, type Preset } from '../ajustes';
 import { abierto, MEJORAS, SALAS, salaPara, TURNOS } from '../contenido';
@@ -8,8 +9,8 @@ import type { DefTurno, Hecho, PartidaDeposito } from '../tipos';
 import { planta } from './planta';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-export const num = (n: number) => String(n).replace('.', ',');
-export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+export { num };
+export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ingles() ? ',' : '.');
 export const puntos = (n: number) => `${miles(n)} puntos`;
 /** El rango y cuánto falta para el próximo. */
 export function carrera(total: number): string {

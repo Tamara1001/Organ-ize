@@ -1,6 +1,8 @@
 // Datos de cada pieza. Un atributo puede tener varios valores válidos (el páncreas es digestivo y endocrino).
 // BORRADOR: revisar contra la bibliografía de la cátedra antes de publicar.
-import nuevas from './mas/nuevas.json';
+import enEspanol from './mas/nuevas.json';
+import { ingles, traducir } from '../idioma';
+const nuevas = traducir(enEspanol);
 export type Atributo = 'tipo' | 'region' | 'forma' | 'cavidad' | 'sistema' | 'lado' | 'nombre';
 export interface DatosPieza {
   id: string;
@@ -94,5 +96,7 @@ export const conPar = (p: DatosPieza) => PIEZAS.filter((q) => q.nombre === p.nom
 const FEMENINA = /^(\S*a|falange)$/i;
 /** «Tibia derecha», «Radio izquierdo». */
 export const ladoDe = (p: DatosPieza, lado = p.lado) => (lado ? (FEMENINA.test(p.nombre.split(' ')[0]) ? lado.replace(/o$/, 'a') : lado) : '');
-export const conLado = (p: DatosPieza) => (p.lado ? `${p.nombre} ${ladoDe(p)}` : p.nombre);
+export const conLado = (p: DatosPieza) => (!p.lado ? p.nombre : ingles() ? `${p.lado === 'derecho' ? 'Right' : 'Left'} ${p.nombre[0].toLowerCase()}${p.nombre.slice(1)}` : `${p.nombre} ${ladoDe(p)}`);
+/** El rótulo de un cajón sin el lado: «Fémur» para «Fémur derecho». */
+export const sinLado = (r: string) => r.replace(/ (derech|izquierd)[oa]$| (dexter|sinister|dextra|sinistra|dextrum|sinistrum)$/, '').replace(ingles() ? /^(?:Right|Left) (.)/ : /^$/, (_, c?: string) => c?.toUpperCase() ?? '');
 export const PIEZA = new Map(PIEZAS.map((p) => [p.id, p]));

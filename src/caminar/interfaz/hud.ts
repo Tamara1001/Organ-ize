@@ -1,7 +1,7 @@
 // Interfaz del modo Depósito: mira, brazos, avisos y paneles. Comparte estilos, cuaderno y opciones con la Mesa.
 import '../../interfaz/estilo.css';
 import './hud.css';
-import { PIEZAS } from '../../contenido/piezas';
+import { PIEZAS, sinLado } from '../../contenido/piezas';
 import { ENTRADAS, montarCuaderno, sabidas, type OpcionesCuaderno } from '../../interfaz/cuaderno';
 import { ICONO } from '../../interfaz/iconos';
 import { barra, comunes } from '../../interfaz/ventanas';
@@ -243,7 +243,7 @@ export class HudDeposito {
 
   rastro(r: DefRastro) {
     const papel = r.tipo === 'nota';
-    this.mostrar('rastro', esc(r.titulo), `<article class="hoja ${papel ? 'hd-papel' : 'hd-objeto'}">${papel ? '' : cosa(r.tipo)}<h2>${esc(r.titulo)}</h2><p>${esc(r.texto)}</p>
+    this.mostrar('rastro', esc(r.titulo), `<article class="hoja ${papel ? 'hd-papel' : 'hd-objeto'}">${papel ? '' : cosa(r.tipo)}<h2>${esc(r.titulo)}</h2><p>${esc(r.texto)}</p>${r.postits ? `<ul class="hd-postits">${r.postits.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <button class="boton hd-dejar" data-a="dejar" data-foco>Llevarlo a objetos perdidos<kbd>E</kbd></button></article>`);
     this.a.sonar('papel');
   }
@@ -266,7 +266,7 @@ export class HudDeposito {
     const d = this.def!; this.guardarVuelta();
     this.mostrar('plano', 'Mapa de la sala', `<div class="hoja hd-mapa-sala"><header><h2>${esc(d.nombre)}</h2><button class="boton" data-a="volver" data-foco>Volver<kbd>M</kbd></button></header>
       <div class="hd-planta">${planta(d, { numeros: true, yo: true })}<p><i class="e"></i>Tu escritorio<i class="m"></i>Maniquí<i class="y"></i>Vos</p></div>
-      <ol>${d.muebles.map((m, i) => `<li class="${faltan[i] ? '' : 'listo'}"><b>${i + 1}</b><div><h4>${esc(m.cartel)}</h4><p>${donde(m)[0].toUpperCase() + donde(m).slice(1)}. ${esc([...new Set(m.lugares.map((l) => l.rotulo.replace(/ (derech|izquierd)[oa]$| (dexter|sinister|dextra|sinistra|dextrum|sinistrum)$/, '')))].join(', '))}.</p></div><em>${faltan[i] ? (faltan[i] === 1 ? 'falta 1' : `faltan ${faltan[i]}`) : 'completo'}</em></li>`).join('')}</ol></div>`);
+      <ol>${d.muebles.map((m, i) => `<li class="${faltan[i] ? '' : 'listo'}"><b>${i + 1}</b><div><h4>${esc(m.cartel)}</h4><p>${donde(m)[0].toUpperCase() + donde(m).slice(1)}. ${esc([...new Set(m.lugares.map((l) => sinLado(l.rotulo)))].join(', '))}.</p></div><em>${faltan[i] ? (faltan[i] === 1 ? 'falta 1' : `faltan ${faltan[i]}`) : 'completo'}</em></li>`).join('')}</ol></div>`);
     this.capa.querySelector('.yo')?.setAttribute('transform', `translate(${yo.x} ${yo.z}) rotate(${(-yo.yaw * 180) / Math.PI})`);
   }
 

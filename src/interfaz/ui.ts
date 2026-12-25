@@ -1,4 +1,5 @@
 import { TURNOS } from '../caminar/contenido';
+import { cambiarIdioma, num, type Idioma } from '../idioma';
 import './estilo.css';
 import type { DatosPieza } from '../contenido/piezas';
 import { NIVELES, NOMBRE_PREMIO, type Nivel } from '../contenido/niveles';
@@ -7,7 +8,7 @@ import { ENTRADAS, montarCuaderno, sabidas } from './cuaderno';
 import { deMemoria } from '../reglas/quiz';
 import { ICONO } from './iconos';
 import { LOGO, MASCOTA } from './logo';
-import { comunes, creditos } from './ventanas';
+import { comunes, creditos, selectorIdioma } from './ventanas';
 import { PIEZA } from '../contenido/piezas';
 import type { Objeto } from '../escena/objetos';
 import { AL_AZAR, CRITERIOS, veredicto, type AlAzar } from '../reglas/clasificar';
@@ -38,6 +39,7 @@ export class UI {
     document.querySelector<HTMLLinkElement>('link[rel=icon]')!.href = 'data:image/svg+xml,' + encodeURIComponent(MASCOTA);
     this.etiqueta = this.$('#etiqueta');
     this.raiz.addEventListener('click', (e) => {
+      const l = (e.target as HTMLElement).closest<HTMLElement>('[data-idioma]'); if (l) { cambiarIdioma(l.dataset.idioma as Idioma); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
       if (b) { this.a.sonar('papel'); this.accion(b.dataset.a!, b.dataset.v); }
     });
@@ -88,7 +90,7 @@ export class UI {
       ['quiz', '', 'Quiz', 'Aparece una pieza y decís cuál es.', q ? `${q} de ${ENTRADAS.length} de memoria` : ''],
       ['niveles', '', 'Ordenar en la mesa', 'Pocas piezas, de cerca, un cajón a la vez.', mesa ? `${mesa} de ${NIVELES.length} prácticos` : ''],
     ];
-    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([a, v, t, x, n], k) => `<button data-cajon="${k}" data-ir="${a}" data-v="${v}"><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`).join('')}</nav><nav class="cosas" aria-label="Sobre la mesa">${([['cuaderno', 'Cuaderno'], ['ajustes', 'Ajustes'], ['creditos', 'Créditos']] as const).map(([a, t]) => `<button data-cosa="${a}" data-a="${a}">${t}</button>`).join('')}</nav></div>`);
+    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([a, v, t, x, n], k) => `<button data-cajon="${k}" data-ir="${a}" data-v="${v}"><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`).join('')}</nav><nav class="cosas" aria-label="Sobre la mesa">${([['cuaderno', 'Cuaderno'], ['ajustes', 'Ajustes'], ['creditos', 'Créditos']] as const).map(([a, t]) => `<button data-cosa="${a}" data-a="${a}">${t}</button>`).join('')}</nav><div class="idioma">${selectorIdioma()}</div></div>`);
     const o = this.$('.cosas');
     for (const [ev, si] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]] as const) o.addEventListener(ev, (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cosa]'); if (b) this.senalar(si ? (b.dataset.cosa as Objeto) : null); });
     const c = this.$('.cajones');
@@ -172,12 +174,12 @@ export class UI {
     const detalle = n ? `<h3>${esc(n.titulo)}</h3><p class="nv-consigna">${esc(n.consigna)}</p>
         <h4>${n.cajones.length} cajones</h4><ul class="nv-cajones">${n.cajones.map((c) => `<li>${esc(c.rotulo)}</li>`).join('')}</ul>
         <h4>${n.piezas.length} piezas${n.sinNombres ? ', sin los nombres a la vista' : ''}</h4><div class="nv-piezas">${n.piezas.map((id) => `<img src="${this.a.foto(id)}" alt="${n.sinNombres ? 'Pieza' : esc(PIEZA.get(id)!.nombre)}">`).join('')}</div>
-        <p class="nv-nota">${notas[n.id] > 0 ? `Tu mejor nota: <em class="calif">${String(notas[n.id]).replace('.', ',')}</em>` : n.premio ? 'Al terminarlo ganás algo para decorar el depósito.' : 'Todavía sin nota.'}</p>`
+        <p class="nv-nota">${notas[n.id] > 0 ? `Tu mejor nota: <em class="calif">${num(notas[n.id])}</em>` : n.premio ? 'Al terminarlo ganás algo para decorar el depósito.' : 'Todavía sin nota.'}</p>`
       : `<h3>Al azar</h3><p class="nv-consigna">Piezas y cajones distintos cada vez, de todo el cuaderno. Elegí cómo querés que venga.</p>
         ${opta('criterio', 'Se ordena por', [['', 'Sorpresa'], ...CRITERIOS.map((c) => [c, NOMBRES[c]] as [AlAzar['criterio'], string])])}${opta('cantidad', 'Piezas', [[8, '8'], [12, '12'], [16, '16']])}${opta('sinNombres', 'Nombres', [[false, 'Se ven'], [true, 'No se ven']])}
         <p class="nv-nota">${this.p.guardias ? `Ya hiciste ${this.p.guardias}.` : 'No suma nota: es para practicar.'}</p>`;
     this.capa(`<div class="panel velo${foco ? ' repinta' : ''}" id="niveles"><div class="hoja"><header><h2>Ordenar en la mesa</h2><p>${NIVELES.filter((x) => notas[x.id] > 0).length} de ${NIVELES.length} prácticos aprobados</p></header>
-      <ol class="nv-lista">${NIVELES.map((x, i) => boton(i, String(i + 1), esc(x.titulo), notas[x.id] > 0 ? `<em class="calif">${String(notas[x.id]).replace('.', ',')}</em>` : '')).join('')}${boton(-1, ICONO.dado, 'Al azar', '')}</ol>
+      <ol class="nv-lista">${NIVELES.map((x, i) => boton(i, String(i + 1), esc(x.titulo), notas[x.id] > 0 ? `<em class="calif">${num(notas[x.id])}</em>` : '')).join('')}${boton(-1, ICONO.dado, 'Al azar', '')}</ol>
       <section class="nv-detalle" aria-live="polite">${detalle}</section>
       <footer><button class="boton cerrar" data-a="${this.enMenu ? 'volver' : 'menu'}">${ICONO.volver}Volver al menú</button><button class="boton fuerte" data-a="empezar">Empezar</button></footer></div></div>`);
     this.$('.nv-lista').scrollTop = arriba; this.$(foco || '[data-a="empezar"]').focus({ preventScroll: true });
@@ -198,7 +200,7 @@ export class UI {
   private ajustes() {
     this.guardarVuelta(); const p = this.p;
     this.capa(`<div class="panel velo" id="opciones"><div class="hoja ventana-ajustes"><header><h2>Ajustes</h2>${VOLVER('Listo<kbd>Esc</kbd>')}</header>${comunes(p)}
-      <h3>Partida</h3><div class="ajuste ancho"><span>Notas, fichas, récords y logros</span><button class="boton" data-a="borrar">Borrar progreso</button></div></div></div>`);
+      ${this.enMenu ? `<h3>Idioma</h3><div class="ajuste ancho"><span>Español o inglés</span>${selectorIdioma()}</div>` : ''}<h3>Partida</h3><div class="ajuste ancho"><span>Notas, fichas, récords y logros</span><button class="boton" data-a="borrar">Borrar progreso</button></div></div></div>`);
     this.$('#opciones').addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.o === 'alta') p.alta = t.checked; else if (t.dataset.o) { p[t.dataset.o as 'efectos' | 'musica'] = +t.value; t.parentElement!.querySelector('output')!.textContent = Math.round(+t.value * 100) + '%'; } this.a.opciones(); });
   }
   private creditos() { this.capa(`<div class="panel velo" id="creditos"><div class="hoja ventana-creditos"><header><h2>Créditos</h2>${VOLVER('Volver<kbd>Esc</kbd>')}</header>${creditos()}</div></div>`); }

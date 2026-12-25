@@ -1,0 +1,13 @@
+/* Los carteles del trailer usan las mismas piezas que la interfaz del juego. */
+@font-face { font-family: Manuale; font-style: italic; src: url('~~/node_modules/@fontsource-variable/manuale/files/manuale-latin-wght-italic.woff2'); }
+/* la hoja de la consigna: renglones, margen rojo y tinta azul */
+.tx.nota { max-width: 900px; text-align: left; font-size: 46px; line-height: 62px; font-variation-settings: "wght" 580; letter-spacing: -.006em; color: #1c2442; border-radius: 6px; padding: 22px 44px 18px 80px; box-shadow: 0 3px 0 rgba(12, 16, 36, .12), 0 14px 34px rgba(12, 16, 36, .4);
+  background: linear-gradient(90deg, transparent 52px, rgba(200, 42, 54, .62) 52px 55px, transparent 55px), repeating-linear-gradient(transparent 0 60px, rgba(94, 130, 190, .3) 60px 62px) 0 17px, #fdfdfb; }
+.tx.nota em { color: #b5202d; font-variation-settings: "wght" 720; }
+/* la etiqueta oscura que aparece al mirar algo: nombre y, abajo, la bajada en cursiva */
+.tx.sala { background: rgba(24, 31, 58, .9); color: #f8f9ff; border-radius: 7px; padding: 17px 38px 21px; text-align: left; font-size: 56px; line-height: 1.16; font-variation-settings: "wght" 660; letter-spacing: -.01em; box-shadow: 0 10px 30px rgba(12, 16, 36, .36); }
+.tx.sala em { display: block; color: inherit; opacity: .9; font: italic 500 38px/1.25 Manuale, Georgia, serif; font-variation-settings: "wght" 500; letter-spacing: 0; }
+.tx.nota.url { font-size: 54px; line-height: 72px; text-align: center; padding: 22px 60px 20px 96px; max-width: 1300px; background: linear-gradient(90deg, transparent 60px, rgba(200, 42, 54, .62) 60px 63px, transparent 63px), repeating-linear-gradient(transparent 0 70px, rgba(94, 130, 190, .3) 70px 72px) 0 18px, #fdfdfb; }
+.tx.gigante { -webkit-text-stroke: .2em var(--borde); font-variation-settings: "wght" 850; }
+/* un poco más abajo del medio, donde el panel de turnos está vacío */
+.tx.nota.baja { margin-top: 220px; max-width: 600px; }

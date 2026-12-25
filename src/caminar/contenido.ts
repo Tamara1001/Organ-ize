@@ -128,13 +128,13 @@ export const TURNOS: DefTurno[] = [
     reparto: 'mesas',
     piezas: { ...cuantas(9, 'costilla'), ...cuantas(10, 'rotula'), ...cuantas(7, 'tibia radio vertebra clavicula'), ...cuantas(6, 'humero_d femur_d femur_i esternon mandibula') },
     rastros: [
-      { id: 'r1', tipo: 'nota', titulo: 'Papelito doblado', texto: '¿Alguien entendió la diferencia entre radio y cúbito? Contestar abajo.\n\nAbajo: "el radio gira, el cúbito aguanta".' },
+      { id: 'r1', tipo: 'nota', titulo: 'Papelito doblado', texto: '¿Alguien entendió la diferencia entre radio y cúbito? Contestar acá.', postits: ['El radio gira.', 'El cúbito aguanta.'] },
       { id: 'r2', tipo: 'anteojos', titulo: 'Anteojos', texto: 'Con razón confundió el húmero con el fémur.' }] },
   { id: 'd2', sala: 'huesos', titulo: 'Semana de parciales', consigna: 'Hoy usaron todo. Ojo con los pares: el derecho y el izquierdo van en cajones distintos.',
     reparto: 'mixto',
     piezas: { ...cuantas(9, 'escafoides'), ...cuantas(6, 'rotula costilla vertebra atlas axis cervical prominente toracica coccix'), ...cuantas(4, 'costilla_1 costilla_12'), ...cuantas(7, 'clavicula calcaneo'), ...cuantas(6, 'tibia perone humero_d radio cubito mandibula'), ...cuantas(5, 'femur_d femur_i escapula_d escapula_i frontal esternon'), ...cuantas(4, 'coxal_d coxal_i sacro') },
     rastros: [
-      { id: 'r3', tipo: 'mochila', titulo: 'Mochila', texto: 'Adentro hay tres resaltadores secos, un cuarto de alfajor y un apunte que dice "ESTO NO ENTRA". Entraba.' },
+      { id: 'r3', tipo: 'mochila', titulo: 'Mochila', texto: 'Adentro hay tres resaltadores secos, un cuarto de alfajor y un apunte que dice "ESTO NO ENTRA".', postits: ['Entraba.'] },
       { id: 'r4', tipo: 'nota', titulo: 'Machete diminuto', texto: 'Letra de medio milímetro. Los ocho huesos del carpo, en orden. Lo copió tantas veces que seguro ya se los sabe.' },
       { id: 'r5', tipo: 'mate', titulo: 'Mate frío', texto: 'Todavía tiene yerba. En el depósito no se toma mate. Todo el mundo toma mate en el depósito.' }] },
   { id: 'e1', sala: 'extremos', titulo: 'Veintisiete huesos', consigna: 'Una comisión desarmó las manos articuladas para contarlas. Son veintisiete huesos cada una. Hay que guardar todo por fila.',
@@ -148,20 +148,20 @@ export const TURNOS: DefTurno[] = [
     piezas: { ...cuantas(5, 'calcaneo astragalo navicular cuboides cuna_medial cuna_intermedia cuna_lateral'), ...cuantas(4, 'metatarsiano_1 metatarsiano_2 metatarsiano_3 metatarsiano_4 metatarsiano_5 falange_proximal_pie falange_distal_pie'), ...cuantas(3, 'metacarpiano_1 metacarpiano_2 metacarpiano_3 metacarpiano_4 metacarpiano_5 falange_proximal_mano falange_media_mano falange_distal_mano'), ...cuantas(3, 'semilunar piramidal trapecio hueso_grande ganchoso') },
     rastros: [
       { id: 'r17', tipo: 'mochila', titulo: 'Mochila de básquet', texto: 'Hay una venda, dos zapatillas de distinto número y una nota de kinesiología: "reposo, por favor, en serio".' },
-      { id: 'r18', tipo: 'nota', titulo: 'Cartel de la caja', texto: 'PIES. No confundir con MANOS.\n\nAbajo, con otra letra: "¿y cómo?". Más abajo: "los del pie son más largos y finitos".' }] },
+      { id: 'r18', tipo: 'nota', titulo: 'Cartel de la caja', texto: 'PIES. No confundir con MANOS.', postits: ['¿Y cómo?', 'Los del pie son más largos y finitos.'] }] },
   { id: 'd3', sala: 'frio', titulo: 'Corte de luz', consigna: 'Se cortó la luz y sacaron todo a las mesadas. Volvió recién. Guardá los órganos antes de que se note.',
     reparto: 'mesas',
     piezas: { ...cuantas(9, 'vejiga bazo'), ...cuantas(7, 'corazon rinon_d rinon_i'), ...cuantas(5, 'estomago encefalo traquea timo diafragma duodeno'), ...cuantas(5, 'pulmon_d pulmon_i higado') },
     rastros: [
       { id: 'r6', tipo: 'taza', titulo: 'Taza', texto: 'Dice "La mejor ayudante". No tiene nombre. Las cuatro ayudantes aseguran que es suya.' },
-      { id: 'r7', tipo: 'nota', titulo: 'Cartel despegado', texto: 'NO GUARDAR LA VIANDA EN ESTA HELADERA.\n\nAgregado con birome: "ni en la de al lado".' }] },
+      { id: 'r7', tipo: 'nota', titulo: 'Cartel despegado', texto: 'NO GUARDAR LA VIANDA EN ESTA HELADERA.', postits: ['¿Y en la de al lado?', 'Tampoco.'] }] },
   { id: 'd4', sala: 'frio', titulo: 'Comisión de los viernes', consigna: 'No quedó nada en su lugar, ni en las mesadas. Si dudás entre dos parecidos, miralos de cerca con el clic derecho.',
     reparto: 'suelto',
     piezas: { ...cuantas(7, 'suprarrenal vesicula'), ...cuantas(5, 'esofago pancreas bazo rinon_d rinon_i vejiga ureter apendice timo prostata testiculo vesicula_seminal conducto_deferente utero ovario trompa'), ...cuantas(4, 'corazon traquea estomago duodeno'), ...cuantas(3, 'encefalo diafragma pulmon_d pulmon_i higado intestino_delgado intestino_grueso') },
     rastros: [
       { id: 'r8', tipo: 'campera', titulo: 'Campera', texto: 'Hace frío acá adentro y se la olvidó igual. En el bolsillo hay un boleto y una lista: pan, leche, aprobar.' },
       { id: 'r9', tipo: 'llaves', titulo: 'Llaves', texto: 'El llavero es un riñoncito de plástico. Tiene escrito "el otro lo tiene Juli".' },
-      { id: 'r10', tipo: 'nota', titulo: 'Hoja de práctico', texto: 'Pregunta 4: ¿qué función cumple la vesícula?\nRespuesta: "acompañar".\nCorrección en rojo: "medio punto por el cariño".' }] },
+      { id: 'r10', tipo: 'nota', titulo: 'Hoja de práctico', texto: 'Pregunta 4: ¿qué función cumple la vesícula?\nRespuesta: "acompañar".', postits: ['Medio punto por el cariño.'] }] },
   { id: 'c1', sala: 'craneo', titulo: 'Rompecabezas', consigna: 'El cráneo desarmable volvió de una muestra hecho pedazos. Los del neurocráneo van a la izquierda y los de la cara, al fondo.',
     reparto: 'mesas',
     piezas: { ...cuantas(5, 'frontal parietal temporal occipital esfenoides etmoides'), ...cuantas(5, 'maxilar mandibula cigomatico nasal hioides'), ...cuantas(4, 'lagrimal palatino cornete vomer'), ...cuantas(5, 'incisivo canino premolar molar') },
@@ -179,7 +179,7 @@ export const TURNOS: DefTurno[] = [
     piezas: { ...cuantas(10, 'rotula escafoides'), ...cuantas(8, 'vertebra corazon suprarrenal'), ...cuantas(6, 'bazo vejiga'), ...cuantas(4, 'humero_d femur_d clavicula calcaneo rinon_d rinon_i encefalo frontal mandibula vesicula timo parietal astragalo metacarpiano_1'), ...cuantas(3, 'radio tibia escapula_d escapula_i coxal_d coxal_i esternon pulmon_d pulmon_i estomago higado') },
     rastros: [
       { id: 'r11', tipo: 'paraguas', titulo: 'Paraguas', texto: 'Hoy no llovió. Es de marzo.' },
-      { id: 'r12', tipo: 'libro', titulo: 'Tomo 2', texto: 'De la biblioteca. Vence hace once años. En la última página alguien escribió "aprobé, gracias" y otra persona, "yo también".' }] },
+      { id: 'r12', tipo: 'libro', titulo: 'Tomo 2', texto: 'De la biblioteca. Vence hace once años. En la última página hay dos notas pegadas.', postits: ['Aprobé, gracias.', 'Yo también.'] }] },
   { id: 'd6', sala: 'aula', titulo: 'La noche antes del final', consigna: 'Mañana hay mesa y todo el mundo pasó a repasar. Manos, cráneos, órganos: está todo mezclado. Es el último turno.',
     reparto: 'suelto',
     piezas: { ...cuantas(7, 'rotula escafoides'), ...cuantas(6, 'vertebra atlas costilla corazon bazo suprarrenal'), ...cuantas(6, 'calcaneo vejiga vesicula'), ...cuantas(4, 'clavicula rinon_d rinon_i encefalo frontal mandibula sacro esternon traquea'), ...cuantas(3, 'humero_d radio cubito femur_d femur_i tibia perone escapula_d escapula_i coxal_d coxal_i pulmon_d pulmon_i estomago higado'), ...cuantas(3, 'temporal occipital vomer axis semilunar cuboides metatarsiano_5 falange_distal_mano costilla_1 cerebelo laringe hipofisis prostata utero') },

@@ -14,10 +14,12 @@ import { HudDeposito, type Tecla } from './interfaz/hud';
 import { Jugador } from './jugador';
 import { premiar, SIN_CUENTAS } from './logros';
 import { armarMueble } from './muebles';
-import { crearCarrito, crearRastro } from './rastros';
+import { crearCarrito } from './carrito';
+import { crearRastro } from './rastros';
 import { acepta, armar, desdeHoras, errores, lugaresDe, notaTurno, puntosFinales, puntosPieza, rango, type Armado } from './reglas';
 import { construirSala } from './salas';
 import { fuerzaEco, Suelta } from './suelta';
+import { Ecos } from './ecos';
 import { Desorden } from './desorden';
 import { cargarManiqui, cargarPedazo, type Maniqui, type Mini } from './maniqui';
 import { celdaCarro, entraEn, Huecos, queHace, queMueve, type Accion, type Mueve } from './manos';
@@ -155,7 +157,7 @@ export class ModoDeposito {
     this.fx.grupo.scale.setScalar(ESCALA); this.fx.grupo.children[1].visible = this.fx.grupo.children[2].visible = false;
     // lo que se lleva se achica hacia el ojo: se ve igual, pero nunca atraviesa un mueble
     this.manosG.scale.setScalar(MANO); this.manosG.visible = false;
-    this.cam.add(this.manosG); this.armarFlecha(); this.escena.add(this.cam, this.fx.grupo, this.flecha);
+    this.cam.add(this.manosG); this.armarFlecha(); this.escena.add(this.cam, this.fx.grupo, this.flecha, this.ecos.puntos);
     this.jug.alPisar = (c) => { if (this.sala) this.d.son.paso(this.sala.piso, c); };
     this.escuchar();
   }
@@ -801,6 +803,7 @@ export class ModoDeposito {
     this.hud.aviso(!n ? 'No queda ninguna pieza suelta por la sala.' : n === 1 ? 'Queda 1 pieza suelta. Mirá dónde brilla.' : `Quedan ${n} piezas sueltas. Mirá dónde brillan.`, 'pista', 4);
   }
   private eco: { t: number; desde: THREE.Vector3 } | null = null;
+  private ecos = new Ecos(movimientoReducido());
   /** La última vez que se agarró algo, para ofrecer ayuda si pasa mucho. */
   private ultima = 0; private ofrecio = false;
   private campanaDeBolsillo() {
@@ -813,10 +816,11 @@ export class ModoDeposito {
       const n = this.piezas.filter((p) => p.donde === 'sala').length;
       if (n && n <= 12 && !this.manos.cuantas) { this.ofrecio = true; this.hud.aviso(`¿No aparecen las que faltan? ${this.nivelDe('campanita') ? 'Con la G hacés sonar la campanita' : 'Tocá la campanita de tu escritorio'} y brillan.`, 'pista', 8); }
     }
-    const e = this.eco; if (!e) return;
+    const e = this.eco; if (!e) { this.ecos.apagar(); return; }
     const t = this.hora - e.t; if (t > DURA_ECO) { this.eco = null; for (const p of this.piezas) p.destellar(false); return; }
-    fuerzaEco(Math.min(1, (DURA_ECO - t) / 1.2) * (0.72 + 0.28 * Math.sin(t * 5)));
+    const f = Math.min(1, (DURA_ECO - t) / 1.2), quieto = movimientoReducido(); fuerzaEco(f * (quieto ? 0.85 : 0.72 + 0.28 * Math.sin(t * 5.2)), quieto ? 0.3 : t);
     for (const p of this.piezas) p.destellar(p.donde === 'sala' && p.nodo.position.distanceTo(e.desde) < t * 9);
+    this.ecos.paso(this.piezas, t, f, e.desde, 9, this.cam, innerHeight * this.d.r.getPixelRatio());
   }
   private agacharse() { const j = this.jug; j.agachado = !j.agachado; this.baja = j.agachado ? this.hora : null; j.golpe(0.4); this.hizo('agacharse'); }
   private baja: number | null = null;

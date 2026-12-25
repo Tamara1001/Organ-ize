@@ -1,4 +1,5 @@
 // Todo lo que está escrito o dibujado en las salas: carteles, láminas, pizarrones, etiquetas y planillas.
+import { valor } from '../../idioma';
 import * as THREE from 'three';
 import { garabato } from './garabatos';
 import { MODELOS } from '../../escena/modelos';
@@ -35,6 +36,24 @@ export const cartel = (texto: string, o: OpCartel = {}): Pintor => (x, w, h) => 
   let y = y0; ls.forEach((l, i) => { linea(x, l.replace('*', ''), w / 2, y + (u * pesoL[i]) / 2, u * pesoL[i] * 0.8, w * 0.86, f, peso); y += u * pesoL[i]; });
   if (o.pie) { x.fillStyle = o.pieColor ?? '#2a4f8f'; x.save(); x.translate(w / 2, h * 0.88); x.rotate(-0.03); linea(x, o.pie, 0, 0, h * 0.11, w * 0.86, MANO); x.restore(); }
   if (o.cinta) { cinta(x, w * 0.08, h * 0.04, -0.7, w * 0.2); cinta(x, w * 0.92, h * 0.04, 0.7, w * 0.2); }
+};
+
+/** Colores de los taquitos de post-it. */
+export const POSTIT = { amarillo: '#ffe173', rosa: '#ffb3a6', verde: '#cbe59a', celeste: '#b5dcec', naranja: '#ffc877' };
+export type ColorPostit = keyof typeof POSTIT;
+/** Post-it escrito a mano. El texto queda arriba para que otro pueda taparle una punta. */
+export const postit = (texto: string, color: ColorPostit = 'amarillo', tinta = '#27396f'): Pintor => (x, w, h) => {
+  x.fillStyle = POSTIT[color]; x.fillRect(0, 0, w, h);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(110,75,10,.20)'); g.addColorStop(0.16, 'rgba(110,75,10,.05)'); g.addColorStop(0.2, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(110,75,10,.10)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const ls = texto.split('|'), alto = Math.min(0.25, 0.66 / ls.length) * h, y0 = h * 0.45 - (alto * (ls.length - 1)) / 2;
+  x.fillStyle = tinta; x.textAlign = 'center'; x.textBaseline = 'middle'; ls.forEach((l, i) => linea(x, l, w / 2, y0 + i * alto, alto * 1.05, w * 0.88, MANO));
+};
+/** Señal de riesgo eléctrico, de las de verdad. */
+export const riesgoElectrico: Pintor = (x, w, h) => {
+  x.fillStyle = '#f6c51c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1b1b1b'; x.lineWidth = w * 0.022; x.lineJoin = 'round'; x.strokeRect(w * 0.035, w * 0.035, w * 0.93, h - w * 0.07);
+  const a = w * 0.5, t = h * 0.09, b = h * 0.6, m = (b - t) * 0.6; x.lineWidth = w * 0.045; x.beginPath(); x.moveTo(a, t); x.lineTo(a + m, b); x.lineTo(a - m, b); x.closePath(); x.stroke();
+  const u = (b - t) / 100; x.fillStyle = '#1b1b1b'; x.beginPath(); ([[4, 30], [-15, 62], [-2, 62], [-9, 91], [16, 53], [3, 53], [12, 30]] as const).forEach(([i, j]) => x.lineTo(a + i * u, t + j * u)); x.fill();
+  x.textAlign = 'center'; x.textBaseline = 'middle'; linea(x, 'RIESGO ELÉCTRICO', a, h * 0.72, h * 0.115, w * 0.84, PALO, '800'); linea(x, 'No abrir. Solo personal de mantenimiento', a, h * 0.85, h * 0.06, w * 0.84, PALO, '600');
 };
 
 /** Foto de un modelo sobre fondo transparente, para láminas y pizarrones. */
@@ -77,10 +96,10 @@ export const lamina = (titulo: string, sub: string, figs: Figura[], fondo = '#ef
     x.globalCompositeOperation = 'multiply'; x.filter = 'blur(6px) brightness(0)'; x.globalAlpha = 0.16; x.drawImage(f.img, x0 + 5, y0 + 7, t, t); x.globalAlpha = 1; x.filter = 'sepia(.35) saturate(1.15)'; x.globalCompositeOperation = 'source-over'; x.drawImage(f.img, x0, y0, t, t); x.filter = 'none';
     (f.rotulos ?? []).forEach(([a, b, txt]) => {
       const px = x0 + a * t, py = y0 + b * t, der = a > 0.5, ex = der ? w * 0.75 : w * 0.25; x.strokeStyle = '#4a3324'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px, py); x.lineTo(ex, py); x.stroke(); x.beginPath(); x.arc(px, py, 2.6, 0, 7); x.fillStyle = '#a8402f'; x.fill();
-      x.fillStyle = '#3f2a1c'; x.textAlign = der ? 'left' : 'right'; x.font = `italic ${w * 0.034}px ${SERIF}`; x.fillText(txt, ex + (der ? 5 : -5), py); x.textAlign = 'center';
+      x.fillStyle = '#3f2a1c'; x.textAlign = der ? 'left' : 'right'; x.font = `italic ${w * 0.034}px ${SERIF}`; x.fillText(valor(txt), ex + (der ? 5 : -5), py); x.textAlign = 'center';
     });
   }
-  x.fillStyle = 'rgba(63,42,28,.75)'; linea(x, 'Cátedra de Anatomía · lámina de uso interno · no doblar (ya está doblada)', w / 2, h - w * 0.075, w * 0.026, w * 0.84, SERIF);
+  x.fillStyle = 'rgba(63,42,28,.75)'; linea(x, 'Cátedra de Anatomía · lámina de uso interno', w / 2, h - w * 0.075, w * 0.026, w * 0.84, SERIF);
   // pliegues
   for (const v of [1 / 3, 2 / 3]) { const g = x.createLinearGradient(0, h * v - 7, 0, h * v + 7); g.addColorStop(0, 'rgba(80,50,20,0)'); g.addColorStop(0.48, 'rgba(80,50,20,.16)'); g.addColorStop(0.52, 'rgba(255,250,230,.3)'); g.addColorStop(1, 'rgba(255,250,230,0)'); x.fillStyle = g; x.fillRect(0, h * v - 7, w, 14); }
 };
@@ -95,14 +114,14 @@ function subrayado(x: X, a: number, b: number, y: number, c: string, g: number) 
 export const pizarronAula = (figs: Record<'corazon' | 'femur' | 'craneo' | 'rinon', HTMLCanvasElement>): Pintor => (x, w, h) => {
   tizaVieja(x, w, h, '#2f4a40');
   const u = h / 100; x.textBaseline = 'middle'; x.textAlign = 'left';
-  const t = (s: string, a: number, b: number, px: number, c = '#f3efe2') => { x.fillStyle = c; x.font = `${px * u}px ${MANO}`; x.fillText(s, a, b * u); };
+  const t = (s: string, a: number, b: number, px: number, c = '#f3efe2') => { x.fillStyle = c; x.font = `${px * u}px ${MANO}`; x.fillText(valor(s), a, b * u); };
   t('Repaso general', w * 0.022, 13, 15); subrayado(x, w * 0.022, w * 0.2, 22 * u, '#f0c968', u * 0.9);
   ['1. Huesos largos, cortos y planos', '2. Cinturas: escapular y pélvica', '3. Sesamoideos: la rótula', '4. Órganos por sistema', '5. Derecho e izquierdo: el del CUERPO,', '    no el tuyo mirándolo'].forEach((s, i) => t(s, w * 0.024, 32 + i * 9.6, 7.4, i === 4 || i === 5 ? '#f5b7a8' : '#f3efe2'));
-  t('Lo que entra: todo.  Lo que no entra: nada.', w * 0.024, 92, 5.6, '#cfe0c8');
+  t('Para el parcial entra todo.', w * 0.024, 92, 5.6, '#cfe0c8');
   const dib = (f: HTMLCanvasElement, cx: number, cy: number, s: number, rot = 0) => { x.save(); x.translate(cx * w, cy * u); x.rotate(rot); x.drawImage(f, -s * u / 2, -s * u / 2, s * u, s * u); x.restore(); };
   dib(enTiza(figs.corazon, '#f7c1b4'), 0.41, 45, 74); dib(enTiza(figs.femur), 0.53, 47, 86, 0.12); dib(enTiza(figs.craneo), 0.622, 40, 52); dib(enTiza(figs.rinon, '#f0d28c'), 0.622, 81, 26);
   const fl = (a: number, b: number, c: number, d: number, s: string) => { x.strokeStyle = '#f0c968'; x.lineWidth = u * 0.6; x.beginPath(); x.moveTo(a * w, b * u); x.lineTo(c * w, d * u); x.stroke(); t(s, c * w + u, d, 5.4, '#f0c968'); };
-  fl(0.44, 24, 0.462, 14, 'corazón'); fl(0.54, 72, 0.557, 91, 'fémur'); fl(0.648, 30, 0.662, 16, 'él: Norberto'); fl(0.636, 82, 0.652, 88, 'riñón (hay dos)');
+  fl(0.44, 24, 0.462, 14, 'corazón'); fl(0.54, 72, 0.557, 91, 'fémur'); fl(0.648, 30, 0.662, 16, 'cráneo'); fl(0.636, 82, 0.652, 88, 'riñón');
   t('Avisos', w * 0.735, 13, 13); subrayado(x, w * 0.735, w * 0.81, 21 * u, '#f5b7a8', u * 0.9);
   ['Martes: PARCIAL', 'Miércoles: traer mate', 'Jueves: recuperatorio', 'Viernes: no hay clase', 'Viernes: sí hay, perdón'].forEach((s, i) => { t(s, w * 0.737, 32 + i * 10, 7.4); if (i === 3) subrayado(x, w * 0.735, w * 0.86, (33 + i * 10) * u, '#f3efe2', u * 0.8); });
   x.strokeStyle = '#f0c968'; x.lineWidth = u * 0.8; x.strokeRect(w * 0.872, 4 * u, w * 0.105, 17 * u); t('NO BORRAR', w * 0.88, 13, 9, '#f0c968'); { const g = garabato(w * 0.19, 'tiza', 'alto', 5), an = w * 0.114; x.drawImage(g, w * 0.876, 30 * u, an, (an * g.height) / g.width); }
@@ -120,9 +139,8 @@ export const diapositiva = (f: HTMLCanvasElement): Pintor => (x, w, h) => {
 export const horario: Pintor = (x, w, h) => {
   papelViejo(x, w, h, '#fbf7ea'); x.fillStyle = '#7a3a2c'; x.fillRect(0, 0, w, h * 0.15); x.fillStyle = '#fff6e2'; x.textAlign = 'center'; x.textBaseline = 'middle'; linea(x, 'COMISIONES DE PRÁCTICOS', w / 2, h * 0.08, h * 0.075, w * 0.9, PALO, '700');
   const c = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie'], f = ['8 a 11', '11 a 14', '14 a 17', '17 a 20', '20 a 23'], cel = ['1', '4', '1', '4', '7', '2', '5', '2', '5', '8', '3', '6', '3', '6', 'mate', '4', '7', '4', '7', '9', '8', '9', '8', '9', '—'], d = dado(5);
-  const cw = w * 0.92 / 6, ch = h * 0.72 / 6; x.strokeStyle = 'rgba(60,45,35,.5)'; x.lineWidth = 1.5;
+  const cw = w * 0.92 / 6, ch = h * 0.77 / 6; x.strokeStyle = 'rgba(60,45,35,.5)'; x.lineWidth = 1.5;
   for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const a = w * 0.04 + i * cw, b = h * 0.18 + j * ch; if (i && j && d.f() < 0.35) { x.fillStyle = d.uno(['#cfe3c4', '#f3d9a6', '#f0c4b8', '#c8dbe6']); x.fillRect(a, b, cw, ch); } x.strokeRect(a, b, cw, ch); x.fillStyle = '#3b2f2a'; linea(x, j === 0 ? c[i] : i === 0 ? f[j - 1] : cel[(j - 1) * 5 + i - 1], a + cw / 2, b + ch / 2, ch * 0.44, cw * 0.86, i && j ? MAQ : PALO, '700'); }
-  x.fillStyle = '#2a4f8f'; x.save(); x.translate(w * 0.5, h * 0.955); x.rotate(-0.02); linea(x, 'la 9 pasó al aula grande. la 7 no sabemos', 0, 0, h * 0.055, w * 0.9, MANO); x.restore();
 };
 /** Papelito con flecos para arrancar el teléfono. */
 export const conFlecos = (texto: string, fondo: string): Pintor => (x, w, h) => {

@@ -1,11 +1,12 @@
 // La obra de una sala: junta materiales, luces, colisiones y utilería común, y al final entrega la `Sala`.
+import { valor } from '../../idioma';
 import * as THREE from 'three';
 import { MODELOS } from '../../escena/modelos';
 import { madera } from '../../escena/texturas';
 import type { Caja, DefEstanteria, DefSala, EstiloSala, Sala } from '../tipos';
 import { MEDIDAS } from '../tipos';
 import type { Aire } from './aire';
-import { cartel, etiqueta, pintarPlanilla, type OpCartel, type Pintor } from './papeles';
+import { cartel, etiqueta, pintarPlanilla, postit, type ColorPostit, type OpCartel, type Pintor } from './papeles';
 import { Atlas, Lote, ambientar, bulto, caja, cil, dado, en, esf, mapaPiso, piel, plano, simplificar, torno, tubo, type Ambiente, type Dado, type Foco, type Trama } from './taller';
 
 const PI = Math.PI;
@@ -15,6 +16,8 @@ export interface OpObra {
   semilla: number; maderas: [string, string, string, string]; mueble: string; acento: string; pisoTipo: 'madera' | 'baldosa';
   piso: THREE.MeshStandardMaterialParameters; trama: Trama; focos: Foco[]; pared: THREE.MeshStandardMaterialParameters; paredTrama?: Trama; techo: THREE.MeshStandardMaterialParameters; altoPapeles?: number;
 }
+/** Mancha cuadrada de bordes suaves: la sombra de un papel despegado. */
+function borroso() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, 64, 64); x.filter = 'blur(5px)'; x.fillStyle = '#fff'; x.fillRect(12, 14, 40, 38); return new THREE.CanvasTexture(c); }
 export interface Tapa { x: number; z: number; w: number; d: number; f: number; difusa?: number }
 
 export class Obra {
@@ -47,7 +50,7 @@ export class Obra {
       madera: std(0.55, { ...cla, bumpScale: 0.5 }), mueble: std(0.48, { ...osc, bumpScale: 0.5 }), mate: std(0.86), brillo: std(0.24, { envMapIntensity: 1.15 }), metal: std(0.34, { metalness: 0.92, envMapIntensity: 1.7 }), tela: std(0.97, { side: THREE.DoubleSide }), hueso: std(0.6),
       pared: ambientar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...op.pared }), a, { trama: op.paredTrama, reflejo: !!op.paredTrama }), techo: ambientar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, ...op.techo }), a),
       piso: ambientar(new THREE.MeshStandardMaterial({ roughness: 0.5, ...op.piso }), a, { piso: true, trama: op.trama, reflejo: true }),
-      papel: std(0.9), luz: new THREE.MeshBasicMaterial({ vertexColors: true }), vidrio: std(0.07, { transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 2.2 }),
+      sombrita: new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.42, depthWrite: false, alphaMap: borroso() }), papel: std(0.9), luz: new THREE.MeshBasicMaterial({ vertexColors: true }), vidrio: std(0.07, { transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 2.2 }),
     });
     M.alto = M.brillo; M.visor = new THREE.MeshBasicMaterial({ vertexColors: true });
     if (op.piso.map) this.basura.push(op.piso.map); if (op.pared.map) this.basura.push(op.pared.map); if (op.techo.map) this.basura.push(op.techo.map);
@@ -80,6 +83,17 @@ export class Obra {
   papel(id: string, w: number, h: number, pw: number, p: Pintor) { return this.papeles.poner(id, w, h, pw, p); }
   /** Cartel pegado o enmarcado, en el espacio actual. */
   cartel(texto: string, x: number, y: number, w: number, h: number, o: OpCartel = {}, giro = 0, z = 0.012) { this.l.pon('papel', this.papel(texto, w, h, Math.round(Math.max(150, Math.min(420, w * 620))), cartel(texto, o)), '#ffffff', x, y, z, 0, 0, giro); }
+  /** Un post-it: pegado arriba, con la parte de abajo despegándose. `x, y` es el centro. */
+  postit(texto: string, x: number, y: number, color: ColorPostit = 'amarillo', giro = 0, lado = 0.17, z = 0.018, l = this.l, suelto = 1) {
+    const g0 = this.papel('p:' + color + texto, lado, lado, lado < 0.12 ? 96 : 136, postit(texto, color, color === 'rosa' || color === 'naranja' ? '#8a1f28' : '#27396f')), g = new THREE.PlaneGeometry(lado, lado, 5, 6), a = g0.attributes.uv, u = g.attributes.uv, p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const s = u.getX(i), t = u.getY(i), b = 1 - t; u.setXY(i, a.getX(0) + (a.getX(1) - a.getX(0)) * s, a.getY(2) + (a.getY(0) - a.getY(2)) * t); p.setZ(i, suelto * lado * (0.1 * b * b + 0.09 * b * b * b * s)); }
+    g.computeVertexNormals(); l.dentro(en(x, y, z, 0, 0, giro), () => { l.pon('sombrita', new THREE.PlaneGeometry(lado * 1.24, lado * 1.2), '#ffffff', lado * 0.05, -lado * 0.07, -0.0025); l.pon('papel', g, '#ffffff'); });
+  }
+  /** Una conversación en post-its: cada respuesta se pega encima de la anterior y le tapa una punta. */
+  charla(notas: [string, ColorPostit?][], x: number, y: number, lado = 0.17, z = 0.018, lado2: 1 | -1 = 1, l = this.l) {
+    const col: ColorPostit[] = ['amarillo', 'rosa', 'verde'];
+    notas.forEach(([t, c], i) => this.postit(valor(t), x + lado2 * i * lado * 0.82, y - i * lado * 0.5, c ?? col[i % 3], [0.05, -0.08, 0.1][i % 3] * lado2, lado, z + i * lado * 0.04, l, i < notas.length - 1 ? 0.12 : 1));
+  }
   cuadro(g: THREE.BufferGeometry, x: number, y: number, w: number, h: number, marco: string, mat = 'mueble', b = 0.045) {
     const l = this.l; l.pon('papel', g, '#ffffff', x, y, 0.024); for (const s of [-1, 1]) { l.pon(mat, caja(b, h + b * 2, 0.045, 0.008), marco, x + s * (w / 2 + b / 2), y, 0.022); l.pon(mat, caja(w, b, 0.045, 0.008), marco, x, y + s * (h / 2 + b / 2), 0.022); }
   }
@@ -134,8 +148,8 @@ export class Obra {
   private livianos = new Map<string, THREE.BufferGeometry>();
   /** Los adornos no se miran de cerca: van con menos triángulos. */
   private liviano(id: string) { const g = MODELOS.get(id); if (!g) return null; let k = this.livianos.get(id); if (!k) { const t = g.boundingBox!.getSize(new THREE.Vector3()); this.livianos.set(id, (k = simplificar(g, id === 'deco_esqueleto' ? (y) => (y > 14.2 ? 0.02 : 0.085) : id === 'deco_craneo' ? 0.03 : Math.max(t.x, t.y, t.z) / 15))); } return k; }
-  cajaArchivo(x: number, y: number, w: number, h: number, d: number, texto: string | null, tono = '#c49a68') {
-    const l = this.l; l.pon('mate', caja(w, h, d), tono, x, y + h / 2, 0); l.pon('mate', caja(w + 0.014, 0.055, d + 0.014), tono, x, y + h - 0.02, 0);
+  cajaArchivo(x: number, y: number, w: number, h: number, d: number, rotulo: string | null, tono = '#c49a68') {
+    const l = this.l, [texto, nota] = (rotulo ?? '').split('++'); if (nota) this.postit(nota, x + w * 0.3, y + h * 0.5, 'amarillo', -0.1, 0.1, d / 2 + 0.006); l.pon('mate', caja(w, h, d), tono, x, y + h / 2, 0); l.pon('mate', caja(w + 0.014, 0.055, d + 0.014), tono, x, y + h - 0.02, 0);
     for (const s of [-1, 1]) { l.pon('mate', new THREE.CircleGeometry(0.017, 8), '#4a3626', x, y + h * 0.66, s * (d / 2 + 0.002), s < 0 ? PI : 0); if (texto) l.pon('papel', this.papel('e:' + texto, w * 0.7, w * 0.28, 170, etiqueta(texto)), '#ffffff', x, y + h * 0.33, s * (d / 2 + 0.003), s < 0 ? PI : 0, 0, this.d.entre(-0.03, 0.03)); }
   }
   biblioratos(x0: number, y: number, n: number, d: number, cols: readonly string[]) {
@@ -191,9 +205,9 @@ export class Obra {
     const l = new Lote(), w = 0.78, h = 0.42, d = 0.5, { x, z } = this.def.perdidos;
     if (mat === 'madera') for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { l.pon(mat, caja(w, 0.12, 0.018, 0.004), color, 0, 0.085 + i * 0.138, s * (d / 2 - 0.009)); l.pon(mat, caja(0.018, 0.12, d - 0.04, 0.004), color, s * (w / 2 - 0.009), 0.085 + i * 0.138, 0); } for (const k of [-1, 1]) l.pon(mat, caja(0.035, h, 0.035), color, s * (w / 2 - 0.035), h / 2, k * (d / 2 - 0.035)); }
     else for (const s of [-1, 1]) { l.pon(mat, caja(w, h, 0.02, 0.006), color, 0, h / 2, s * (d / 2 - 0.01)); l.pon(mat, caja(0.02, h, d, 0.006), color, s * (w / 2 - 0.01), h / 2, 0); l.pon(mat, caja(w + 0.03, 0.03, 0.035, 0.01), color, 0, h, s * (d / 2 - 0.005)); l.pon(mat, caja(0.035, 0.03, d + 0.02, 0.01), color, s * (w / 2 - 0.005), h, 0); }
-    l.pon('mate', caja(w - 0.05, 0.02, d - 0.05), '#3d2f26', 0, 0.2, 0); const t = this.papel('perdidos', 0.56, 0.2, 380, cartel('OBJETOS PERDIDOS', { fondo: '#ffd968', fuente: 'palo', pie: 'a fin de año se reparten', cinta: true }));
-    l.pon('papel', t, '#ffffff', 0, 0.2, d / 2 + 0.004, 0, 0, -0.03); cosas(l);
-    l.armar(this.M, ['papel'], this.perdidos); this.perdidos.position.set(x, 0, z); this.perdidos.rotation.y = PI; this.solido(x, z, w, d, 0.5, 0.85, 0.1);
+    l.pon('mate', caja(w - 0.05, 0.02, d - 0.05), '#3d2f26', 0, 0.2, 0); const t = this.papel('perdidos', 0.56, 0.2, 380, cartel('OBJETOS|PERDIDOS', { fondo: '#f6efdc', marco: '#a8332a', fuente: 'palo' }));
+    l.pon('papel', t, '#ffffff', 0, 0.2, d / 2 + 0.004, 0, 0, -0.03); cosas(l); this.postit('a fin de año|se reparten', 0.27, 0.27, 'amarillo', -0.08, 0.13, d / 2 + 0.02, l);
+    l.armar(this.M, ['papel', 'sombrita'], this.perdidos); this.perdidos.position.set(x, 0, z); this.perdidos.rotation.y = PI; this.solido(x, z, w, d, 0.5, 0.85, 0.1);
   }
 
   // ---------- luz ----------
@@ -218,7 +232,7 @@ export class Obra {
   terminar(fondo: string, niebla: [number, number], entorno: number, sinSombra: string[] = []): Sala {
     const { escena, grupo, def } = this; this.amb.luz = mapaPiso(def.ancho, def.fondo, this.sombras, this.charcos);
     const at = new THREE.CanvasTexture(this.papeles.lienzo); at.colorSpace = THREE.SRGBColorSpace; at.anisotropy = 8; (this.M.papel as THREE.MeshStandardMaterial).map = (this.M.visor as THREE.MeshBasicMaterial).map = at;
-    this.l.armar(this.M, ['piso', 'luz', 'papel', 'vidrio', 'cielo', 'visor', 'alto', ...sinSombra], grupo); this.puerta.position.set(0, 0, def.fondo / 2); this.puerta.rotation.y = PI; grupo.add(this.puerta, this.planilla, this.perdidos); grupo.name = 'sala ' + def.id;
+    this.l.armar(this.M, ['piso', 'luz', 'papel', 'sombrita', 'vidrio', 'cielo', 'visor', 'alto', ...sinSombra], grupo); this.puerta.position.set(0, 0, def.fondo / 2); this.puerta.rotation.y = PI; grupo.add(this.puerta, this.planilla, this.perdidos); grupo.name = 'sala ' + def.id;
     escena.add(grupo); escena.background = new THREE.Color(fondo); for (const f of this.cada) f(0, 0); grupo.updateMatrixWorld(true);
     // el entorno es una foto de la propia sala: así los brillos del piso y los metales muestran sus ventanas y lámparas
     const pm = new THREE.PMREMGenerator(this.r), aire = this.aire.map((a) => a.objeto); const vacia = new THREE.Scene(); vacia.background = new THREE.Color(fondo); aire.forEach((o) => { o.visible = false; });
@@ -237,7 +251,7 @@ export class Obra {
       soltar: () => {
         escena.remove(grupo); escena.environment = null; escena.background = null; escena.fog = null; env.dispose(); pm.dispose(); at.dispose(); this.amb.luz?.dispose(); this.sol?.dispose();
         grupo.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Points) o.geometry.dispose(); if (o instanceof THREE.InstancedMesh) o.dispose(); });
-        for (const a of this.aire) a.soltar(); for (const m of Object.values(this.M)) m.dispose(); for (const b of this.basura) b.dispose();
+        for (const a of this.aire) a.soltar(); (this.M.sombrita as THREE.MeshBasicMaterial).alphaMap?.dispose(); for (const m of Object.values(this.M)) m.dispose(); for (const b of this.basura) b.dispose();
       },
     };
   }

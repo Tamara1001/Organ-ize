@@ -13,12 +13,13 @@ const borde = new THREE.ShaderMaterial({
 });
 /** El brillo de la campanita: se ve a través de todo, más fuerte en el borde. */
 const eco = new THREE.ShaderMaterial({
-  transparent: true, depthTest: false, depthWrite: false, uniforms: { uA: { value: 0 } },
-  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); m.xyz+=vN*clamp(-m.z*.003,.002,.02); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
-  fragmentShader: 'uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),vV)); gl_FragColor=vec4(mix(vec3(1.,.2,.02),vec3(1.,.78,.08),f*f),uA*(.62+.38*f)); }',
+  transparent: true, depthTest: false, depthWrite: false, uniforms: { uA: { value: 0 }, uT: { value: 0 } },
+  vertexShader: 'uniform float uT; varying vec3 vN; varying vec3 vV; varying float vS; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vS=(modelMatrix*vec4(position,1.)).y*7.+position.x*2.; vN=normalize(normalMatrix*normal); m.xyz+=vN*clamp(-m.z*.003,.002,.02)*(1.3+.7*sin(uT*5.2)); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
+  // un reflejo sube por la pieza, como una luz que la recorre
+  fragmentShader: 'uniform float uA,uT; varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float f=1.-abs(dot(normalize(vN),vV)), b=pow(.5+.5*sin(vS-uT*6.5),10.); vec3 c=mix(vec3(1.,.2,.02),vec3(1.,.78,.08),f*f); gl_FragColor=vec4(mix(c,vec3(1.,.95,.7),b*.75),uA*min(1.,.62+.38*f+.3*b)); }',
 });
-/** Qué tan fuerte brilla todo lo que está destellando, de 0 a 1. */
-export const fuerzaEco = (a: number) => { eco.uniforms.uA.value = a; };
+/** Qué tan fuerte brilla todo lo que está destellando, de 0 a 1, y en qué segundo de su animación va. */
+export const fuerzaEco = (a: number, t: number) => { eco.uniforms.uA.value = a; eco.uniforms.uT.value = t; };
 /** Cerca del ojo el sol las quemaría: en la mano van un poco más apagadas. */
 const enMano = { hueso: null as THREE.Material | null, organo: null as THREE.Material | null };
 const comunes = { hueso: null as THREE.Material | null, organo: null as THREE.Material | null };

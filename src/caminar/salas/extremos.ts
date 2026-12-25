@@ -110,13 +110,13 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
     g(-0.8, () => { l.pon('madera', cil(0.014, 0.017, 0.3, 8), '#d9a062', 0, -0.17, 0); l.pon('metal', caja(0.14, 0.045, 0.045, 0.01), '#cfd4d2', 0, 0, 0); }); g(-0.5, () => { l.pon('metal', caja(0.075, 0.42, 0.004), '#dfe3e0', 0, -0.24, 0, 0, 0, 0.06); l.pon('madera', caja(0.11, 0.12, 0.026, 0.02), '#c9824a', 0.012, 0.0, 0); });
     g(-0.2, () => { for (const s of [-1, 1]) { l.pon('metal', caja(0.018, 0.2, 0.006), '#dfe3e0', s * 0.018, -0.26, 0, 0, 0, s * 0.12); l.pon('brillo', new THREE.TorusGeometry(0.032, 0.008, 6, 14), '#c9694a', s * 0.034, -0.03, 0); l.pon('metal', caja(0.014, 0.12, 0.006), '#dfe3e0', s * 0.014, -0.11, 0, 0, 0, -s * 0.2); } });
     for (let i = 0; i < 3; i++) g(0.08 + i * 0.13, () => { l.pon('madera', cil(0.01, 0.013, 0.15, 7), ['#c9694a', '#2f8f80', '#d9a441'][i], 0, -0.07, 0); l.pon('metal', caja(0.02 + i * 0.014, 0.13, 0.004), '#dfe3e0', 0, -0.21, 0); });
-    g(0.62, () => { l.pon('madera', caja(0.045, 0.52, 0.012, 0.003), '#f0d090', 0, -0.26, 0); l.pon('madera', caja(0.2, 0.03, 0.02, 0.004), '#d9a062', 0.06, -0.08, 0.004); l.pon('madera', caja(0.2, 0.03, 0.02, 0.004), '#d9a062', 0.06, -0.44, 0.004); }); o.cartel('mide-pies', 0.68, 1.55, 0.16, 0.06, { fuente: 'mano' }, 0, 0.036); o.cartel('Yeso fresco:|no chocar los cinco', 1.1, 2.37, 0.32, 0.18, { fuente: 'mano', fondo: '#ffd968' }, 0.03, 0.316);
+    g(0.62, () => { l.pon('madera', caja(0.045, 0.52, 0.012, 0.003), '#f0d090', 0, -0.26, 0); l.pon('madera', caja(0.2, 0.03, 0.02, 0.004), '#d9a062', 0.06, -0.08, 0.004); l.pon('madera', caja(0.2, 0.03, 0.02, 0.004), '#d9a062', 0.06, -0.44, 0.004); }); o.cartel('mide-pies', 0.68, 1.55, 0.16, 0.06, { fuente: 'mano' }, 0, 0.036); o.postit('yeso fresco:|no chocar|los cinco', 1.1, 2.37, 'amarillo', 0.05, 0.19, 0.316);
   });
   o.solido(0, -F / 2 + 0.32, 2.1, 0.62, 0.92, 0.85);
   l.dentro(en(0, 0, -F / 2 + 0.33), () => {
     l.pon('brillo', caja(2.1, 0.05, 0.62, 0.014), '#efe9dc', 0, 0.895, 0); for (const s of [-1, 1]) for (const k of [-1, 1]) l.pon('madera', caja(0.07, 0.87, 0.07, 0.008), '#ffffff', s * 0.98, 0.435, k * 0.25); l.pon('madera', caja(1.98, 0.1, 0.03), '#ffffff', 0, 0.82, 0.26); l.pon('madera', caja(1.98, 0.03, 0.54), '#ffffff', 0, 0.2, 0);
     // bolsas de yeso y baldes
-    for (let i = 0; i < 3; i++) l.pon('tela', bulto(0.56, 0.16, 0.36, 0.5, 16, 8), ['#e9dfc8', '#f1e8d4', '#e4d8bd'][i], -0.6 + (i === 2 ? 0.03 : 0), 0.29 + i * 0.13, 0, i * 0.08); o.cartel('YESO París|20 kg (pesan 25)', -0.6, 0.42, 0.34, 0.12, { fuente: 'maquina', fondo: '#f6efdc' }, 0.02, 0.186);
+    for (let i = 0; i < 3; i++) l.pon('tela', bulto(0.56, 0.16, 0.36, 0.5, 16, 8), ['#e9dfc8', '#f1e8d4', '#e4d8bd'][i], -0.6 + (i === 2 ? 0.03 : 0), 0.29 + i * 0.13, 0, i * 0.08); o.cartel('YESO París|20 kg', -0.6, 0.42, 0.34, 0.12, { fuente: 'maquina', fondo: '#f6efdc' }, 0.02, 0.186); o.postit('pesa 25', -0.44, 0.44, 'rosa', -0.08, 0.12, 0.193);
     for (const [x, c] of [[0.05, '#8fcabb'], [0.42, '#f3e6c6'], [0.78, '#d98a5c']] as const) { l.pon('brillo', torno(18, [0, 0], [0.11, 0], [0.145, 0.27], [0.152, 0.27], [0.152, 0.285], [0.138, 0.285], [0.106, 0.02], [0, 0.02]), c, x, 0.215, 0.02); l.pon('mate', cil(0.13, 0.13, 0.01, 16), '#f7f2e6', x, 0.44, 0.02); l.pon('metal', new THREE.TorusGeometry(0.147, 0.004, 5, 18, PI), '#cfd4d2', x, 0.49, 0.02, 0, 0.9); }
     // la mano articulada, con los huesos de verdad
     l.dentro(en(-0.62, 0.92, 0, 0.12), () => {
@@ -134,8 +134,8 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
   // ---------- rincones del fondo: láminas grandes, muletas, hormas ----------
   o.muro('n', () => {
     l.pon('papel', o.papel('logo-lapiz', 0.78, 0.46, 600, hojaLapiz('dibujado con la izquierda', 6)), '#ffffff', 2.6, 3.53, 0.012, 0, 0, -0.03);
-    o.colgada(o.papel('l-mano', 1.35, 2.0, 470, lamina('La mano', 'derecha, saludando', [{ img: mano, x: 0.5, y: 0.8, t: 1.3, rotulos: [[0.52, 0.255, 'distal'], [0.52, 0.335, 'media'], [0.52, 0.45, 'proximal'], [0.66, 0.665, 'metacarpo'], [0.6, 0.775, 'ganchoso'], [0.39, 0.85, 'escafoides'], [0.3, 0.7, 'pulgar']] }], '#f3e8cb')), -7.4, 2.35, 1.35, 2.0);
-    o.colgada(o.papel('l-pie', 1.35, 2.0, 470, lamina('El pie', 'derecho, descansando', [{ img: pieD, x: 0.5, y: 0.8, t: 1.3, rotulos: [[0.6, 0.3, 'falanges'], [0.62, 0.5, 'metatarso'], [0.6, 0.665, 'cuboides'], [0.57, 0.86, 'calcáneo'], [0.42, 0.75, 'astrágalo'], [0.4, 0.64, 'navicular'], [0.33, 0.565, 'cuñas']] }], '#e8edd9')), 7.4, 2.35, 1.35, 2.0);
+    o.colgada(o.papel('l-mano', 1.35, 2.0, 470, lamina('La mano', 'derecha, vista de frente', [{ img: mano, x: 0.5, y: 0.8, t: 1.3, rotulos: [[0.52, 0.255, 'distal'], [0.52, 0.335, 'media'], [0.52, 0.45, 'proximal'], [0.66, 0.665, 'metacarpo'], [0.6, 0.775, 'ganchoso'], [0.39, 0.85, 'escafoides'], [0.3, 0.7, 'pulgar']] }], '#f3e8cb')), -7.4, 2.35, 1.35, 2.0);
+    o.colgada(o.papel('l-pie', 1.35, 2.0, 470, lamina('El pie', 'derecho, visto de arriba', [{ img: pieD, x: 0.5, y: 0.8, t: 1.3, rotulos: [[0.6, 0.3, 'falanges'], [0.62, 0.5, 'metatarso'], [0.6, 0.665, 'cuboides'], [0.57, 0.86, 'calcáneo'], [0.42, 0.75, 'astrágalo'], [0.4, 0.64, 'navicular'], [0.33, 0.565, 'cuñas']] }], '#e8edd9')), 7.4, 2.35, 1.35, 2.0);
   });
   planta(-8.45, 0, -5.4, 2.3, 16, '#d98a5c'); o.solido(-8.45, -5.4, 0.7, 0.7, 1.3, 0.75, 0.14);
   // paragüero con muletas y bastones
@@ -148,7 +148,7 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
   l.dentro(en(A / 2 - 0.24, 0, -4.75, -PI / 2), () => {
     for (const y of [0.1, 0.44, 0.78]) l.pon('madera', caja(1.7, 0.035, 0.42, 0.008), '#ffffff', 0, y, 0); for (const x of [-0.835, 0, 0.835]) l.pon('madera', caja(0.035, 0.78, 0.42), '#ffffff', x, 0.4, 0); l.pon('mate', caja(1.66, 0.7, 0.012), '#cfe3d8', 0, 0.44, -0.2);
     for (let j = 0; j < 2; j++) for (let i = 0; i < 10; i++) { if ((i * 3 + j * 5) % 11 === 4) continue; l.dentro(en(-0.74 + i * 0.155 + (i > 4 ? 0.075 : 0), 0.118 + j * 0.34, -0.02 + d.entre(-0.02, 0.02), d.entre(-0.08, 0.08), 0, 0, 1.12), () => pie(l, ['#e0ad72', '#c98f58', '#edc793', '#b97f4c'][(i + j) % 4], 'madera', false)); }
-    o.cartel('HORMAS DEL 34 AL 45', 0, 0.78, 0.62, 0.034, { fuente: 'maquina' }, 0, 0.2145); l.dentro(en(0.42, 0.52, 0.12, 0, -0.3), () => o.cartel('El 40|se fue|solo', 0, 0, 0.14, 0.13, { fuente: 'mano', fondo: '#ffd968' }));
+    o.cartel('HORMAS DEL 34 AL 45', 0, 0.78, 0.62, 0.034, { fuente: 'maquina' }, 0, 0.2145); l.dentro(en(0.42, 0.52, 0.12, 0, -0.3), () => o.charla([['¿y el 40?'], ['se fue|solo']], -0.03, 0.02, 0.12, 0.012));
   }); o.solido(A / 2 - 0.24, -4.75, 0.46, 1.72, 0.8, 0.75); o.rincones.push({ x: A / 2 - 0.26, y: 0.798, z: -4.2 }); planta(A / 2 - 0.02, 0.955, -5.25, 0.75, 11, '#f3e6c6'); planta(A / 2 - 0.02, 0.955, -4.55, 0.6, 9, '#6fae9f');
 
   // ---------- mesas de caballete, escritorio y banco ----------
@@ -168,7 +168,7 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
   l.pon('papel', o.papel('marcha', 0.95, 3.9, 250, marcha), '#ffffff', 7.05, 0.006, 3.35, 0, -PI / 2, 0); o.sombras.push({ x: 7.05, z: 3.35, w: 0.95, d: 3.9, f: 0.2, difusa: 0.04 });
 
   // ---------- estantería ----------
-  const ROT = ['Plantillas|(una sola)', 'Dedos|sueltos', 'Vendas|usadas no', 'Pies izq.', 'Pies der.', 'Férulas', 'Pulgares', 'Moldes 1968', 'Medias|sin par'], CAR = ['#d9b27c', '#cfa46a', '#a9cfc2', '#e6cf9f'];
+  const ROT = ['Plantillas++hay|una sola', 'Dedos|sueltos', 'Vendas|limpias', 'Pies izq.', 'Pies der.', 'Férulas', 'Pulgares', 'Moldes 1968', 'Medias++sin par'], CAR = ['#d9b27c', '#cfa46a', '#a9cfc2', '#e6cf9f'];
   def.estanterias.forEach((e) => {
     o.estanteria(e, 'madera', '#ffffff', 5, 3, (x, y, w, h, dd, n) => {
       const q = (n * 5) % 7; if (q === 0 || q === 3) { for (let i = 0; i < 2; i++) o.cajaArchivo(x + w * (0.27 + i * 0.48), y, 0.34, d.entre(0.22, 0.3), dd - 0.14, ROT[(n + i * 4) % ROT.length], d.uno(CAR)); }
@@ -180,15 +180,15 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
     });
     // el pie grande, de cuando había presupuesto, con una planta en el tobillo
     l.dentro(en(e.x + 0.15, e.alto + 0.015, e.z + 0.02, PI / 2 + 0.25, 0, 0, 3.1), () => pie(l)); planta(e.x + 0.045, e.alto + 0.42, e.z - 0.01, 0.62, 13, YESO, 0.9);
-    l.dentro(en(e.x - 0.95, e.alto + 0.015, e.z), () => o.cajaArchivo(0, 0, 0.42, 0.26, 0.4, 'No sé|qué es', '#cfa46a'));
+    l.dentro(en(e.x - 0.95, e.alto + 0.015, e.z), () => o.cajaArchivo(0, 0, 0.42, 0.26, 0.4, 'Varios++no sé|qué es', '#cfa46a'));
   });
 
   // ---------- pared izquierda ----------
   o.muro('o', () => {
     ([['#d9694a', false], ['#e0a83c', true], ['#4f9f90', false], ['#5f8fb8', true]] as const).forEach(([c, e], i) => o.cuadro(o.papel('huella' + i, 0.62, 0.74, 200, huellaMano(c, e)), 1.2 - 1.29 + i * 0.86, 3.05 + (i % 2) * 0.06, 0.62, 0.74, '#ffffff', 'madera')); o.cartel('Visita del jardín de al lado.|Fue la mejor comisión.', 1.2, 2.45, 0.86, 0.2, { fuente: 'maquina' });
-    const c = (id: string, x: number, y: number) => ({ img: R(id), x, y, t: 0.25 }); o.colgada(o.papel('l-carpo', 1.05, 1.5, 400, lamina('Los ocho del carpo', 'formación clásica: cuatro y cuatro', [c('escafoides', 0.2, 0.46), c('semilunar', 0.4, 0.5), c('piramidal', 0.6, 0.5), c('pisiforme', 0.8, 0.46), c('trapecio', 0.2, 0.92), c('trapezoide', 0.4, 0.96), c('hueso_grande', 0.6, 0.96), c('ganchoso', 0.8, 0.92)], '#f3e8cb')), 4.35, 2.3, 1.05, 1.5);
+    const c = (id: string, x: number, y: number) => ({ img: R(id), x, y, t: 0.25 }); o.colgada(o.papel('l-carpo', 1.05, 1.5, 400, lamina('Los ocho del carpo', 'dos filas de cuatro', [c('escafoides', 0.2, 0.46), c('semilunar', 0.4, 0.5), c('piramidal', 0.6, 0.5), c('pisiforme', 0.8, 0.46), c('trapecio', 0.2, 0.92), c('trapezoide', 0.4, 0.96), c('hueso_grande', 0.6, 0.96), c('ganchoso', 0.8, 0.92)], '#f3e8cb')), 4.35, 2.3, 1.05, 1.5);
     // espaldera sueca
-    l.dentro(en(-2.55, 0, 0), () => { for (const x of [-0.85, 0, 0.85]) l.pon('madera', caja(0.045, 2.5, 0.13, 0.01), '#ffffff', x, 1.27, 0.1); for (let i = 0; i < 13; i++) l.pon('madera', cil(0.017, 0.017, 1.72, 8), '#f0d3a4', 0, 0.22 + i * 0.178, 0.135, 0, 0, PI / 2); l.pon('madera', caja(1.8, 0.05, 0.16, 0.01), '#ffffff', 0, 2.53, 0.1); l.pon('tela', piel(6, 8, (u, v) => { const k = v * PI, a = 0.03 + 0.012 * Math.sin(u * 9); return [0.2 + u * 0.34, 1.65 + (v < 0.5 ? -1 : -0.7) * Math.abs(Math.cos(k)) * 0.42, 0.135 + (v < 0.5 ? 1 : -1) * a * (1 - 0.3 * Math.sin(k))]; }), '#f3e6c6'); o.cartel('Subir de a uno.|Bajar también.', 0, 2.78, 0.7, 0.27, { fuente: 'palo', fondo: '#f6efdc' }); });
+    l.dentro(en(-2.55, 0, 0), () => { for (const x of [-0.85, 0, 0.85]) l.pon('madera', caja(0.045, 2.5, 0.13, 0.01), '#ffffff', x, 1.27, 0.1); for (let i = 0; i < 13; i++) l.pon('madera', cil(0.017, 0.017, 1.72, 8), '#f0d3a4', 0, 0.22 + i * 0.178, 0.135, 0, 0, PI / 2); l.pon('madera', caja(1.8, 0.05, 0.16, 0.01), '#ffffff', 0, 2.53, 0.1); l.pon('tela', piel(6, 8, (u, v) => { const k = v * PI, a = 0.03 + 0.012 * Math.sin(u * 9); return [0.2 + u * 0.34, 1.65 + (v < 0.5 ? -1 : -0.7) * Math.abs(Math.cos(k)) * 0.42, 0.135 + (v < 0.5 ? 1 : -1) * a * (1 - 0.3 * Math.sin(k))]; }), '#f3e6c6'); o.cartel('Subir de a uno', 0, 2.78, 0.7, 0.2, { fuente: 'palo', fondo: '#f6efdc', marco: '#2f8f80' }); o.postit('bajar|también', 0.36, 2.7, 'amarillo', -0.08); });
     o.cartel('Una mano tiene 27 huesos.|Un pie, 26.|*Contalos antes de irte.', -3.98, 1.95, 0.85, 0.52, { fondo: '#f6efdc', marco: '#2f8f80', fuente: 'serif' });
   }); o.solido(-A / 2 + 0.1, 2.55, 0.22, 1.76, 2.5, 0.5, 0.1);
   // canasto de pelotas para hacer fuerza con la mano
@@ -207,12 +207,12 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
     o.cuadro(o.papel('logo-tiza', 1.2, 0.8, 700, pizarrita('Comisión 7, siempre a mano', 7)), -3.5, 2.35, 1.2, 0.8, '#c99a5f', 'madera');
     // corcho
     const cx = 3.1; l.pon('mate', caja(2.0, 1.1, 0.02), '#d0a066', cx, 2.0, 0.015); for (const s of [-1, 1]) { l.pon('madera', caja(2.1, 0.05, 0.04), '#ffffff', cx, 2.0 + s * 0.565, 0.02); l.pon('madera', caja(0.05, 1.1, 0.04), '#ffffff', cx + s * 1.025, 2.0, 0.02); }
-    l.pon('papel', o.papel('horario', 0.76, 0.64, 400, horario), '#ffffff', cx - 0.52, 2.13, 0.03, 0, 0, 0.012); o.cartel('Práctico de yeso|*jueves 9 hs|venir con ropa fea', cx + 0.2, 2.24, 0.46, 0.42, { fondo: '#cfe8dc', cabeza: { texto: 'AVISO', fondo: '#2f8f80' } }, -0.03, 0.03); o.cartel('Cambio zapato 38|izquierdo por|38 derecho', cx + 0.68, 2.2, 0.4, 0.36, { fuente: 'mano', fondo: '#f7f3e6' }, -0.04, 0.03); o.cartel('Meñique encontrado.|Preguntar por Marta.', cx - 0.5, 1.63, 0.52, 0.2, { fuente: 'maquina', fondo: '#dbe6ee' }, 0.02, 0.03); o.cartel('¿trapecio o|trapezoide?|(sí)', cx + 0.14, 1.72, 0.28, 0.26, { fuente: 'mano', fondo: '#ffc2b0' }, 0.04, 0.032);
+    l.pon('papel', o.papel('horario', 0.76, 0.64, 400, horario), '#ffffff', cx - 0.52, 2.13, 0.03, 0, 0, 0.012); o.charla([['la 9 pasó al|aula grande'], ['¿y la 7?']], cx - 0.34, 1.92, 0.15, 0.036); o.cartel('Práctico de yeso|*jueves 9 hs|venir con ropa fea', cx + 0.2, 2.24, 0.46, 0.42, { fondo: '#cfe8dc', cabeza: { texto: 'AVISO', fondo: '#2f8f80' } }, -0.03, 0.03); o.cartel('Cambio zapato 38|izquierdo por|38 derecho', cx + 0.68, 2.2, 0.4, 0.36, { fuente: 'mano', fondo: '#f7f3e6' }, -0.04, 0.03); o.cartel('Meñique encontrado.|Preguntar por Marta.', cx - 0.5, 1.63, 0.52, 0.2, { fuente: 'maquina', fondo: '#dbe6ee' }, 0.02, 0.03); o.charla([['¿trapecio o|trapezoide?'], ['sí']], cx + 0.14, 1.76, 0.18, 0.032);
     for (const [x, y] of [[-0.52, 2.42], [0.2, 2.42], [0.68, 2.34], [0.62, 1.8], [-0.5, 1.71], [0.14, 1.83]]) l.pon('brillo', esf(0.013, 8, 6), d.uno(['#d9694a', '#2f8f80', '#e0a83c']), cx + x, y, 0.042);
     // guardapolvos
-    o.percha(-6.1, 1.8, 6, 0.36, 'madera'); ([['#fbf8f0', 0.98, -5.3], ['#f7f3e8', 1.02, -5.7], ['#5fa898', 0.72, -6.4], ['#fbf8f0', 0.96, -6.85]] as const).forEach(([c, h, x]) => o.colgado(x, 1.77, 0.03, c, h, h < 0.8)); o.cartel('Delantales con yeso: acá.|Sin yeso: no hay.', -6.1, 2.25, 0.66, 0.26, { fondo: '#f6efdc', marco: '#2f8f80' });
+    o.percha(-6.1, 1.8, 6, 0.36, 'madera'); ([['#fbf8f0', 0.98, -5.3], ['#f7f3e8', 1.02, -5.7], ['#5fa898', 0.72, -6.4], ['#fbf8f0', 0.96, -6.85]] as const).forEach(([c, h, x]) => o.colgado(x, 1.77, 0.03, c, h, h < 0.8)); o.cartel('Delantales|con yeso', -6.1, 2.25, 0.6, 0.26, { fondo: '#f6efdc', marco: '#2f8f80' }); o.charla([['¿y los|limpios?'], ['no hay']], -5.82, 2.16);
     l.pon('papel', o.papel('flecos', 0.36, 0.46, 220, conFlecos('Se dictan clases|de vendaje.|Traer tobillo', '#ffe9a0')), '#ffffff', -4.35, 1.9, 0.012, 0, 0, 0.03);
-    o.cartel('*Entrar con el pie derecho|(o con el otro, nadie mira)', 0, 3.0, 1.9, 0.36, { fondo: '#f6efdc', marco: '#2f8f80', fuente: 'serif' }); l.pon('brillo', caja(0.08, 0.12, 0.015, 0.006), '#f6f4ec', 1.2, 1.4, 0.012);
+    o.cartel('Entrar con el pie derecho', 0, 3.0, 1.9, 0.3, { fondo: '#f6efdc', marco: '#2f8f80', fuente: 'serif' }); o.charla([['¿y con|el otro?'], ['nadie|mira']], 0.92, 2.96, 0.2); l.pon('brillo', caja(0.08, 0.12, 0.015, 0.006), '#f6f4ec', 1.2, 1.4, 0.012);
     l.dentro(en(1.5, 0.8, 0.1), () => { l.pon('brillo', torno(16, [0, 0], [0.075, 0.01], [0.078, 0.04], [0.078, 0.36], [0.05, 0.43], [0.025, 0.45], [0, 0.45]), '#cf4a35'); l.pon('mate', caja(0.05, 0.05, 0.05), '#2a2624', 0, 0.47, 0); l.pon('mate', tubo(0.009, 12, 6, [0.02, 0.48, 0.01], [0.1, 0.46, 0.03], [0.1, 0.25, 0.05], [0.085, 0.14, 0.05]), '#2a2624'); l.pon('mate', cil(0.0785, 0.0785, 0.12, 16, true), '#f6ecd0', 0, 0.2, 0); });
   });
   // puerta de dos hojas pintada, con ojos de buey

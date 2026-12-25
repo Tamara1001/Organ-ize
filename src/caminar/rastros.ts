@@ -1,7 +1,7 @@
-// Lo que dejaron olvidado, y el carrito. Medidas en metros, apoyado en y = 0. Los objetos chicos van apenas agrandados para que se lean parado.
+// Lo que dejaron olvidado. Medidas en metros, apoyado en y = 0. Los objetos chicos van apenas agrandados para que se lean parado.
 import * as THREE from 'three';
 import type { TipoRastro } from './tipos';
-import { Lote, bulto, caja, cil, en, esf, piel, plano, torno, tubo } from './salas/taller';
+import { Lote, bulto, caja, cil, en, esf, piel, torno, tubo } from './salas/taller';
 
 const PI = Math.PI, std = (roughness: number, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness, ...extra });
 let mats: Record<string, THREE.Material> | null = null;
@@ -9,13 +9,12 @@ let mats: Record<string, THREE.Material> | null = null;
 function materiales() {
   if (mats) return mats;
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d')!;
-  // izquierda: hoja de cuaderno. derecha: etiqueta del carrito
+  // hoja de cuaderno
   x.fillStyle = '#fdf8e8'; x.fillRect(0, 0, 366, 512); x.strokeStyle = 'rgba(95,145,185,.45)'; x.lineWidth = 2; for (let y = 60; y < 500; y += 25) { x.beginPath(); x.moveTo(0, y); x.lineTo(366, y); x.stroke(); }
   x.strokeStyle = 'rgba(205,80,70,.6)'; x.beginPath(); x.moveTo(52, 0); x.lineTo(52, 512); x.stroke(); x.strokeStyle = '#27457f'; x.lineWidth = 3.4; x.lineCap = 'round';
   for (let i = 0; i < 13; i++) if (i % 5 !== 3) { const y = 82 + i * 25, l = 160 + ((i * 71) % 130); x.beginPath(); x.moveTo(66, y); for (let a = 66; a < 66 + l; a += 6) x.lineTo(a, y - 5 + Math.sin(a * 1.3 + i * 2) * 5); x.stroke(); }
   x.fillStyle = 'rgba(255,226,80,.55)'; x.fillRect(62, 118, 190, 24); x.strokeStyle = '#c8402f'; x.beginPath(); x.ellipse(170, 440, 92, 27, -0.05, 0, 7); x.stroke(); x.fillStyle = '#c8402f'; x.font = '34px "Patrick Hand"'; x.textAlign = 'center'; x.fillText('¡ojo!', 170, 451);
   const g = x.createLinearGradient(0, 236, 0, 276); g.addColorStop(0, 'rgba(90,60,30,0)'); g.addColorStop(0.5, 'rgba(90,60,30,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 236, 366, 40);
-  x.fillStyle = '#f7ecd0'; x.fillRect(370, 0, 142, 200); x.fillStyle = '#a8483c'; x.fillRect(370, 0, 142, 46); x.fillStyle = '#35261c'; x.font = '38px "Patrick Hand"'; ['Anatomía', 'carrito 2', '(el que', 'anda)'].forEach((t, i) => x.fillText(t, 441, 82 + i * 34));
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   return (mats = { mate: std(0.85), brillo: std(0.26, { envMapIntensity: 1.2 }), metal: std(0.3, { metalness: 0.92, envMapIntensity: 1.8 }), tela: std(1, { side: THREE.DoubleSide }), papel: std(0.92, { map, side: THREE.DoubleSide }), vidrio: std(0.06, { transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 2.5 }) });
 }
@@ -109,30 +108,5 @@ const HACER: Record<TipoRastro, (l: Lote) => number> = {
 };
 export function crearRastro(tipo: TipoRastro): THREE.Object3D {
   const l = new Lote(), k = HACER[tipo](l), g = l.armar(materiales(), ['vidrio']); g.scale.setScalar(k); g.name = tipo;
-  return g;
-}
-
-/** Carrito de dos bandejas: huella 0,62 x 0,95. Las superficies quedan a 0,32 y 0,78; la manija, en +z. */
-export function crearCarrito(): THREE.Group {
-  const l = new Lote(), M = materiales(), ve = '#7fa596', ac = '#d9d6ce';
-  for (const y of [0.32, 0.78]) {
-    l.pon('mate', caja(0.575, 0.022, 0.875, 0.006), '#b9854f', 0, y - 0.011, 0); for (let i = 1; i < 5; i++) l.pon('mate', caja(0.003, 0.0012, 0.86), '#8a5c34', -0.28 + i * 0.112, y - 0.0002, 0);
-    for (const s of [-1, 1]) { l.pon('brillo', caja(0.018, 0.084, 0.9, 0.007), ve, s * 0.291, y + 0.006, 0); l.pon('brillo', caja(0.6, 0.084, 0.018, 0.007), ve, 0, y + 0.006, s * 0.441); }
-  }
-  for (const s of [-1, 1]) {
-    l.pon('metal', cil(0.0125, 0.0125, 0.74, 10), ac, s * 0.297, 0.475, -0.44); l.pon('metal', esf(0.0145, 10, 6), ac, s * 0.297, 0.845, -0.44);
-    l.pon('metal', tubo(0.0125, 20, 10, [s * 0.297, 0.105, 0.44], [s * 0.297, 0.6, 0.44], [s * 0.297, 0.9, 0.441], [s * 0.297, 0.975, 0.45], [s * 0.285, 0.998, 0.46], [s * 0.25, 1, 0.4625]), ac);
-    l.pon('metal', cil(0.006, 0.006, 0.76, 6), ac, 0, 0.55, -0.45, 0, 0, s * 0.95); l.pon('metal', caja(0.018, 0.018, 0.88), ac, s * 0.291, 0.115, 0);
-  }
-  l.pon('metal', cil(0.0125, 0.0125, 0.52, 10), ac, 0, 1, 0.4625, 0, 0, PI / 2); l.pon('mate', cil(0.0175, 0.0175, 0.4, 14), '#a8402f', 0, 1, 0.4625, 0, 0, PI / 2); for (const s of [-1, 1]) l.pon('mate', cil(0.02, 0.02, 0.012, 14), '#7d2b22', s * 0.2, 1, 0.4625, 0, 0, PI / 2);
-  l.pon('tela', tubo(0.0016, 8, 4, [0.13, 0.985, 0.47], [0.132, 0.95, 0.478], [0.13, 0.925, 0.478]), '#efe0c2'); l.pon('papel', recorte(plano(0.085, 0.12), 370, 0, 512, 200), '#ffffff', 0.13, 0.866, 0.478, 0, 0, 0.06); l.pon('papel', recorte(plano(0.085, 0.12), 370, 0, 512, 200), '#ffffff', 0.13, 0.866, 0.476, PI, 0, -0.06);
-  const ruedas: THREE.Object3D[] = [];
-  for (const x of [-0.27, 0.27]) for (const z of [-0.4, 0.4]) {
-    for (const s of [-1, 1]) l.pon('metal', caja(0.004, 0.07, 0.03), '#b8b4aa', x + s * 0.0185, 0.075, z); l.pon('metal', cil(0.02, 0.02, 0.014, 12), '#b8b4aa', x, 0.108, z);
-    const q = new Lote(); q.pon('mate', torno(20, [0.034, -0.013], [0.046, -0.013], [0.05, -0.007], [0.05, 0.007], [0.046, 0.013], [0.034, 0.013]), '#3a3836', 0, 0, 0, 0, 0, PI / 2);
-    q.pon('mate', cil(0.011, 0.011, 0.028, 10), '#e2c068', 0, 0, 0, 0, 0, PI / 2); for (let i = 0; i < 5; i++) q.pon('mate', caja(0.012, 0.03, 0.009), '#e2c068', 0, Math.cos(i * PI * 0.4) * 0.022, Math.sin(i * PI * 0.4) * 0.022, 0, i * PI * 0.4);
-    const w = q.armar(M); w.position.set(x, 0.05, z); ruedas.push(w);
-  }
-  const g = l.armar(M, ['papel']); g.add(...ruedas); g.userData.ruedas = ruedas; g.name = 'carrito';
   return g;
 }

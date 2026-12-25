@@ -2,10 +2,13 @@
 import { FICHAS, type Ficha } from '../contenido/fichas';
 import { PIEZAS, conLado, type DatosPieza } from '../contenido/piezas';
 import { AMPLIADAS, juntarFuentes, type Ampliada } from '../contenido/ampliadas';
+import { ingles, valor } from '../idioma';
 import { ICONO } from './iconos';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** Para mostrar un dato: en el idioma del juego y con mayúscula. */
+const mayus = (s: string) => { const v = valor(s); return v[0].toUpperCase() + v.slice(1); };
+const lista = (l: string[] = []) => l.map(valor).join(ingles() ? ' and ' : ' y ');
 
 /** Capítulos del cuaderno, en orden. Cada ficha cae en el primero que la acepta. */
 const GRUPOS: [string, (p: DatosPieza) => boolean][] = (() => {
@@ -34,8 +37,8 @@ export const ENTRADAS: Entrada[] = (() => {
 })();
 
 function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lugar = ''): string {
-  const { p, f, m } = e, lado = e.ids.length > 1 ? 'derecho e izquierdo' : '';
-  const datos = ([['Tipo', p.tipo === 'hueso' ? `hueso ${(p.forma ?? []).join(' y ')}` : 'órgano'], ['Región', (p.region ?? []).join(' y ')], ['Cavidad', (p.cavidad ?? []).join(' y ')], ['Sistema', (p.sistema ?? []).join(' y ')], ['Hay dos', lado]] as const).filter(([, v]) => v);
+  const { p, f, m } = e, lado = e.ids.length > 1 ? 'derecho e izquierdo' : '', formas = lista(p.forma);
+  const datos = ([['Tipo', p.tipo !== 'hueso' ? valor('órgano') : ingles() ? `${formas} bone` : `hueso ${formas}`], ['Región', lista(p.region)], ['Cavidad', lista(p.cavidad)], ['Sistema', lista(p.sistema)], ['Hay dos', lado]] as const).filter(([, v]) => v);
   const parte = (t: string, x?: string) => (x ? `<h4>${t}</h4><p>${esc(x)}</p>` : ''), seccion = (t: string, x?: string) => (x ? `<section>${parte(t, x)}</section>` : '');
   return `<header><img src="${foto(e.ids[0])}" alt="Modelo de ${esc(e.nombre.toLowerCase())}"><div><h3>${esc(e.nombre)}</h3><i class="latin" lang="la">${esc(f.latin)}</i><p class="cu-que">${esc(f.que)}</p>
     <dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${e.ids.some((i) => guardadas.includes(i)) ? `<p class="cu-si">${ICONO.bien}Ya la guardaste bien</p>` : ''}</div></header>${lugar}
@@ -49,7 +52,7 @@ function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lug
 // ---------- buscar y filtrar ----------
 const pelar = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Todo lo que se puede escribir para encontrar una ficha, sin tildes. */
-const TEXTO = new Map(ENTRADAS.map((e) => [e, pelar([e.nombre, e.f.latin, e.p.latin, ...(e.p.sinonimos ?? []), e.grupo, ...(e.p.region ?? []), ...(e.p.sistema ?? []), ...(e.p.cavidad ?? []), ...(e.p.forma ?? []), e.p.tipo === 'hueso' ? 'hueso' : 'organo'].join(' | '))]));
+const TEXTO = new Map(ENTRADAS.map((e) => [e, pelar([e.nombre, e.f.latin, e.p.latin, ...(e.p.sinonimos ?? []), ...[e.grupo, ...(e.p.region ?? []), ...(e.p.sistema ?? []), ...(e.p.cavidad ?? []), ...(e.p.forma ?? []), e.p.tipo === 'hueso' ? 'hueso' : 'órgano'].map(valor)].join(' | '))]));
 export interface Filtro { texto: string; tipo: '' | 'hueso' | 'organo'; grupo: string; estado: '' | 'falta' | 'lista'; sala: boolean }
 export const SIN_FILTRO: Filtro = { texto: '', tipo: '', grupo: '', estado: '', sala: false };
 /** Las que empiezan con lo escrito van primero. `deSala` son las piezas que hay en la sala de ahora. */

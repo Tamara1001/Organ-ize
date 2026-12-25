@@ -1,5 +1,6 @@
 // Pantalla del Quiz: la pieza flota adelante, abajo se escribe y a la derecha se abre el cuaderno o la ficha.
 import { PIEZA } from '../contenido/piezas';
+import { valor } from '../idioma';
 import type { Partida } from '../guardado';
 import { clave, DE_MEMORIA, deMemoria, delTema, entradaDe, INTENTOS, PUNTOS, RONDA, Ronda, sanear, TIEMPOS, type GuardadoQuiz, type Resultado, type Tema } from '../reglas/quiz';
 import { ICONO } from './iconos';
@@ -13,7 +14,7 @@ export interface EscenaQuiz {
   foto(id: string): string; guardar(): void; salir(): void;
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
+const mayus = (s: string) => { const v = valor(s); return v[0].toUpperCase() + v.slice(1); };
 const TEMAS: [Tema, string][] = [['todo', 'Todo'], ['hueso', 'Huesos'], ['organo', 'Órganos']];
 const NO_SALIO = { tiempo: 'Se acabó el tiempo.', intentos: 'Se acabaron los intentos.', pasar: 'La dejaste pasar.' };
 
@@ -170,7 +171,7 @@ export class PantallaQuiz {
     const r = this.ronda!, x = r.ultimo, e = entradaDe(x.id), d = PIEZA.get(x.id)!, c = x.cuenta;
     this.e.guardar(); this.e.efecto(x.via ? 'bien' : 'perdida', r.racha);
     this.panel = false; this.$('#qz-aviso').innerHTML = ''; this.$('#qz-abajo').hidden = true; this.tablero();
-    const lado = d.lado ? (x.lado === 'bien' ? `Y acertaste el lado: ${d.lado}.` : x.lado === 'mal' ? `El lado era el otro: esta es del lado ${d.lado}.` : e.ids.length > 1 ? `Esta es del lado ${d.lado}.` : '') : '';
+    const lado = d.lado ? (x.lado === 'bien' ? `Y acertaste el lado: ${valor(d.lado)}.` : x.lado === 'mal' ? `El lado era el otro: esta es del lado ${valor(d.lado)}.` : e.ids.length > 1 ? `Esta es del lado ${valor(d.lado)}.` : '') : '';
     const cuenta = c ? ([['Nombre', c.base], ['Rapidez', c.rapidez], ['Racha', c.racha], ['Lado', c.lado], ['Pistas y errores', -c.resta]] as const).filter(([, v]) => v) : [];
     const p = this.$('#qz-panel'); p.className = 'qz-ficha';
     p.innerHTML = `<p class="qz-fallo ${x.via ? 'si' : 'no'}">${x.via ? ICONO.bien : ICONO.mal}${x.via === 'escrita' ? (x.corregida ? 'Bien. Fijate cómo se escribe:' : 'Bien, de memoria') : x.via ? 'Bien, la encontraste' : NO_SALIO[x.porQue!]}</p>

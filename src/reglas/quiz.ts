@@ -1,6 +1,7 @@
 // Reglas del Quiz: qué piezas salen, qué respuestas valen y cuántos puntos dan. No conoce la escena ni la interfaz.
 import { PIEZA, type DatosPieza } from '../contenido/piezas';
 import { ENTRADAS, type Entrada } from '../interfaz/cuaderno';
+import { ingles } from '../idioma';
 
 export type Tema = 'todo' | 'hueso' | 'organo';
 /** `seg` por pieza, 0 sin reloj. `fotos`: si se ven al buscar en el cuaderno. */
@@ -16,13 +17,17 @@ export const RONDA = 10, INTENTOS = 3, DE_MEMORIA = 2;
 export const PUNTOS = { escrita: 100, cuaderno: 60, cuadernoSinFotos: 80, rapidez: 50, racha: 10, rachaMax: 50, lado: 20, pista: 20, error: 20, minimo: 10 };
 
 // ---------- leer lo que se escribió ----------
-const ALIAS: Record<string, string[]> = {
+const ALIAS: Record<string, string[]> = ingles() ? {
+  perone: ['calf bone'], cubito: ['elbow bone'], escapula_d: ['shoulder blade'], rotula: ['kneecap', 'knee cap'], coxal_d: ['innominate', 'pelvic bone', 'ilium'], clavicula: ['collarbone', 'collar bone'], esternon: ['breastbone', 'breast bone'],
+  tibia: ['shinbone', 'shin'], femur_d: ['thigh bone', 'thighbone'], vertebra: ['lumbar'], atlas: ['c1', 'first cervical', 'first cervical vertebra'], axis: ['c2', 'second cervical vertebra'], mandibula: ['jawbone', 'lower jaw', 'jaw'], cigomatico: ['cheekbone', 'cheek bone', 'malar'],
+  calcaneo: ['heel bone', 'heel'], coccix: ['tailbone', 'tail bone'], suprarrenal: ['adrenal', 'suprarenal', 'suprarenal gland'], vejiga: ['bladder'], traquea: ['windpipe'], intestino_delgado: ['small bowel'], intestino_grueso: ['large bowel'], rinon_d: ['kidney'],
+} : {
   perone: ['fíbula'], cubito: ['ulna'], escapula_d: ['omóplato', 'omoplato'], rotula: ['patela'], coxal_d: ['ilíaco', 'innominado', 'coxal'], vertebra: ['lumbar'],
   atlas: ['c1', 'primera cervical', 'primera vértebra cervical'], mandibula: ['maxilar inferior'], vesicula: ['vesícula'],
   suprarrenal: ['suprarrenal', 'adrenal', 'glándula adrenal'], vejiga: ['vejiga urinaria'], humero_d: [], femur_d: [],
 };
 /** Respuestas que van bien encaminadas pero no alcanzan: no cuentan como error. */
-const VAGAS: Record<string, { de: string[]; texto: string }> = {
+const VAGAS_ES: Record<string, { de: string[]; texto: string }> = {
   cerebro: { de: ['encefalo'], texto: 'El cerebro es una parte. Acá también están el cerebelo y el tronco encefálico: ¿cómo se llama todo junto?' },
   vertebra: { de: ['vertebra', 'atlas'], texto: 'Sí, es una vértebra. ¿Cuál, o de qué región?' },
   'vertebra cervical': { de: ['atlas'], texto: 'Es cervical, sí. Esta tiene nombre propio.' },
@@ -38,8 +43,11 @@ const VAGAS: Record<string, { de: string[]; texto: string }> = {
   diente: { de: ['incisivo', 'canino', 'premolar', 'molar'], texto: 'Es un diente. ¿De qué tipo?' },
   pulmon: { de: ['pulmon_d', 'pulmon_i'], texto: '¿El derecho o el izquierdo? Contá los lóbulos.' },
 };
+/** Las mismas, como se dirían en inglés. */
+const EN_INGLES: Record<string, string> = { cerebro: 'cerebrum', 'vertebra cervical': 'cervical vertebra', intestino: 'intestine', metacarpiano: 'metacarpal', metatarsiano: 'metatarsal', falange: 'phalanx', 'falange proximal': 'proximal phalanx', 'falange distal': 'distal phalanx', cuneiforme: 'cuneiform', diente: 'tooth', pulmon: 'lung' };
+const VAGAS = ingles() ? Object.fromEntries(Object.entries(VAGAS_ES).filter(([k]) => k !== 'cuña').map(([k, v]) => [EN_INGLES[k] ?? k, v])) : VAGAS_ES;
 export const normal = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
-const SOBRA = new Set(['el', 'la', 'un', 'una', 'hueso', 'os', 'es', 'del', 'de', 'lado']);
+const SOBRA = new Set(['el', 'la', 'un', 'una', 'hueso', 'os', 'es', 'del', 'de', 'lado', ...(ingles() ? ['the', 'a', 'an', 'bone', 'of', 'is', 'it', 's', 'side'] : [])]);
 const base = (s: string) => normal(s.replace(/\(.*?\)/g, ' ')).split(' ').filter((x) => !SOBRA.has(x)).join(' ');
 export const entradaDe = (id: string): Entrada => ENTRADAS.find((e) => e.ids.includes(id))!;
 
@@ -64,10 +72,10 @@ export const tolera = (largo: number) => (largo < 5 ? 0 : largo < 9 ? 1 : 2);
 export type Lectura = { que: 'bien'; lado?: 'bien' | 'mal'; corregida: boolean } | { que: 'casi'; texto: string } | { que: 'mal'; otra: Entrada } | { que: 'nada' };
 export function leer(texto: string, p: DatosPieza): Lectura {
   const e = entradaDe(p.id), pal = base(texto).split(' ').filter(Boolean);
-  const lado = pal.some((x) => /^derech[oa]$/.test(x)) ? 'derecho' : pal.some((x) => /^izquierd[oa]$/.test(x)) ? 'izquierdo' : undefined;
-  const t = pal.filter((x) => !/^(derech|izquierd)[oa]$/.test(x)).join(' ');
+  const DER = ingles() ? /^right$/ : /^derech[oa]$/, IZQ = ingles() ? /^left$/ : /^izquierd[oa]$/, lado = pal.some((x) => DER.test(x)) ? 'derecho' : pal.some((x) => IZQ.test(x)) ? 'izquierdo' : undefined;
+  const t = pal.filter((x) => !DER.test(x) && !IZQ.test(x)).join(' ');
   if (!t) return { que: 'nada' };
-  const pulmon = distancia(t, 'pulmon') <= 1, buscado = pulmon && lado ? `pulmon ${lado}` : t;
+  const pulmon = distancia(t, ingles() ? 'lung' : 'pulmon') <= (ingles() ? 0 : 1), buscado = !pulmon || !lado ? t : ingles() ? `${lado === 'derecho' ? 'right' : 'left'} lung` : `pulmon ${lado}`;
   const cerca = (a: string) => { const d = distancia(buscado, a); return d <= tolera(a.length) ? d : 99; };
   // primero lo exacto o casi exacto entre los nombres completos
   let mejor = 99, cuales: Entrada[] = [];

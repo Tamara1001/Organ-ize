@@ -81,6 +81,10 @@
 .hd-p-rastro .hd-papel p { font: italic 500 22px/31px var(--lectura); background: repeating-linear-gradient(transparent 0 30px, var(--renglon) 30px 31px); }
 .hd-objeto .hd-cosa { width: 118px; height: 118px; display: block; margin: 0 auto 8px; }
 .hd-dejar { margin-top: 20px; }
+/* respuestas de otra gente: post-its pegados uno encima del otro */
+#hud .hd-postits { display: flex; justify-content: center; margin: 16px 0 0; padding: 0; list-style: none; }
+.hd-postits li { width: 132px; min-height: 124px; padding: 26px 11px 20px; font: 21px/1.12 'Patrick Hand', cursive; text-align: center; color: #27396f; background: linear-gradient(rgba(110, 75, 10, .16), rgba(110, 75, 10, 0) 20px), #ffe173; box-shadow: 1px 6px 9px -3px rgba(12, 16, 36, .38); rotate: -3deg; text-wrap: balance; }
+.hd-postits li + li { margin: 26px 0 -14px -22px; color: #8a1f28; background-color: #ffb3a6; rotate: 4deg; }
 
 /* ---------- elegir turno y armar la partida ---------- */
 /* el encabezado y los botones quedan fijos: si algo no entra, se desplaza su columna */

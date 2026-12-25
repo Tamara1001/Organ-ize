@@ -1,6 +1,7 @@
 // Reglas puras: no conocen la escena ni la interfaz.
 import type { Atributo, DatosPieza } from '../contenido/piezas';
 import { PIEZAS } from '../contenido/piezas';
+import { valor } from '../idioma';
 import type { DefCajon, Nivel } from '../contenido/niveles';
 
 export function acepta(pieza: DatosPieza, cajon: DefCajon): boolean {
@@ -29,7 +30,7 @@ export function veredicto(n: number): string {
 }
 
 const TITULOS: Partial<Record<Atributo, string>> = { region: 'por región', forma: 'por forma', cavidad: 'por cavidad', sistema: 'por sistema' };
-const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
+const mayus = (s: string) => { const v = valor(s); return v[0].toUpperCase() + v.slice(1); };
 
 export const CRITERIOS = ['region', 'forma', 'cavidad', 'sistema'] as const;
 export interface AlAzar { criterio: '' | (typeof CRITERIOS)[number]; cantidad: number; sinNombres: boolean }

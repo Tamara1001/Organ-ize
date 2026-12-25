@@ -100,8 +100,9 @@ input[type=range], input[type=checkbox] { accent-color: var(--fuerte); } input[t
 /* las etiquetas de lo que está sobre la mesa: tarjetas de cartón con un hilo */
 #inicio .cosas > button { position: absolute; left: 0; top: 0; pointer-events: auto; zoom: var(--esc, 1); padding: 8px 17px 9px 28px; background: radial-gradient(circle at 14px 50%, rgba(40, 22, 10, .6) 3.6px, transparent 4.4px), var(--placa); border-radius: 13px 4px 4px 13px; box-shadow: var(--sombra2); font: var(--titulo); font-size: 21px; transition: background .16s, color .16s, opacity .3s; animation: aparecer .5s .4s both; }
 #inicio .cosas .si { background: radial-gradient(circle at 14px 50%, rgba(40, 6, 10, .7) 3.6px, transparent 4.4px), var(--fuerte); color: #fff; } #inicio .cosas button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#inicio .idioma { position: absolute; right: 18px; top: 16px; pointer-events: auto; zoom: var(--esc, 1); font-size: 14.5px; }
 #inicio .logo { position: absolute; left: 50%; top: 4vh; margin-left: -340px; transition: opacity .3s; }
-#inicio.yendo :is(.logo, .cosas button), #inicio.yendo .cajones button:not(.si) { opacity: 0; transition: opacity .25s; }
+#inicio.yendo :is(.logo, .idioma, .cosas button), #inicio.yendo .cajones button:not(.si) { opacity: 0; transition: opacity .25s; }
 
 /* ---------- quiz ---------- */
 #quiz { position: absolute; inset: 0; pointer-events: none !important; } #quiz > * { pointer-events: auto; }

@@ -50,7 +50,7 @@ export interface DefSala {
   pizarron: { x: number; z: number; giro: number };
 }
 export type TipoRastro = 'nota' | 'mochila' | 'taza' | 'paraguas' | 'anteojos' | 'auriculares' | 'llaves' | 'libro' | 'campera' | 'mate';
-export interface DefRastro { id: string; tipo: TipoRastro; titulo: string; texto: string }
+export interface DefRastro { id: string; tipo: TipoRastro; titulo: string; texto: string; /** Lo que otra persona contestó en post-its, uno encima del otro. */ postits?: string[] }
 /** Cómo quedó el desorden: prolijo sobre las mesas, a medias, o tirado por toda la sala. */
 export type Reparto = 'mesas' | 'mixto' | 'suelto';
 export interface DefTurno { reparto: Reparto; /** Turno al azar: no cuenta para abrir salas. */ libre?: boolean; id: string; sala: IdSala; titulo: string; consigna: string; piezas: Record<string, number>; rastros: DefRastro[] }

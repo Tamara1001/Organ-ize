@@ -1,4 +1,5 @@
 // Partes de las ventanas que comparten el menú, la Mesa y el Depósito.
+import { idioma } from '../idioma';
 import { selectorTexto } from './tema';
 
 export interface Sonidos { efectos: number; musica: number; alta: boolean }
@@ -7,6 +8,9 @@ export const barra = (k: string, nombre: string, valor: number, min = 0, max = 1
 /** Lo que se puede ajustar en cualquier modo. */
 export const comunes = (o: Sonidos) => `<h3>Sonido</h3>${barra('efectos', 'Efectos', o.efectos)}${barra('musica', 'Música', o.musica)}
   <h3>Imagen</h3><label class="ajuste"><span>Gráficos completos</span><input type="checkbox" data-o="alta" ${o.alta ? 'checked' : ''}></label><div class="ajuste ancho"><span>Tamaño del texto</span>${selectorTexto()}</div>`;
+
+/** Cada idioma va escrito en el suyo. Al cambiarlo se vuelve a abrir el juego, así que solo está en el menú. */
+export const selectorIdioma = () => `<div class="opta" role="radiogroup" aria-label="Idioma, language">${([['es', 'Español'], ['en', 'English']] as const).map(([v, n]) => `<button role="radio" lang="${v}" data-idioma="${v}" aria-checked="${idioma() === v}">${n}</button>`).join('')}</div>`;
 
 const CC4 = 'CC Atribución 4.0 Internacional';
 const FUENTES: [string, string, string][] = [
