@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>Sala de ayudantes</title><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}#m{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0008}#d{position:fixed;left:50%;top:56%;transform:translateX(-50%);font:600 16px Archivo,sans-serif;color:#fff;background:#0009;padding:6px 12px;border-radius:6px;text-align:center;white-space:pre-line}#d:empty{display:none}</style><canvas id="c"></canvas><i id="m"></i><div id="d"></div>
+<!-- La Sala de ayudantes suelta, con una partida de mentira: /herramientas/prueba-base.html?partida=nueva|media|completa|libre
+     Clic para mirar con el mouse, WASD para caminar, clic para elegir. &lang=en necesita un servidor con el complemento de idiomas (el de siempre, npm run dev).
+     En la consola: P.ver(x, z, giro, inclinación, alto) mira (0 = hacia los niveles, positivo = a la izquierda); P.partida('media'); P.clic() elige lo que está en el medio; P.peso() cuenta; P.barrido() junta todas las acciones que se alcanzan. -->
+<script type="module">
+import { cargarIdioma } from '/src/idioma/index.ts';
+const q = new URLSearchParams(location.search); await cargarIdioma(q.get('lang') ?? 'es');
+const [THREE, { cargarLetras }, { cargarModelos }, { Post }, { armarBase }, { Jugador }, { PRESETS, sanear }, { MEJORAS, TURNOS }, { LOGROS, SIN_CUENTAS }] = await Promise.all([import('three'), import('/src/interfaz/letras.ts'), import('/src/escena/modelos.ts'), import('/src/escena/post.ts'), import('/src/caminar/base/index.ts'), import('/src/caminar/jugador.ts'), import('/src/caminar/ajustes.ts'), import('/src/caminar/contenido.ts'), import('/src/caminar/logros.ts')]);
+await Promise.all([cargarModelos(() => {}), cargarLetras()]);
+const hecho = (nota, nivel) => ({ nota, nivel, dificil: nivel === 3 }), rastros = TURNOS.flatMap((t) => t.rastros.map((r) => r.id));
+const PARTIDAS = {
+  nueva: () => ({ turnos: {}, mejoras: {}, puntos: 0, total: 0, rastros: [], logros: {}, ajustes: sanear(undefined), libre: false }),
+  media: () => ({ turnos: { d1: hecho(8.5, 1), d2: hecho(10, 2), e1: hecho(0, 0), e2: hecho(6.5, 1) }, mejoras: { brazos: 1, zapatillas: 2 }, puntos: 2350, total: 9850, rastros: rastros.filter((_, i) => i < 9 && i !== 3), logros: Object.fromEntries(LOGROS.slice(0, 6).map((l) => [l.id, 1])), ajustes: { ...sanear(undefined), ...PRESETS.medio.ajustes, meta: 'puntaje', cantidad: 1.25 }, libre: false }),
+  completa: () => ({ turnos: Object.fromEntries(TURNOS.map((t, i) => [t.id, hecho([10, 9.5, 8, 10][i % 4], 3)])), mejoras: Object.fromEntries(MEJORAS.map((m) => [m.id, m.precios.length])), puntos: 128450, total: 164200, rastros, logros: Object.fromEntries(LOGROS.map((l) => [l.id, 1])), ajustes: { ...sanear(undefined), ...PRESETS.dificil.ajustes, meta: 'tiempo', cantidad: 2 }, libre: true }),
+};
+PARTIDAS.libre = () => ({ ...PARTIDAS.nueva(), libre: true, puntos: 5000, total: 5000 });
+const hacer = (k) => ({ partida: { cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sabe: {}, carteles: 'principio', mapita: true, ...PARTIDAS[k]() }, elegido: k === 'media' ? 4 : 0, extra: null, musica: k !== 'nueva' });
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.98; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, 0.03, 45), t0 = performance.now(), base = armarBase(r, escena); cam.rotation.order = 'YXZ'; escena.add(cam);
+let e = hacer(q.get('partida') ?? 'media'); base.dibujar(e); const armado = Math.round(performance.now() - t0); await base.listo;
+const post = new Post(r, escena, cam); post.alta = q.get('post') !== '0'; base.calidad(post.alta); r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
+const tam = (w = innerWidth || 1440, h = innerHeight || 810, k = 1) => { r.setPixelRatio(k); r.setSize(w, h); post.tam(w, h, k); cam.aspect = w / h; cam.updateProjectionMatrix(); }; tam(); addEventListener('resize', () => tam());
+const jug = new Jugador(); jug.colocar(base.inicio.x, base.inicio.z, base.inicio.yaw); const ray = new THREE.Raycaster(), MITAD = new THREE.Vector2(); let hora = 0, mirado = null, quieto = false; const d = document.getElementById('d');
+/** Lo mismo que tendría que hacer el juego con cada acción. */
+const aplicar = (a) => {
+  const p = e.partida; let bien = true;
+  if (a.a === 'turno') { e.elegido = a.v; e.extra = null; } else if (a.a === 'extra') e.extra = a.v; else if (a.a === 'libre') { p.libre = a.v; if (!a.v) { e.extra = null; const i = TURNOS.findIndex((t) => !(t.id in p.turnos)); e.elegido = Math.max(0, i); } } else if (a.a === 'preset') Object.assign(p.ajustes, PRESETS[a.v].ajustes); else if (a.a === 'ajuste') p.ajustes[a.k] = a.v; else if (a.a === 'radio') e.musica = !e.musica;
+  else if (a.a === 'comprar') { const m = MEJORAS.find((x) => x.id === a.v), n = p.mejoras[a.v] ?? 0; bien = m.precios[n] <= p.puntos; if (bien) { p.puntos -= m.precios[n]; p.mejoras[a.v] = n + 1; } } else console.log('acción', JSON.stringify(a));
+  base.dibujar(e); base.toque(a, bien); return bien;
+};
+const mirar = () => { cam.updateMatrixWorld(); ray.setFromCamera(MITAD, cam); ray.far = 2.7; mirado = base.apuntar(ray); base.resaltar(mirado); d.textContent = mirado ? `${mirado.titulo}${mirado.detalle ? '\n' + mirado.detalle : ''}${mirado.puede ? '' : '\n(no se puede)'}` : ''; return mirado && { ...mirado, objetos: mirado.objetos.length }; };
+const clic = () => { const m = mirar(); if (!m) return null; if (m.puede) aplicar(m.accion); else base.toque(m.accion, false); mirar(); return m; };
+const dibujar = (dt = 0.016) => { hora += dt; base.paso(dt, hora); post.dibujar(hora, 0, 0); };
+const ver = (x, z, giro = 0, inc = -0.05, y = 1.62, pasos = 14) => { quieto = true; cam.position.set(x, y, z); cam.rotation.set(inc, giro, 0); mirar(); for (let i = 0; i < pasos; i++) base.paso(0.03, (hora += 0.03)); r.info.autoReset = true; r.render(escena, cam); const a = { calls: r.info.render.calls, tri: r.info.render.triangles, mira: mirado?.titulo }; dibujar(); return a; };
+const partida = (k) => { e = hacer(k); base.dibujar(e); r.shadowMap.needsUpdate = true; };
+const peso = () => { let t = 0, n = 0; const l = []; base.grupo.traverse((o) => { if (o.isMesh && o.material.visible !== false) { const k = ((o.geometry.index ?? o.geometry.attributes.position).count / 3) * (o.isInstancedMesh ? o.count : 1); n++; t += k; l.push([o.name, Math.round(k)]); } }); return { mallas: n, triangulos: Math.round(t), armado, mayores: l.sort((a, b) => b[1] - a[1]).slice(0, 9).join(' ') }; };
+/** Recorre el cuarto por donde se puede caminar, mira para todos lados y junta lo que se puede tocar. */
+const barrido = () => { const s = new Map(); for (let x = -3.4; x <= 3.4; x += 0.4) for (let z = -2.7; z <= 2.8; z += 0.4) { if (base.cajas.some((c) => x > c.x0 - 0.29 && x < c.x1 + 0.29 && z > c.z0 - 0.29 && z < c.z1 + 0.29)) continue; for (let g = 0; g < 6.28; g += 0.06) for (let i = -0.9; i < 0.6; i += 0.06) { ray.ray.origin.set(x, 1.62, z); ray.ray.direction.set(-Math.sin(g) * Math.cos(i), Math.sin(i), -Math.cos(g) * Math.cos(i)); ray.far = 2.7; const m = base.apuntar(ray); if (m) { const k = m.accion.a === 'ficha' ? 'ficha' : JSON.stringify(m.accion); s.set(k, (s.get(k) ?? 0) + 1); } } } return [...s].map(([k, n]) => k + ' ' + n); };
+addEventListener('keydown', (v) => jug.teclas.add(v.key.toLowerCase())); addEventListener('keyup', (v) => jug.teclas.delete(v.key.toLowerCase())); addEventListener('mousemove', (v) => { if (document.pointerLockElement) jug.mirar(v.movementX, v.movementY); });
+r.domElement.addEventListener('click', () => { quieto = false; if (document.pointerLockElement) clic(); else r.domElement.requestPointerLock(); });
+let antes = performance.now(); r.setAnimationLoop(() => { const a = performance.now(), dt = Math.min(0.05, (a - antes) / 1000); antes = a; if (quieto) return; jug.avanzar(dt, base.cajas, true); jug.camara(cam, dt, false, 0, hora); mirar(); dibujar(dt); });
+Object.assign(window, { P: { ver, partida, clic, mirar, aplicar, dibujar, peso, barrido, tam, base, escena, cam, r, THREE, estado: () => e } }); document.title = 'listo';
+</script>

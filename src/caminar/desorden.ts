@@ -72,12 +72,12 @@ export class Desorden {
     if (!q) return null;
     r.ocupar(q.x, q.z, q.giro, h, q.y); return { ...q, y: q.y + r.piso };
   }
-  private enMesa(h: Huella): Sitio | null {
+  private enMesa(h: Huella, pila = 0.34): Sitio | null {
     // la mesa se elige por tamaño; los bancos solo reciben piezas chicas
     const M = this.mesas.filter((m) => Math.max(h.w, h.d) < Math.min(m.a.w, m.a.d) * 1.5), suma = M.reduce((s, m) => s + m.a.w * m.a.d, 0);
     for (let v = 0; v < 6 && M.length; v++) {
       let e = Math.random() * suma, j = 0; while (j < M.length - 1 && e > M[j].a.w * M[j].a.d) { e -= M[j].a.w * M[j].a.d; j++; }
-      const { a, r } = M[j], q = this.mejor(r, h, 45, v < 3 ? 0.14 : 0.34, () => ({ x: a.x + azar(-a.w / 2, a.w / 2), z: a.z + azar(-a.d / 2, a.d / 2) }));
+      const { a, r } = M[j], q = this.mejor(r, h, 45, v < 3 ? 0.14 : pila, () => ({ x: a.x + azar(-a.w / 2, a.w / 2), z: a.z + azar(-a.d / 2, a.d / 2) }));
       if (q) return q;
     }
     return null;
@@ -85,7 +85,8 @@ export class Desorden {
   enPiso(h: Huella): Sitio { return this.mejor(this.suelo, h, 500, 0.3, () => this.alAzar()) ?? { x: azar(-1, 1), y: 0, z: this.sala.fondo / 2 - 3, giro: azar(0, 6.28) }; }
   poner(h: Huella): Sitio {
     const p = PARTES[this.reparto], u = Math.random(); let q: Sitio | null = null;
-    if (u < p.mesa) q = this.enMesa(h);
+    // si se pidió todo sobre las mesas y ya no entra, se apila un poco más: nunca va al piso
+    if (u < p.mesa) q = this.enMesa(h) ?? (this.reparto === 'mesas' ? this.enMesa(h, 0.75) : null);
     else if (u < p.mesa + p.rincon && Math.max(h.w, h.d) < 0.42 && this.libres.length) { const c = this.libres.pop()!; return { ...c, giro: azar(0, 6.28) }; }
     else if (u < p.mesa + p.rincon + p.monton && this.montones.length) {
       const m = this.montones[Math.floor(Math.random() * this.montones.length)];

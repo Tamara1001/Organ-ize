@@ -2,6 +2,7 @@
 // Unidades: 1 = 1 metro. Y hacia arriba. La sala está centrada en (0, 0), con el piso en y = 0.
 // La puerta de entrada está en la pared z = +fondo/2 y se entra mirando hacia -z.
 // `giro` va en cuartos de vuelta: rotation.y = giro * PI / 2. Con giro 0 el frente mira a +z; 1, a +x; 2, a -z; 3, a -x.
+import type { OpcionesImagen } from '../escena/imagen';
 import type * as THREE from 'three';
 import type { Atributo } from '../contenido/piezas';
 import type { Ajustes, Meta, Nivel } from './ajustes';
@@ -49,8 +50,9 @@ export interface DefSala {
   /** Pizarrón de pie con el mapa de la sala. `giro` en radianes. */
   pizarron: { x: number; z: number; giro: number };
 }
-export type TipoRastro = 'nota' | 'mochila' | 'taza' | 'paraguas' | 'anteojos' | 'auriculares' | 'llaves' | 'libro' | 'campera' | 'mate';
-export interface DefRastro { id: string; tipo: TipoRastro; titulo: string; texto: string; /** Lo que otra persona contestó en post-its, uno encima del otro. */ postits?: string[] }
+export type TipoRastro = 'cinta' | 'martillo' | 'resina' | 'ferula' | 'guante' | 'radiografia' | 'plantilla' | 'estetoscopio' | 'lamina' | 'probeta' | 'porotos' | 'dentadura' | 'tarjetas' | 'otoscopio' | 'goniometro' | 'collarin';
+/** Hallazgo: algo de estudio que quedó olvidado y enseña a reconocer una pieza. */
+export interface DefRastro { id: string; tipo: TipoRastro; titulo: string; texto: string; /** Piezas del turno que ayuda a reconocer. */ piezas: string[]; /** Una línea, para la ficha del cuaderno. */ truco: string }
 /** Cómo quedó el desorden: prolijo sobre las mesas, a medias, o tirado por toda la sala. */
 export type Reparto = 'mesas' | 'mixto' | 'suelto';
 export interface DefTurno { reparto: Reparto; /** Turno al azar: no cuenta para abrir salas. */ libre?: boolean; id: string; sala: IdSala; titulo: string; consigna: string; piezas: Record<string, number>; rastros: DefRastro[] }
@@ -72,7 +74,7 @@ export interface Sala {
   perdidos: THREE.Object3D;
   paso(dt: number, hora: number): void;
   /** false: sin sombras dinámicas ni detalles caros. */
-  calidad(alta: boolean): void;
+  calidad(o: boolean | OpcionesImagen): void;
   /** Escribe el avance en la planilla de la pared. */
   anotar(lineas: string[]): void;
   soltar(): void;
@@ -86,8 +88,10 @@ export interface Lugar {
   readonly cupo: number;
   /** Se mueve con el cajón. Las piezas guardadas son hijas de este nodo. */
   readonly nodo: THREE.Object3D;
-  /** Mallas a las que se les puede apuntar; cada una lleva userData.lugar = este lugar. */
+  /** Mallas a las que se les puede apuntar; cada una lleva userData.lugar = este lugar y userData.parte = 'frente' (tabla, puerta, manija, rótulo) o 'adentro'. */
   readonly blancos: THREE.Object3D[];
+  /** Silueta del frente (tabla o puertas, con la manija) para dibujarle un contorno. Se mueve con él; su material no se ve. */
+  readonly contorno: THREE.Object3D[];
   readonly abierto: boolean;
   readonly sellado: boolean;
   /** Posición y giro del hueco i, en coordenadas de `nodo`. La pieza se apoya con su base (y = 0 de su geometría) en y. Con `tam` (en metros) la centra en su casillero sin que se salga. */
@@ -134,17 +138,20 @@ export interface PartidaDeposito {
   /** Cuántas veces hizo cada acción: los carteles de teclas dejan de mostrar lo que ya se sabe. */
   sabe: Record<string, number>; carteles: 'siempre' | 'principio' | 'nunca'; mapita: boolean;
 }
+/** Un renglón de la cuenta final: qué fue, cómo se calculó y cuánto dio. */
+export interface Renglon { que: string; como: string; puntos: number; suma?: 'subtotal' | 'total' }
 export interface Resultado {
   turno: DefTurno; ajustes: Ajustes; nivel: Nivel; meta: Meta; nota: number; segundos: number; guardadas: number; total: number; pistas: number; rechazos: number; rachaMax: number;
   puntos: number; /** Mejor marca anterior en este turno, si había. */ antes: number | null; record: boolean; seAcabo: boolean;
   /** Solo las que quedaron mal o sin guardar. */
   errores: { id: string; nombre: string; estaba: string; iba: string }[];
-  /** Lo que se sumó al puntaje general, y de dónde salió. */ ganados: number; detalle: [string, number][]; /** Rango nuevo, si se llegó a uno. */ subio: string | null;
+  /** Lo que se sumó al puntaje general, y de dónde salió. */ ganados: number; detalle: Renglon[]; /** Rango nuevo, si se llegó a uno. */ subio: string | null;
   rastros: DefRastro[]; abreSala: string | null; haySiguiente: boolean;
   /** Logros que se destrabaron recién. */
   logros: string[];
 }
-export type TipoMira = 'nada' | 'agarrar' | 'sacar' | 'guardar' | 'abrir' | 'cerrar' | 'usar' | 'lleno';
+/** Qué icono lleva la mira: lo que va a pasar con E o con clic. */
+export type TipoMira = 'nada' | 'agarrar' | 'sacar' | 'guardar' | 'cargar' | 'abrir' | 'cerrar' | 'empujar' | 'estacionar' | 'ver' | 'tocar' | 'firmar' | 'elegir' | 'comprar' | 'salir' | 'lleno';
 // ---------- agregados a src/sonido.ts ----------
 export interface SonidoDeposito {
   paso(piso: 'madera' | 'baldosa', corriendo: boolean): void;

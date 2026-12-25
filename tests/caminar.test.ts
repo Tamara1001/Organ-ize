@@ -34,5 +34,11 @@ describe('caminar', () => {
       if (t.reparto === 'mesas') expect(bajas.length).toBeLessThan(n * 0.12); else if (t.reparto === 'suelto') expect(bajas.length).toBeGreaterThan(n * 0.5);
     }
   });
+  it('con todo sobre las mesas no queda nada en el piso, ni con el doble de piezas', () => {
+    for (const t of TURNOS) for (const cantidad of [1, 2]) {
+      const s = salaPara(t.sala, { lados: 'todos', rotulos: 'es' }), l = new Desorden(s, [], [], 'mesas'), n = cuantasPiezas(t, cantidad), bajo = Math.min(...s.apoyos.map((a) => a.alto));
+      const q = Array.from({ length: n }, (_, i) => l.poner({ w: 0.12 + (i % 5) * 0.09, d: 0.1 + (i % 3) * 0.05, h: 0.07 })); expect(q.filter((p) => p.y < bajo - 0.01).length).toBe(0);
+    }
+  });
   it('un turno extra solo trae piezas de su sala', () => { for (const s of SALAS) { const t = turnoLibre(s, 90); expect(cuantasPiezas(t, 1)).toBe(90); } });
 });

@@ -10,14 +10,16 @@ export const S = { dep: null, juego: null, camina: null, mira: null, cine: null,
 let T; // módulos del juego
 export async function abrirDeposito() {
   const j = (S.juego = window.juego); j.calidad = () => {};
+  // el trailer se graba con todos los efectos; la resolución la pone la grabación
+  j.partida.imagen = { ...(await import('/src/escena/imagen.ts')).conPreajuste('ultra'), preajuste: 'medida', resolucion: 2, resplandor: 1 }; j.aplicarOpciones(); await j.post.espera;
   for (const m of new Set(Object.getOwnPropertyNames(Object.getPrototypeOf(j.son)))) if (typeof Object.getOwnPropertyDescriptor(Object.getPrototypeOf(j.son), m).value === 'function' && m !== 'constructor') j.son[m] = (...a) => { E.log.push([+E.t.toFixed(3), m, a]); };
   T = { ...(await import('/src/caminar/contenido.ts')), ...(await import('/src/reglas/clasificar.ts')), ...(await import('/src/idioma/index.ts')) };
 }
 export async function entrar() {
   const j = S.juego; if (S.dep) return;
   await j.alDeposito(); const d = (S.dep = j.caminar); d.cuidar = () => {}; d.automatica = false; d.pasoEcoOriginal = d.pasoEco;
-  Object.assign(d.save, { presentado: true, tutorial: true, mapita: true }); for (const k of ['caminar', 'agarrar', 'abrir', 'guardar', 'cerrar', 'cuaderno', 'mapa', 'empujar', 'cerca', 'pista', 'otra', 'sacar', 'cargar', 'elegir', 'soltar', 'agacharse', 'conE', 'leer']) d.save.sabe[k] = 9;
-  const buscar = d.buscar.bind(d); d.buscar = () => (S.cine ? null : S.forzar === 'nada' ? null : S.forzar ?? buscar());
+  Object.assign(d.save, { presentado: true, tutorial: true, mapita: true }); for (const k of ['caminar', 'agarrar', 'abrir', 'guardar', 'cerrar', 'cuaderno', 'mapa', 'empujar', 'cerca', 'pista', 'otra', 'sacar', 'cargar', 'elegir', 'soltar', 'agacharse', 'conE', 'leer', 'v4']) d.save.sabe[k] = 9;
+  const buscar = d.buscar.bind(d); d.buscar = () => (S.cine ? null : S.forzar === 'nada' ? null : S.forzar ? entero(S.forzar) : buscar());
   const jug = d.jug, av = jug.avanzar.bind(jug), cam = jug.camara.bind(jug);
   jug.avanzar = (dt, cajas, libre) => {
     mirando(dt); const c = S.camina, y = jug.yaw; jug.teclas.delete('w'); jug.teclas.delete('shift');
@@ -29,6 +31,8 @@ export async function entrar() {
   };
   jug.camara = (c, dt, quieta, temblor, hora) => { if (!S.cine) return cam(c, dt, quieta, temblor, hora); S.cine(c, hora); };
 }
+/** En un lugar abierto con algo en la mano se mira adentro; si no, el frente. */
+const entero = (b) => (b.que !== 'lugar' ? b : { justa: null, parte: b.l.abierto && S.dep.enMano ? 'adentro' : 'frente', ...b });
 /** Deja la mirada puesta en un punto, con el recorrido y el pulso de una mano. */
 function mirando(dt) {
   const m = S.mira, j = S.dep.jug; if (!m) return; m.t += dt;
@@ -42,7 +46,7 @@ export function parado(x, z, a) { const j = S.dep.jug; j.colocar(x, z, 0); S.cam
 // ---------- sala, piezas y lugares ----------
 export async function turno(id, o = {}) {
   const d = S.dep; S.cine = S.camina = S.mira = S.forzar = null; d.hud.cerrar(); d.save.ajustes = { ...d.save.ajustes, ...(o.ajustes ?? {}) };
-  await d.empezar(T.TURNOS.find((t) => t.id === id), true); await d.trayendo; d.musicaSi = true; document.querySelectorAll('.aviso').forEach((x) => x.remove());
+  await d.empezar(T.TURNOS.find((t) => t.id === id), true); await d.trayendo; d.musicaSi = true; quitarOlvidos(); document.querySelectorAll('.aviso').forEach((x) => x.remove());
 }
 export const deTurno = () => S.dep.piezas;
 /** Un nombre escrito en español, como se dice en el idioma en el que se está grabando. */
@@ -75,10 +79,23 @@ export function llueven(filtro, dur, alto = 1.5) {
 
 // ---------- acciones en primera persona ----------
 const pos = (p) => p.nodo.getWorldPosition(V(0, 0, 0)).add(V(0, p.tam.y * 0.4, 0));
-export async function tomar(p, dur = 0.42) { const q = pos(p); await mirar(q, dur); S.forzar = { que: 'pieza', p }; await esperar(0.13); S.dep.principal('e'); S.dep.apretado = false; S.forzar = 'nada'; await esperar(0.1); }
+export async function tomar(p, dur = 0.42) { const q = pos(p); await mirar(q, dur); S.forzar = { que: 'pieza', p }; await esperar(0.13); clic(); S.forzar = 'nada'; await esperar(0.1); }
 export async function apuntar(l, dur = 0.45, dy = 0) { await mirar(() => centro(l).add(V(0, dy, 0)), dur); S.forzar = { que: 'lugar', l }; await esperar(0.12); }
-export function clic() { S.dep.principal('clic'); S.dep.apretado = false; }
-export function e() { S.dep.principal('e'); S.dep.apretado = false; }
+export function clic() { S.dep.principal(); S.dep.apretado = false; }
+export const e = clic;
+/** Lo cierra como se juega: mirando el frente, la parte de afuera. */
+export async function cerrar(l, dur = 0.3) { const b = l.blancos.find((x) => x.userData.parte === 'frente'); await mirar(() => b.getWorldPosition(V(0, 0, 0)), dur); S.forzar = { que: 'lugar', l, parte: 'frente' }; await esperar(0.14); clic(); S.forzar = 'nada'; }
+
+// ---------- la sala de ayudantes ----------
+export function sala(x, z) { const d = S.dep; S.cine = S.camina = S.mira = S.forzar = null; d.hud.cerrar(); d.extra = null; d.armarBase(); interfaz(true); d.jug.colocar(x, z, 0); return d.base.listo; }
+/** Dónde hay que mirar, parado en (x, z), para señalar una cosa de los carteles. */
+export function enSala(x, z, si) {
+  const d = S.dep, ojo = V(x, 1.62, z), v = V(0, 0, 0), q = [];
+  for (let a = 0; a < 6.28; a += 0.02) for (let p = -0.7; p < 0.35; p += 0.02) { v.set(-Math.sin(a) * Math.cos(p), Math.sin(p), -Math.cos(a) * Math.cos(p)); d.ray.set(ojo, v); d.ray.far = 7; const r = d.base.apuntar(d.ray); if (r && si(r.accion, r)) q.push(v.clone()); }
+  if (!q.length) throw Error('no se ve en la sala: ' + si);
+  // si es un cartel y además un objeto, el promedio cae en el medio: se busca el punto con más vecinos
+  const cerca = (a) => q.filter((b) => a.distanceTo(b) < 0.12).length; return q.reduce((a, b) => (cerca(b) > cerca(a) ? b : a)).clone().multiplyScalar(2.4).add(ojo);
+}
 export const llevar = (ps) => { const d = S.dep; seco(() => { for (const p of ps) { d.aManos(p); const v = p.viaje; if (v) { p.nodo.position.copy(v.p1); p.nodo.quaternion.copy(v.q1); p.nodo.scale.setScalar(v.s1); p.viaje = null; } } }); d.activa = 0; d.refrescar(); };
 
 // ---------- cámara de cine ----------

@@ -8,21 +8,27 @@ import { ENTRADAS, montarCuaderno, sabidas } from './cuaderno';
 import { deMemoria } from '../reglas/quiz';
 import { ICONO } from './iconos';
 import { LOGO, MASCOTA } from './logo';
-import { comunes, creditos, selectorIdioma } from './ventanas';
+import { comunes, creditos, selectorIdioma, tocarImagen } from './ventanas';
 import { PIEZA } from '../contenido/piezas';
+import type { Modo } from '../escena/armario';
 import type { Objeto } from '../escena/objetos';
 import { AL_AZAR, CRITERIOS, veredicto, type AlAzar } from '../reglas/clasificar';
 
 export interface Acciones {
   deposito(): void; quiz(): void;
   /** El menú marcó un cajón; `abrir` cuando se entra. */
-  cajon(i: number, abrir: boolean, callado?: boolean): void;
-  /** Lo mismo con las cosas que están sobre la mesa. */
-  objeto(id: Objeto | null): void;
+  cajon(id: Modo | null, abrir: boolean, callado?: boolean): void;
+  /** Lo mismo con las cosas que están arriba del mueble; `tocar` cuando se les hace clic. */
+  objeto(id: Objeto | null): void; tocar(id: Objeto): void;
+  /** Botones de la vista del maniquí. */
+  maniqui(que: 'antes' | 'sigue' | 'leer' | 'salir'): void;
   jugar(n: Nivel): void; guardia(o: AlAzar): void; menu(): void; pista(): void; reiniciar(): void; siguiente(): void;
   opciones(): void; foto(id: string): string; sonar(que: 'papel' | 'hover' | 'pista'): void; borrar(): void;
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Cómo están puestos los cajones y las cosas del menú, para moverse con las flechas. */
+const FILAS: [Objeto[], Modo[], Modo[]] = [['maniqui', 'cuaderno', 'calavera', 'corazon', 'hueso', 'planta'], ['ajustes', 'historia', 'creditos'], ['quiz', 'categorizar']];
+const COSAS: Record<Objeto, string> = { maniqui: 'Maniquí', cuaderno: 'Cuaderno', calavera: 'Calavera', corazon: 'Corazón', hueso: 'Fémur', planta: 'Planta' };
 const VOLVER = (t: string) => `<button class="boton cerrar" data-a="volver">${t}</button>`;
 
 export class UI {
@@ -40,6 +46,7 @@ export class UI {
     this.etiqueta = this.$('#etiqueta');
     this.raiz.addEventListener('click', (e) => {
       const l = (e.target as HTMLElement).closest<HTMLElement>('[data-idioma]'); if (l) { cambiarIdioma(l.dataset.idioma as Idioma); return; }
+      const im = (e.target as HTMLElement).closest<HTMLElement>('[data-imagen]'); if (im) { tocarImagen(this.p, im.dataset.imagen!, im.dataset.v!); this.a.sonar('papel'); this.a.opciones(); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]');
       if (b) { this.a.sonar('papel'); this.accion(b.dataset.a!, b.dataset.v); }
     });
@@ -70,7 +77,8 @@ export class UI {
       case 'ajustes': this.ajustes(); break;
       case 'creditos': this.creditos(); break;
       case 'seguir': this.cerrar(); break;
-      case 'volver': { const p = this.vuelveA; this.vuelveA = ''; this.cerrar(); if (this.enMenu) this.inicio(); else if (p) this.accion(p); break; }
+      case 'volver': { const p = this.vuelveA; this.vuelveA = ''; this.cerrar(); if (this.mirando) this.maniqui(...this.mirando); else if (this.enMenu) this.inicio(); else if (p) this.accion(p); break; }
+      case 'mq': this.a.maniqui(v as 'antes'); break;
       case 'borrar': if (confirm('¿Borrar todo el progreso?')) this.a.borrar(); break;
     }
   }
@@ -80,63 +88,89 @@ export class UI {
   /** Práctico marcado en el selector; -1 es al azar. */
   private elegido = 0;
   private get azar() { return (this.p.azar ??= { ...AL_AZAR }); }
-  private cajon = 0;
-  /** El menú: tres cajones del mueble para jugar, y sobre la mesa las cosas que se usan. El elegido se entreabre o se levanta. */
+  private cajon: Modo = 'historia';
+  /** El menú: los cajones del mueble para jugar y, arriba, las cosas para tocar. El elegido se entreabre o se levanta. */
   inicio() {
-    this.enMenu = true; this.juego(false);
+    this.enMenu = true; this.mirando = undefined; this.senalada = null; this.juego(false);
     const mesa = NIVELES.filter((n) => this.p.notas[n.id] > 0).length, dep = TURNOS.filter((t) => t.id in (this.p.deposito?.turnos ?? {})).length, q = this.p.quiz ? deMemoria(this.p.quiz) : 0;
-    const op = [
-      ['deposito', '', 'Recorrer el depósito', 'En primera persona, con piezas por todos lados.', dep ? `${dep} de ${TURNOS.length} turnos` : ''],
-      ['quiz', '', 'Quiz', 'Aparece una pieza y decís cuál es.', q ? `${q} de ${ENTRADAS.length} de memoria` : ''],
-      ['niveles', '', 'Ordenar en la mesa', 'Pocas piezas, de cerca, un cajón a la vez.', mesa ? `${mesa} de ${NIVELES.length} prácticos` : ''],
+    const op: [Modo, string, string, string, string][] = [
+      ['ajustes', 'ajustes', 'Ajustes', '', ''],
+      ['historia', 'deposito', 'Jugar modo historia', 'Niveles por secciones, para ordenar', dep ? `${dep} de ${TURNOS.length} turnos` : ''],
+      ['creditos', 'creditos', 'Créditos', '', ''],
+      ['quiz', 'quiz', 'Quiz', this.p.quiz?.seg === 0 ? 'Sin reloj: escribí el nombre de cada pieza' : 'Contra reloj: escribí el nombre de cada pieza', q ? `${q} de ${ENTRADAS.length} de memoria` : ''],
+      ['categorizar', 'niveles', 'Categorizar', 'Piezas en una mesa, para separarlas por categoría', mesa ? `${mesa} de ${NIVELES.length} prácticos` : ''],
     ];
-    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([a, v, t, x, n], k) => `<button data-cajon="${k}" data-ir="${a}" data-v="${v}"><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`).join('')}</nav><nav class="cosas" aria-label="Sobre la mesa">${([['cuaderno', 'Cuaderno'], ['ajustes', 'Ajustes'], ['creditos', 'Créditos']] as const).map(([a, t]) => `<button data-cosa="${a}" data-a="${a}">${t}</button>`).join('')}</nav><div class="idioma">${selectorIdioma()}</div></div>`);
+    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([k, a, t, x, n]) => `<button data-cajon="${k}" data-ir="${a}"${x ? '' : ' class="chico"'}><b>${t}</b>${n ? `<em>${n}</em>` : ''}${x ? `<small>${x}</small>` : ''}</button>`).join('')}</nav><nav class="cosas" aria-label="Arriba del mueble">${FILAS[0].map((k) => `<button data-cosa="${k}"${k === 'cuaderno' || k === 'maniqui' ? ' class="fija"' : ''}>${COSAS[k]}</button>`).join('')}</nav><div class="idioma">${selectorIdioma()}</div></div>`);
     const o = this.$('.cosas');
     for (const [ev, si] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]] as const) o.addEventListener(ev, (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cosa]'); if (b) this.senalar(si ? (b.dataset.cosa as Objeto) : null); });
+    o.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cosa]'); if (b) this.tocarCosa(b.dataset.cosa as Objeto); });
     const c = this.$('.cajones');
-    c.addEventListener('pointerover', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cajon]'); if (b) this.marcar(+b.dataset.cajon!); });
-    c.addEventListener('focusin', (e) => this.marcar(+(e.target as HTMLElement).dataset.cajon!));
-    c.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cajon]'); if (b) this.entrar(+b.dataset.cajon!); });
+    c.addEventListener('pointerover', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cajon]'); if (b) this.marcar(b.dataset.cajon as Modo); });
+    c.addEventListener('focusin', (e) => this.marcar((e.target as HTMLElement).dataset.cajon as Modo));
+    c.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cajon]'); if (b) this.entrar(b.dataset.cajon as Modo); });
     this.marcar(this.cajon, true);
   }
   private senalada: Objeto | null = null;
-  /** Levanta una de las cosas de la mesa y enciende su etiqueta. */
+  /** Levanta una de las cosas de arriba del mueble y enciende su nombre. */
   senalar(id: Objeto | null) {
     if (id === this.senalada || !this.menuALaVista) return;
     this.senalada = id; this.raiz.querySelectorAll<HTMLElement>('[data-cosa]').forEach((b) => b.classList.toggle('si', b.dataset.cosa === id)); this.a.objeto(id); if (id) this.a.sonar('hover');
   }
-  tocarCosa(id: Objeto) { this.raiz.querySelector<HTMLElement>(`[data-cosa="${id}"]`)?.click(); }
+  tocarCosa(id: Objeto) { this.a.tocar(id); if (id === 'cuaderno') { this.a.sonar('papel'); this.cuaderno(); } }
   get menuALaVista() { return !!this.raiz.querySelector('#inicio'); }
-  marcar(k: number, callado = false) {
+  marcar(k: Modo, callado = false) {
     if (!this.menuALaVista || this.yendo) return;
-    this.cajon = k; this.raiz.querySelectorAll('[data-cajon]').forEach((b, i) => b.classList.toggle('si', i === k)); this.a.cajon(k, false, callado);
+    this.cajon = k; this.raiz.querySelectorAll<HTMLElement>('[data-cajon]').forEach((b) => b.classList.toggle('si', b.dataset.cajon === k)); this.a.cajon(k, false, callado);
   }
   private yendo = false;
   /** El cajón termina de abrirse antes de cambiar de modo. */
-  entrar(k: number) {
+  entrar(k: Modo) {
     const b = this.raiz.querySelector<HTMLElement>(`[data-cajon="${k}"]`); if (!b || this.yendo) return;
     this.marcar(k); this.yendo = true; this.a.cajon(k, true); this.$('#inicio').classList.add('yendo');
-    setTimeout(() => { this.yendo = false; if (b.dataset.ir === 'quiz') this.cerrar(); this.accion(b.dataset.ir!, b.dataset.v); }, 420);
+    setTimeout(() => { this.yendo = false; if (b.dataset.ir === 'quiz') this.cerrar(); this.accion(b.dataset.ir!); }, 420);
   }
   /** Flechas y Enter en el menú. */
   teclaMenu(k: string): boolean {
     if (!this.menuALaVista) return false;
-    if ((k === 'arrowleft' || k === 'arrowright') && (document.activeElement as HTMLElement | null)?.dataset?.cosa) { const l = [...this.raiz.querySelectorAll<HTMLElement>('[data-cosa]')]; l[(l.indexOf(document.activeElement as HTMLElement) + (k === 'arrowright' ? 1 : 2)) % 3].focus(); return true; }
-    if (k === 'arrowleft' || k === 'arrowright') { const n = (this.cajon + (k === 'arrowright' ? 1 : 2)) % 3; this.raiz.querySelector<HTMLElement>(`[data-cajon="${n}"]`)!.focus(); this.marcar(n); return true; }
-    const cosas = [...this.raiz.querySelectorAll<HTMLElement>('[data-cosa]')], c = cosas.indexOf(document.activeElement as HTMLElement);
-    if (k === 'arrowdown' && c < 0) { cosas[this.cajon].focus(); return true; }
-    if (k === 'arrowup' && c >= 0) { this.raiz.querySelector<HTMLElement>(`[data-cajon="${c}"]`)!.focus(); return true; }
+    if (/^arrow/.test(k)) {
+      const boton = (id: string) => this.raiz.querySelector<HTMLElement>(`[data-cajon="${id}"], [data-cosa="${id}"]`)!, foco = document.activeElement as HTMLElement | null, de = foco?.dataset?.cosa ?? this.cajon, f = FILAS.findIndex((l) => (l as string[]).includes(de)), l = FILAS[f] as string[];
+      if (foco?.closest('.idioma')) return false;
+      if (k === 'arrowleft' || k === 'arrowright') { boton(l[(l.indexOf(de) + (k === 'arrowright' ? 1 : l.length - 1)) % l.length]).focus(); return true; }
+      // hacia arriba y abajo, a lo que esté más cerca
+      const otra = FILAS[f + (k === 'arrowdown' ? 1 : -1)] as string[] | undefined, medio = (id: string) => { const r = boton(id).getBoundingClientRect(); return r.x + r.width / 2; };
+      if (otra) boton([...otra].sort((a, b) => Math.abs(medio(a) - medio(de)) - Math.abs(medio(b) - medio(de)))[0]).focus();
+      return true;
+    }
     if (k === 'enter' && !(document.activeElement instanceof HTMLButtonElement)) { this.entrar(this.cajon); return true; }
     return false;
   }
-  /** Pega cada etiqueta al frente de su cajón: centro y ancho en píxeles. */
+  /** Pone cada etiqueta justo sobre el cartel de su cajón. La letra sale del alto del cartel, así que entra en cualquier ventana. */
   ubicarCajones(l: { x: number; y: number; w: number; h: number }[]) {
-    const z = +document.documentElement.style.getPropertyValue('--esc') || 1;
-    this.raiz.querySelectorAll<HTMLElement>('[data-cajon]').forEach((b, i) => { const c = l[i]; if (!c) return; b.style.width = c.w / z + 'px'; b.style.minHeight = c.h / z + 'px'; b.style.transform = `translate(${c.x / z}px, ${c.y / z}px) translate(-50%, -50%)`; });
+    this.raiz.querySelectorAll<HTMLElement>('[data-cajon]').forEach((b, i) => { const c = l[i]; if (!c) return; b.style.width = c.w + 'px'; b.style.height = c.h + 'px'; b.style.transform = `translate(${c.x}px, ${c.y}px)`; });
   }
+  /** El logo va adentro del pizarrón: entre su marco de arriba (o el borde de la ventana, si no se ve) y lo más alto que tiene debajo. */
+  ubicarLogo(techo: number, piso: number, ancho: number) {
+    const l = this.raiz.querySelector<SVGElement>('#inicio .logo'); if (!l) return;
+    const t = Math.max(10, techo), w = Math.min(ancho, ((piso - t - 4) * 1210) / 460), h = (w * 460) / 1210; l.style.width = w + 'px'; l.style.marginLeft = -w / 2 + 'px'; l.style.top = t + (piso - t - h) * 0.42 + 'px';
+  }
+  /** Mientras el mueble sube y la cámara se acomoda, los carteles esperan: si no, se los ve correr por la pantalla. */
+  llegando(si: boolean) { this.raiz.querySelector('#inicio')?.classList.toggle('llegando', si); }
   ubicarCosas(l: { x: number; y: number }[]) {
     const z = +document.documentElement.style.getPropertyValue('--esc') || 1;
-    this.raiz.querySelectorAll<HTMLElement>('[data-cosa]').forEach((b, i) => { b.style.transform = `translate(${l[i].x / z}px, ${l[i].y / z}px) translateY(-50%)`; });
+    this.raiz.querySelectorAll<HTMLElement>('[data-cosa]').forEach((b, i) => { b.style.transform = `translate(${l[i].x / z}px, ${l[i].y / z}px) translate(-50%, -50%)`; });
+  }
+  private mirando?: [Pick<DatosPieza, 'nombre' | 'latin'> | null, number];
+  /** La vista del maniquí: qué pieza es, para pasar a la de al lado y para leerla. */
+  maniqui(d: Pick<DatosPieza, 'nombre' | 'latin'> | null, n: number) {
+    this.mirando = [d, n];
+    if (this.abierta) return;
+    let e = this.raiz.querySelector<HTMLElement>('#maniqui');
+    if (!e) {
+      this.capa(`<div id="maniqui"><button class="boton cerrar" data-a="mq" data-v="salir">${ICONO.volver}Volver<kbd>Esc</kbd></button><div class="mq-pie"><button class="boton" data-a="mq" data-v="antes" aria-label="Pieza anterior">${ICONO.izquierda}</button><div class="mq-dato" aria-live="polite"></div><button class="boton" data-a="mq" data-v="sigue" aria-label="Pieza siguiente">${ICONO.derecha}</button><button class="boton fuerte" data-a="mq" data-v="leer">${ICONO.cuaderno}Leer en el cuaderno</button></div></div>`);
+      e = this.$('#maniqui');
+    }
+    e.querySelector('.mq-dato')!.innerHTML = d ? `<b>${esc(d.nombre)}</b><i class="latin" lang="la">${esc(d.latin)}</i>` : `<b>Modelo anatómico</b><small>Arrastrá para girarlo. Tocá una de sus ${n} piezas para leerla.</small>`;
+    e.querySelector<HTMLButtonElement>('[data-v="leer"]')!.disabled = !d;
   }
   /** Cuántas piezas ya están en un cajón cerrado. */
   progreso(n: number, total: number) { const t = `<b>${n}</b> de ${total} guardadas`, e = this.$('#progreso'); if (e.innerHTML !== t) e.innerHTML = t; }
@@ -147,9 +181,9 @@ export class UI {
   }
   esconderConsigna() { this.$('#consigna').classList.add('fuera'); }
   ayuda(html: string) { const e = this.$('#ayuda'); if (e.innerHTML !== html) e.innerHTML = html; }
-  nombre(t: string | null, x = 0, y = 0) {
+  nombre(t: string | null, x = 0, y = 0, latin = '') {
     this.etiqueta.classList.toggle('si', !!t); const z = +document.documentElement.style.getPropertyValue('--esc') || 1;
-    if (t) { if (this.etiqueta.textContent !== t) this.etiqueta.textContent = t; this.etiqueta.style.transform = `translate(${Math.min(innerWidth / z - 230, x / z + 18)}px, ${Math.max(8, y / z - 42)}px)`; }
+    if (t) { if (this.etiqueta.textContent !== t + latin) { this.etiqueta.textContent = t; if (latin) { const i = document.createElement('i'); i.className = 'latin'; i.lang = 'la'; i.textContent = latin; this.etiqueta.append(i); } } this.etiqueta.style.transform = `translate(${Math.min(innerWidth / z - 230, x / z + 18)}px, ${Math.max(8, y / z - 42)}px)`; }
   }
   aviso(t: string, tipo: 'mal' | 'bien' | 'pista', seg = 5) {
     const c = this.$('#avisos'), d = document.createElement('div');
@@ -178,16 +212,17 @@ export class UI {
       : `<h3>Al azar</h3><p class="nv-consigna">Piezas y cajones distintos cada vez, de todo el cuaderno. Elegí cómo querés que venga.</p>
         ${opta('criterio', 'Se ordena por', [['', 'Sorpresa'], ...CRITERIOS.map((c) => [c, NOMBRES[c]] as [AlAzar['criterio'], string])])}${opta('cantidad', 'Piezas', [[8, '8'], [12, '12'], [16, '16']])}${opta('sinNombres', 'Nombres', [[false, 'Se ven'], [true, 'No se ven']])}
         <p class="nv-nota">${this.p.guardias ? `Ya hiciste ${this.p.guardias}.` : 'No suma nota: es para practicar.'}</p>`;
-    this.capa(`<div class="panel velo${foco ? ' repinta' : ''}" id="niveles"><div class="hoja"><header><h2>Ordenar en la mesa</h2><p>${NIVELES.filter((x) => notas[x.id] > 0).length} de ${NIVELES.length} prácticos aprobados</p></header>
+    this.capa(`<div class="panel velo${foco ? ' repinta' : ''}" id="niveles"><div class="hoja"><header><h2>Categorizar</h2><p>${NIVELES.filter((x) => notas[x.id] > 0).length} de ${NIVELES.length} prácticos aprobados</p></header>
       <ol class="nv-lista">${NIVELES.map((x, i) => boton(i, String(i + 1), esc(x.titulo), notas[x.id] > 0 ? `<em class="calif">${num(notas[x.id])}</em>` : '')).join('')}${boton(-1, ICONO.dado, 'Al azar', '')}</ol>
       <section class="nv-detalle" aria-live="polite">${detalle}</section>
       <footer><button class="boton cerrar" data-a="${this.enMenu ? 'volver' : 'menu'}">${ICONO.volver}Volver al menú</button><button class="boton fuerte" data-a="empezar">Empezar</button></footer></div></div>`);
     this.$('.nv-lista').scrollTop = arriba; this.$(foco || '[data-a="empezar"]').focus({ preventScroll: true });
   }
-  cuaderno() {
+  /** Con `id`, abierto en esa ficha. */
+  cuaderno(id?: string) {
     this.guardarVuelta();
     this.capa(`<div class="panel velo" id="cuaderno"><div class="hoja con-cuaderno"><header><h2>Cuaderno</h2><p>Ya guardaste bien ${sabidas(this.p.fichas)} de ${ENTRADAS.length}</p>${VOLVER(this.enMenu || this.vuelveA ? 'Volver<kbd>Esc</kbd>' : 'Cerrar<kbd>Tab</kbd>')}</header><div></div></div></div>`);
-    montarCuaderno(this.$('.con-cuaderno > div'), { foto: (i) => this.a.foto(i), guardadas: this.p.fichas, sonar: () => this.a.sonar('papel') });
+    montarCuaderno(this.$('.con-cuaderno > div'), { foto: (i) => this.a.foto(i), guardadas: this.p.fichas, id, sonar: () => this.a.sonar('papel') });
   }
   private guardarVuelta() { this.vuelveA = this.raiz.querySelector('#pausa') ? 'pausa' : ''; }
   get enCuaderno() { return !!this.raiz.querySelector('#cuaderno') && !this.enMenu && !this.vuelveA; }
@@ -201,7 +236,7 @@ export class UI {
     this.guardarVuelta(); const p = this.p;
     this.capa(`<div class="panel velo" id="opciones"><div class="hoja ventana-ajustes"><header><h2>Ajustes</h2>${VOLVER('Listo<kbd>Esc</kbd>')}</header>${comunes(p)}
       ${this.enMenu ? `<h3>Idioma</h3><div class="ajuste ancho"><span>Español o inglés</span>${selectorIdioma()}</div>` : ''}<h3>Partida</h3><div class="ajuste ancho"><span>Notas, fichas, récords y logros</span><button class="boton" data-a="borrar">Borrar progreso</button></div></div></div>`);
-    this.$('#opciones').addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.o === 'alta') p.alta = t.checked; else if (t.dataset.o) { p[t.dataset.o as 'efectos' | 'musica'] = +t.value; t.parentElement!.querySelector('output')!.textContent = Math.round(+t.value * 100) + '%'; } this.a.opciones(); });
+    this.$('#opciones').addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.o) { p[t.dataset.o as 'efectos' | 'musica'] = +t.value; t.parentElement!.querySelector('output')!.textContent = Math.round(+t.value * 100) + '%'; } this.a.opciones(); });
   }
   private creditos() { this.capa(`<div class="panel velo" id="creditos"><div class="hoja ventana-creditos"><header><h2>Créditos</h2>${VOLVER('Volver<kbd>Esc</kbd>')}</header>${creditos()}</div></div>`); }
   fin(n: Nivel, nota: number, errores: number, pistas: number, fotos: [string, string], nuevo: boolean, hayMas: boolean) {

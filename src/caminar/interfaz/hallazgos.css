@@ -1,0 +1,13 @@
+/* ---------- hallazgos: panel, lista y truco en la ficha del cuaderno ---------- */
+.hd-p-rastro .hoja.hz { width: min(520px, 94vw); text-align: left; padding: 26px 34px 22px 70px; }
+.hd-p-rastro .hoja.hz header { display: flex; align-items: center; justify-content: flex-start; gap: 18px; margin-bottom: 12px; } .hd-p-rastro .hoja.hz header .hz-dibujo { width: 92px; height: 92px; flex: none; margin: 0; }
+.hd-p-rastro .hoja.hz header h2 { margin: 0 auto 0 0; text-wrap: balance; }
+.hd-p-rastro .hz .hz-texto { font: 18.5px/1.45 var(--lectura); text-wrap: pretty; }
+#hud .hz-piezas { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hz-piezas li { flex: 0 1 104px; } .hz-piezas button { width: 100%; height: 100%; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 5px 8px; background: var(--placa); border: 1px solid var(--linea, rgba(60, 45, 40, .25)); border-radius: var(--radio); font-weight: 600; font-size: 14px; line-height: 1.15; text-align: center; color: var(--tinta); cursor: pointer; }
+.hz-piezas button:hover, .hz-piezas button:focus-visible { border-color: var(--rojo); } .hz-piezas img { width: 76px; height: 76px; }
+.hz-piezas.muchas li { flex-basis: 92px; } .hz-piezas.muchas img { width: 54px; height: 54px; }
+.hd-p-rastro .hz .hz-nota { font: 500 14.5px/1.3 var(--ui, inherit); color: var(--tinta2); margin-top: 12px; }
+.hz .hd-dejar { margin-top: 14px; }
+.hd-hallazgos .hz-dibujo { width: 32px; height: 32px; }
+.cu-ficha .cu-truco { margin-top: 18px; padding: 10px 14px 11px; border-left: 4px solid var(--rojo); background: var(--placa); font: 18px/1.4 var(--lectura); text-wrap: pretty; } .cu-truco b { color: var(--rojo); } .cu-truco + .cu-truco { margin-top: 8px; }

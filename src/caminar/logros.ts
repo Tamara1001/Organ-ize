@@ -39,7 +39,7 @@ export const LOGROS: Logro[] = [
   { id: 'doble', nombre: 'Doble turno', texto: 'Terminá un turno con el doble de piezas.', gana: (x) => completo(x) && x.r.ajustes.cantidad >= 2 },
   { id: 'quinientas', nombre: 'Quinientas piezas', texto: 'Guardá bien quinientas piezas en total.', gana: (x) => x.c.piezas >= 500, va: (p) => [p.cuentas.piezas, 500] },
   { id: 'dosmil', nombre: 'Dos mil piezas', texto: 'Guardá bien dos mil piezas en total.', gana: (x) => x.c.piezas >= 2000, va: (p) => [p.cuentas.piezas, 2000] },
-  { id: 'perdidos', nombre: 'Objetos perdidos', texto: 'Encontrá quince cosas olvidadas.', gana: (x) => x.p.rastros.length >= 15, va: (p) => [p.rastros.length, 15] },
+  { id: 'perdidos', nombre: 'Objetos perdidos', texto: 'Encontrá doce cosas olvidadas.', gana: (x) => x.p.rastros.length >= 12, va: (p) => [p.rastros.length, 12] },
   { id: 'llavero', nombre: 'Llavero completo', texto: 'Terminá un turno en cada sala.', gana: (x) => x.c.salas.length >= SALAS.length, va: (p) => [p.cuentas.salas.length, SALAS.length] },
   { id: 'todo', nombre: 'El depósito es tuyo', texto: 'Terminá todos los turnos.', gana: (x) => x.c.tipos.length >= fijos(), va: (p) => [p.cuentas.tipos.length, fijos()] },
 

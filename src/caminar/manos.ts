@@ -30,43 +30,40 @@ export class Huecos<T> {
   }
 }
 
-/** Lo que hace la E: siempre con piezas. */
-export type Accion = 'agarrar' | 'sacar' | 'guardar' | 'cargar' | 'lleno';
-/** Lo que hacen el clic y la F: siempre con muebles o con el carrito. */
-export type Mueve = 'abrir' | 'cerrar' | 'empujar' | 'estacionar';
+/** Lo que hacen la E y el clic, que son lo mismo: depende solo de a dónde se mira. */
+export type Accion = 'agarrar' | 'sacar' | 'guardar' | 'cargar' | 'abrir' | 'cerrar' | 'empujar' | 'estacionar' | 'lleno';
 export interface Situacion {
-  mira: 'nada' | 'suelta' | 'lugar' | 'carrito';
+  /** `frente`: la parte de afuera de un cajón o la puerta de una heladera. `adentro`: su interior, si está abierto. */
+  mira: 'nada' | 'suelta' | 'frente' | 'adentro' | 'bandeja' | 'manija';
   /** Hay algo elegido en la mano. */
   mano: boolean;
-  /** Entra algo más en los brazos, o en el carrito si se lo está empujando. */
+  /** Entra algo más en la mano, o en el carrito si se lo está empujando. */
   cabe: boolean;
   /** Se está empujando el carrito. */
   empuja: boolean;
   /** El cajón, la heladera o la vitrina que se mira está abierto. */
   abierto?: boolean;
-  /** En lo que se mira hay algo que se puede sacar, justo ahí. */
-  hay?: boolean;
+  /** La pieza guardada que se está mirando: si es igual a la de la mano, u otra. */
+  pieza?: 'igual' | 'otra' | null;
   /** En lo que se mira queda lugar. */
   entra?: boolean;
-  /** Lo último que se hizo acá mismo: se sigue con eso, para no meter y sacar lo mismo. */
+  /** Lo último que se hizo acá mismo, recién: se sigue con eso, para no meter y sacar lo mismo. */
   venia?: 'sacar' | 'guardar' | null;
 }
-/**
- * Qué hace la E. Con la mano vacía saca y con algo en la mano guarda; si venís sacando, sigue sacando.
- * Nunca abre, cierra, empuja ni suelta: para eso están el clic, la F y la Q.
- */
+/** Una pieza se agarra, un hueco se llena, el frente se abre o se cierra y la manija del carrito se toma o se suelta. */
 export function queHace(s: Situacion): Accion | null {
-  if (s.mira === 'nada' || (s.mira === 'lugar' && !s.abierto)) return null;
-  if (s.mira === 'suelta') return s.cabe ? 'agarrar' : 'lleno';
-  if (s.hay && (s.venia === 'sacar' || (!s.mano && s.venia !== 'guardar'))) return s.cabe ? 'sacar' : 'lleno';
-  if (!s.mano || s.venia === 'sacar') return null;
-  return s.entra ? (s.mira === 'lugar' ? 'guardar' : 'cargar') : 'lleno';
-}
-/** Qué hacen la F y el clic, sin importar qué haya en la mano ni qué piezas haya adentro. */
-export function queMueve(s: Pick<Situacion, 'mira' | 'empuja' | 'abierto'>): Mueve | null {
-  if (s.mira === 'lugar') return s.abierto ? 'cerrar' : 'abrir';
-  if (s.empuja) return 'estacionar';
-  return s.mira === 'carrito' ? 'empujar' : null;
+  switch (s.mira) {
+    case 'nada': return null;
+    case 'suelta': return s.cabe ? 'agarrar' : 'lleno';
+    case 'frente': return s.abierto ? 'cerrar' : 'abrir';
+    case 'manija': return s.empuja ? 'estacionar' : 'empujar';
+  }
+  // con algo en la mano se guarda, salvo que se mire justo una pieza distinta o que se venga sacando
+  const guarda = s.mano && s.venia !== 'sacar' && (!s.pieza || s.venia === 'guardar' || !s.cabe || (s.pieza === 'igual' && s.mira === 'adentro'));
+  if (guarda && s.entra) return s.mira === 'adentro' ? 'guardar' : 'cargar';
+  if (guarda && (!s.pieza || s.venia === 'guardar' || !s.cabe)) return 'lleno';
+  if (!s.pieza || (!s.mano && s.venia === 'guardar')) return null;
+  return s.cabe ? 'sacar' : 'lleno';
 }
 
 /** Dónde va cada casillero del carrito, en metros desde su centro: dos bandejas, tres por fila, sin tocarse. */

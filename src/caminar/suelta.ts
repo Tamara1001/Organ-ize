@@ -5,12 +5,6 @@ import { Resorte } from '../escena/util';
 import { ESCALA, type Lugar } from './tipos';
 
 export type Donde = 'sala' | 'manos' | 'carrito' | 'lugar';
-const borde = new THREE.ShaderMaterial({
-  side: THREE.BackSide, uniforms: { uC: { value: new THREE.Color('#fff1c4') } },
-  // el borde mide lo mismo en pantalla a cualquier distancia
-  vertexShader: 'void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal); m.xyz+=n*clamp(-m.z*.0032,.002,.014); gl_Position=projectionMatrix*m; }',
-  fragmentShader: 'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC*1.1,1.); }',
-});
 /** El brillo de la campanita: se ve a través de todo, más fuerte en el borde. */
 const eco = new THREE.ShaderMaterial({
   transparent: true, depthTest: false, depthWrite: false, uniforms: { uA: { value: 0 }, uT: { value: 0 } },
@@ -29,7 +23,6 @@ const local = new THREE.Matrix4(), inv = new THREE.Matrix4(), rayo = new THREE.R
 export class Suelta {
   readonly nodo = new THREE.Group();
   readonly malla: THREE.Mesh;
-  private contorno: THREE.Mesh;
   readonly tam: THREE.Vector3;
   donde: Donde = 'sala';
   lugar: Lugar | null = null;
@@ -42,8 +35,7 @@ export class Suelta {
     const g = MODELOS.get(datos.id)!, o = datos.tipo === 'organo' ? 'organo' : 'hueso';
     this.malla = new THREE.Mesh(g, (comunes[o] ??= materialPieza(o === 'organo')));
     this.malla.castShadow = this.malla.receiveShadow = true;
-    this.contorno = new THREE.Mesh(g, borde); this.contorno.visible = false;
-    this.nodo.add(this.malla, this.contorno); this.nodo.scale.setScalar(ESCALA);
+    this.nodo.add(this.malla); this.nodo.scale.setScalar(ESCALA);
     this.tam = g.boundingBox!.getSize(new THREE.Vector3()).multiplyScalar(ESCALA);
   }
   get material(): 'hueso' | 'organo' { return this.datos.tipo; }
@@ -60,7 +52,6 @@ export class Suelta {
     if (!this.halo) { this.halo = new THREE.Mesh(this.malla.geometry, eco); this.halo.renderOrder = 18; this.nodo.add(this.halo); }
     this.halo.visible = true;
   }
-  resaltar(si: boolean) { this.contorno.visible = si; }
   /** Cambia de dueño sin moverse en el mundo y vuela a su nuevo sitio (en coordenadas de `padre`). */
   irA(padre: THREE.Object3D, p1: THREE.Vector3, q1: THREE.Quaternion, s1: number, dur: number, arco: number, fin?: () => void) {
     if (this.nodo.parent !== padre) {
@@ -92,7 +83,7 @@ export class Suelta {
     this.aplaste.paso(dt);
     if (Math.abs(this.aplaste.x) + Math.abs(this.aplaste.v) > 1e-3) {
       const y = Math.max(0.5, 1 + this.aplaste.x), l = 1 / Math.sqrt(y);
-      this.malla.scale.set(l, y, l); this.contorno.scale.copy(this.malla.scale); mueve = true;
+      this.malla.scale.set(l, y, l); mueve = true;
     }
     return mueve;
   }

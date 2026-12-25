@@ -3,7 +3,7 @@ import { PIEZA } from '../src/contenido/piezas';
 import { CANTIDADES, INICIAL, PRESETS, faltaPara, nivelDe, presetDe, sanear, type Ajustes } from '../src/caminar/ajustes';
 import { MEJORAS, SALAS, TURNOS, muebleDe, salaPara, turnoLibre } from '../src/caminar/contenido';
 import { LOGROS, SIN_CUENTAS, premiar } from '../src/caminar/logros';
-import { acepta, armar, cuantasPiezas, desdeHoras, errores, lugarDe, lugaresDe, notaTurno, puntosFinales, puntosPieza, rango, RANGOS } from '../src/caminar/reglas';
+import { acepta, armar, cuantasPiezas, desdeHoras, desglose, errores, lugarDe, lugaresDe, notaTurno, puntosFinales, puntosPieza, rango, RANGOS } from '../src/caminar/reglas';
 import { MEDIDAS, type PartidaDeposito, type Resultado } from '../src/caminar/tipos';
 
 const LADOS = ['no', 'algunos', 'todos'] as const;
@@ -22,6 +22,18 @@ describe('depósito: contenido', () => {
   it('las salas van en orden, con dos turnos cada una y sin rastros repetidos', () => {
     expect(TURNOS.map((t) => t.sala)).toEqual(SALAS.flatMap((s) => [s.id, s.id]));
     expect(new Set(TURNOS.flatMap((t) => t.rastros.map((r) => r.id))).size).toBe(TURNOS.flatMap((t) => t.rastros).length);
+  });
+  it('cada hallazgo enseña un truco sobre piezas de su turno', () => {
+    const todos = TURNOS.flatMap((t) => t.rastros);
+    expect(new Set(todos.map((r) => r.tipo)).size).toBe(todos.length);
+    for (const t of TURNOS) {
+      expect(t.rastros.length, t.id).toBeGreaterThan(0); expect(t.rastros.length, t.id).toBeLessThanOrEqual(2);
+      for (const r of t.rastros) {
+        expect(r.piezas.length, r.id).toBeGreaterThan(0); expect(new Set(r.piezas).size, r.id).toBe(r.piezas.length);
+        for (const id of r.piezas) { expect(PIEZA.has(id), `${r.id} ${id}`).toBe(true); expect(t.piezas[id], `${r.id} ${id} en ${t.id}`).toBeGreaterThan(0); }
+        expect(r.texto.length, r.id).toBeGreaterThan(60); expect(r.truco.length, r.id).toBeGreaterThan(20); expect(r.truco.length, r.id).toBeLessThanOrEqual(130); expect(r.truco, r.id).not.toContain('\n');
+      }
+    }
   });
   it('los rótulos no se repiten dentro de una sala, en ningún idioma', () => {
     for (const s of SALAS) for (const lados of LADOS) for (const rotulos of ['es', 'latin'] as const) { const L = lugaresDe(salaPara(s.id, { lados, rotulos })).map((l) => l.rotulo); expect(new Set(L).size, `${s.id} ${lados} ${rotulos}: ${L}`).toBe(L.length); }
@@ -99,6 +111,19 @@ describe('depósito: resultado', () => {
   const partida = (): PartidaDeposito => ({ turnos: {}, mejoras: {}, puntos: 0, total: 0, rastros: [], ajustes: INICIAL, libre: false, logros: {}, cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sabe: {}, carteles: 'principio', mapita: true });
   const res = (x: Partial<Resultado>): Resultado => ({ turno: TURNOS[0], ajustes: { ...INICIAL, ...PRESETS.medio.ajustes }, nivel: 2, meta: 'tranquilo', nota: 10, segundos: 300, guardadas: 80, total: 80, pistas: 0, rechazos: 0, rachaMax: 80, puntos: 0, antes: null, record: false, seAcabo: false, errores: [], ganados: 1, detalle: [], subio: null, rastros: [], abreSala: null, haySiguiente: true, logros: [], ...x });
   const jugar = (p: PartidaDeposito, x: Partial<Resultado>) => premiar({ r: res(x), p, bien: new Set(), usoCarro: true, sobra: 0 }, 1);
+  it('el desglose suma exactamente el total, renglón por renglón', () => {
+    let k = 11; const azar = (n: number) => (k = (k * 16807) % 2147483647) % n;
+    for (let i = 0; i < 400; i++) {
+      const piezas = azar(90); let de = 0; for (let j = 1, r = 0; j <= piezas; j++) { r = azar(9) ? r + 1 : 0; de += puntosPieza(r); }
+      const lugares = azar(20), err = azar(12), puntos = Math.max(0, de + lugares * 50 - err * 20), hallazgos = azar(3), nivel = azar(4) as 0 | 1 | 2 | 3;
+      const d = desglose({ piezas, dePiezas: de, rachaMax: 5, lugares, errores: err, puntos, pistas: azar(9), sobra: azar(200) / 3, nivel, hallazgos }), suma = d.renglones.filter((x) => !x.suma).reduce((a, x) => a + x.puntos, 0);
+      expect(suma).toBe(d.total); expect(d.total).toBeGreaterThanOrEqual(0); expect(d.renglones.every((x) => x.puntos !== 0 || x.suma)).toBe(true);
+    }
+    expect(desglose({ piezas: 0, dePiezas: 0, rachaMax: 0, lugares: 0, errores: 0, puntos: 0, pistas: 0, sobra: 0, nivel: 1, hallazgos: 0 })).toEqual({ renglones: [], turno: 0, total: 0 });
+  });
+  it('las partidas viejas toman dónde aparece el desorden según su dificultad', () => {
+    for (const k of ['aprender', 'facil', 'medio', 'dificil'] as const) { const { donde, ...viejo } = PRESETS[k].ajustes; expect(sanear(viejo)).toMatchObject({ donde }); expect(presetDe(sanear(viejo))).toBe(k); }
+  });
   it('los logros no cuentan en aprender ni en fácil, ni con poquitas piezas', () => {
     const p = partida(); for (const nivel of [0, 1] as const) expect(jugar(p, { nivel })).toEqual([]);
     expect(jugar(p, { ajustes: { ...INICIAL, cantidad: 0.25 } })).toEqual([]); expect(p.cuentas.piezas).toBe(0);

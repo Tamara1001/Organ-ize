@@ -95,6 +95,8 @@ export function crearCarrito(): THREE.Group {
     for (let i = 0; i < 5; i++) q.pon('esmalte', cil(0.0065, 0.0065, 0.022, 10), ROJO, 0, Math.cos(i * PI * 0.4) * 0.034, Math.sin(i * PI * 0.4) * 0.034, 0, 0, PI / 2);
     const w = q.armar(M); w.position.set(x, 0.07, z); ruedas.push(w);
   }
-  const g = l.armar(M, ['dibujo']); g.add(...ruedas); g.userData.ruedas = ruedas; g.name = 'carrito';
+  // la silueta de la manija, para marcarla cuando se la mira
+  const silueta = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.42, 4, 10).rotateZ(PI / 2), new THREE.MeshBasicMaterial({ visible: false })); silueta.position.set(0, 1.002, 0.458); silueta.raycast = () => {};
+  const g = l.armar(M, ['dibujo']); g.add(...ruedas, silueta); g.userData.manija = silueta; g.userData.ruedas = ruedas; g.name = 'carrito';
   return g;
 }

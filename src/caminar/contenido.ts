@@ -124,68 +124,62 @@ export function muebleDe(sala: string, id: string): MuebleBase | undefined {
 
 const cuantas = (n: number, ids: string) => Object.fromEntries(ids.split(' ').filter((i) => PIEZAS.some((p) => p.id === i)).map((i) => [i, n]));
 export const TURNOS: DefTurno[] = [
-  { id: 'd1', sala: 'huesos', titulo: 'Después del práctico', consigna: 'Pasaron cinco comisiones y dejaron todo sobre las mesas. Cada hueso tiene su cajón con nombre. En algunos ya hay huesos guardados: el resto está por ahí. Cerralos cuando estén completos.',
+  { id: 'd1', sala: 'huesos', titulo: 'Después del práctico', consigna: 'Pasaron cinco comisiones y no guardaron nada. Cada hueso tiene su cajón con nombre. En algunos ya hay huesos guardados: el resto está por ahí. Cerralos cuando estén completos.',
     reparto: 'mesas',
     piezas: { ...cuantas(9, 'costilla'), ...cuantas(10, 'rotula'), ...cuantas(7, 'tibia radio vertebra clavicula'), ...cuantas(6, 'humero_d femur_d femur_i esternon mandibula') },
     rastros: [
-      { id: 'r1', tipo: 'nota', titulo: 'Papelito doblado', texto: '¿Alguien entendió la diferencia entre radio y cúbito? Contestar acá.', postits: ['El radio gira.', 'El cúbito aguanta.'] },
-      { id: 'r2', tipo: 'anteojos', titulo: 'Anteojos', texto: 'Con razón confundió el húmero con el fémur.' }] },
+      { id: 'r1', tipo: 'cinta', titulo: 'Cinta métrica', piezas: ['femur_d', 'femur_i'], texto: 'Tiene una marca roja en 45 cm: es lo que mide el fémur de alguien de 1,80. El fémur es el hueso más largo del cuerpo y mide cerca de la cuarta parte de la altura.', truco: 'Es el hueso más largo: mide cerca de la cuarta parte de la altura.' },
+      { id: 'r2', tipo: 'martillo', titulo: 'Martillo de reflejos', piezas: ['rotula', 'tibia'], texto: 'Se golpea justo debajo de la rótula, sobre el ligamento que la une a la tibia. Ese ligamento sale de la punta de la rótula, así que la punta va siempre para abajo.', truco: 'La punta de la rótula va hacia abajo: de ahí sale el ligamento que llega a la tibia.' }] },
   { id: 'd2', sala: 'huesos', titulo: 'Semana de parciales', consigna: 'Hoy usaron todo. Ojo con los pares: el derecho y el izquierdo van en cajones distintos.',
     reparto: 'mixto',
     piezas: { ...cuantas(9, 'escafoides'), ...cuantas(6, 'rotula costilla vertebra atlas axis cervical prominente toracica coccix'), ...cuantas(4, 'costilla_1 costilla_12'), ...cuantas(7, 'clavicula calcaneo'), ...cuantas(6, 'tibia perone humero_d radio cubito mandibula'), ...cuantas(5, 'femur_d femur_i escapula_d escapula_i frontal esternon'), ...cuantas(4, 'coxal_d coxal_i sacro') },
     rastros: [
-      { id: 'r3', tipo: 'mochila', titulo: 'Mochila', texto: 'Adentro hay tres resaltadores secos, un cuarto de alfajor y un apunte que dice "ESTO NO ENTRA".', postits: ['Entraba.'] },
-      { id: 'r4', tipo: 'nota', titulo: 'Machete diminuto', texto: 'Letra de medio milímetro. Los ocho huesos del carpo, en orden. Lo copió tantas veces que seguro ya se los sabe.' },
-      { id: 'r5', tipo: 'mate', titulo: 'Mate frío', texto: 'Todavía tiene yerba. En el depósito no se toma mate. Todo el mundo toma mate en el depósito.' }] },
+      { id: 'r3', tipo: 'resina', titulo: 'Vértebra en resina', piezas: ['cervical', 'toracica', 'vertebra'], texto: 'Una cervical metida en un bloque transparente, para mirarla por todos lados. Tiene un agujero en cada apófisis transversa, y eso solo pasa en las cervicales. Si no hay agujeros, buscá las carillas para las costillas: con carillas es torácica, sin carillas es lumbar.', truco: 'Agujeros en las transversas, cervical. Carillas para costillas, torácica. Ninguna de las dos, lumbar.' },
+      { id: 'r4', tipo: 'ferula', titulo: 'Férula de antebrazo', piezas: ['radio', 'cubito'], texto: 'Sostiene la muñeca y deja el pulgar libre. El radio corre de ese lado, el del pulgar, y ahí se toma el pulso. El cúbito va del lado del meñique.', truco: 'El radio va del lado del pulgar, donde se toma el pulso. El cúbito, del lado del meñique.' }] },
   { id: 'e1', sala: 'extremos', titulo: 'Veintisiete huesos', consigna: 'Una comisión desarmó las manos articuladas para contarlas. Son veintisiete huesos cada una. Hay que guardar todo por fila.',
     reparto: 'mesas',
     piezas: { ...cuantas(6, 'escafoides semilunar piramidal pisiforme trapecio trapezoide hueso_grande ganchoso'), ...cuantas(5, 'metacarpiano_1 metacarpiano_2 metacarpiano_3 metacarpiano_4 metacarpiano_5'), ...cuantas(5, 'falange_proximal_mano falange_media_mano falange_distal_mano') },
     rastros: [
-      { id: 'r15', tipo: 'nota', titulo: 'Regla en una servilleta', texto: 'Fila de arriba, desde el pulgar: escafoides, semilunar, piramidal, pisiforme.\nFila de abajo: trapecio, trapezoide, grande, ganchoso.\n\n"El trapecio va con el pulgar". Subrayado tres veces.' },
-      { id: 'r16', tipo: 'taza', titulo: 'Taza sin manija', texto: 'Alguien la agarraba igual. Oposición del pulgar, le dicen.' }] },
+      { id: 'r15', tipo: 'guante', titulo: 'Guante dibujado', piezas: ['escafoides', 'semilunar', 'piramidal', 'pisiforme', 'trapecio', 'trapezoide', 'hueso_grande', 'ganchoso'], texto: 'Alguien marcó con fibra los ocho huesos de la muñeca. Son dos filas de cuatro y se cuentan desde el pulgar. La primera: escafoides, semilunar, piramidal y pisiforme. La que toca los dedos: trapecio, trapezoide, hueso grande y ganchoso.', truco: 'Desde el pulgar: escafoides, semilunar, piramidal, pisiforme. Fila de los dedos: trapecio, trapezoide, grande, ganchoso.' },
+      { id: 'r16', tipo: 'radiografia', titulo: 'Radiografía de mano', piezas: ['escafoides'], texto: 'Tiene un círculo rojo en el escafoides, el hueso del carpo que más se quiebra. Para ubicarlo en tu mano, estirá el pulgar hacia atrás: en la muñeca se hace un huequito, y en el fondo está el escafoides.', truco: 'Estirá el pulgar hacia atrás: está en el fondo del huequito que se hace en la muñeca.' }] },
   { id: 'e2', sala: 'extremos', titulo: 'Pisando huesitos', consigna: 'Se cayó la caja de los pies y se mezcló con la de las manos. Un metacarpiano y un metatarsiano no son lo mismo: mirales la base.',
     reparto: 'suelto',
     piezas: { ...cuantas(5, 'calcaneo astragalo navicular cuboides cuna_medial cuna_intermedia cuna_lateral'), ...cuantas(4, 'metatarsiano_1 metatarsiano_2 metatarsiano_3 metatarsiano_4 metatarsiano_5 falange_proximal_pie falange_distal_pie'), ...cuantas(3, 'metacarpiano_1 metacarpiano_2 metacarpiano_3 metacarpiano_4 metacarpiano_5 falange_proximal_mano falange_media_mano falange_distal_mano'), ...cuantas(3, 'semilunar piramidal trapecio hueso_grande ganchoso') },
     rastros: [
-      { id: 'r17', tipo: 'mochila', titulo: 'Mochila de básquet', texto: 'Hay una venda, dos zapatillas de distinto número y una nota de kinesiología: "reposo, por favor, en serio".' },
-      { id: 'r18', tipo: 'nota', titulo: 'Cartel de la caja', texto: 'PIES. No confundir con MANOS.', postits: ['¿Y cómo?', 'Los del pie son más largos y finitos.'] }] },
-  { id: 'd3', sala: 'frio', titulo: 'Corte de luz', consigna: 'Se cortó la luz y sacaron todo a las mesadas. Volvió recién. Guardá los órganos antes de que se note.',
+      { id: 'r17', tipo: 'plantilla', titulo: 'Plantilla con el tarso', piezas: ['navicular', 'cuna_medial', 'cuna_intermedia', 'cuna_lateral', 'cuboides'], texto: 'Una plantilla con los huesos calcados encima. Del lado de adentro del pie van el navicular y, adelante, los tres cuneiformes. Del lado de afuera va el cuboides, que llega hasta el cuarto y el quinto metatarsiano.', truco: 'Del lado de adentro, el navicular con los tres cuneiformes adelante. Del lado de afuera, el cuboides.' }] },
+  { id: 'd3', sala: 'frio', titulo: 'Corte de luz', consigna: 'Se cortó la luz y vaciaron las heladeras. Volvió recién. Guardá los órganos antes de que se note.',
     reparto: 'mesas',
     piezas: { ...cuantas(9, 'vejiga bazo'), ...cuantas(7, 'corazon rinon_d rinon_i'), ...cuantas(5, 'estomago encefalo traquea timo diafragma duodeno'), ...cuantas(5, 'pulmon_d pulmon_i higado') },
     rastros: [
-      { id: 'r6', tipo: 'taza', titulo: 'Taza', texto: 'Dice "La mejor ayudante". No tiene nombre. Las cuatro ayudantes aseguran que es suya.' },
-      { id: 'r7', tipo: 'nota', titulo: 'Cartel despegado', texto: 'NO GUARDAR LA VIANDA EN ESTA HELADERA.', postits: ['¿Y en la de al lado?', 'Tampoco.'] }] },
-  { id: 'd4', sala: 'frio', titulo: 'Comisión de los viernes', consigna: 'No quedó nada en su lugar, ni en las mesadas. Si dudás entre dos parecidos, miralos de cerca con el clic derecho.',
+      { id: 'r6', tipo: 'estetoscopio', titulo: 'Estetoscopio', piezas: ['corazon'], texto: 'Para escuchar la punta del corazón se apoya del lado izquierdo, en el quinto espacio entre las costillas. La punta va hacia abajo y a la izquierda. Los grandes vasos salen por arriba.', truco: 'La punta va hacia abajo y a la izquierda. Los grandes vasos salen por arriba.' },
+      { id: 'r7', tipo: 'lamina', titulo: 'Lámina de los pulmones', piezas: ['pulmon_d', 'pulmon_i'], texto: 'El pulmón derecho tiene tres lóbulos y el izquierdo tiene dos, porque de ese lado el corazón le ocupa lugar. Contá las cisuras: dos en el derecho, una en el izquierdo.', truco: 'Tres lóbulos, derecho. Dos lóbulos, izquierdo: de ese lado está el corazón.' }] },
+  { id: 'd4', sala: 'frio', titulo: 'Comisión de los viernes', consigna: 'No quedó nada en su lugar. Si dudás entre dos parecidos, miralos de cerca con el clic derecho.',
     reparto: 'suelto',
     piezas: { ...cuantas(7, 'suprarrenal vesicula'), ...cuantas(5, 'esofago pancreas bazo rinon_d rinon_i vejiga ureter apendice timo prostata testiculo vesicula_seminal conducto_deferente utero ovario trompa'), ...cuantas(4, 'corazon traquea estomago duodeno'), ...cuantas(3, 'encefalo diafragma pulmon_d pulmon_i higado intestino_delgado intestino_grueso') },
     rastros: [
-      { id: 'r8', tipo: 'campera', titulo: 'Campera', texto: 'Hace frío acá adentro y se la olvidó igual. En el bolsillo hay un boleto y una lista: pan, leche, aprobar.' },
-      { id: 'r9', tipo: 'llaves', titulo: 'Llaves', texto: 'El llavero es un riñoncito de plástico. Tiene escrito "el otro lo tiene Juli".' },
-      { id: 'r10', tipo: 'nota', titulo: 'Hoja de práctico', texto: 'Pregunta 4: ¿qué función cumple la vesícula?\nRespuesta: "acompañar".', postits: ['Medio punto por el cariño.'] }] },
+      { id: 'r8', tipo: 'probeta', titulo: 'Probeta con dos marcas', piezas: ['vesicula', 'vejiga'], texto: 'La marca de 50 ml dice «vesícula» y la de 500 dice «vejiga». Las dos son bolsas, pero la vejiga guarda unas diez veces más. A la vejiga le llegan dos tubos, los uréteres. La vesícula tiene forma de pera y sigue en un solo conducto.', truco: 'Forma de pera y un solo conducto, vesícula. Grande y con dos uréteres, vejiga.' },
+      { id: 'r9', tipo: 'porotos', titulo: 'Porotos en una placa', piezas: ['rinon_d', 'rinon_i'], texto: 'El riñón tiene esa misma forma. Por el hueco del poroto entran y salen los vasos, y ese lado mira a la columna. El riñón derecho queda un poco más abajo, por el hígado.', truco: 'Forma de poroto, con el hueco hacia la columna. El derecho queda un poco más abajo, por el hígado.' }] },
   { id: 'c1', sala: 'craneo', titulo: 'Rompecabezas', consigna: 'El cráneo desarmable volvió de una muestra hecho pedazos. Los del neurocráneo van a la izquierda y los de la cara, al fondo.',
     reparto: 'mesas',
     piezas: { ...cuantas(5, 'frontal parietal temporal occipital esfenoides etmoides'), ...cuantas(5, 'maxilar mandibula cigomatico nasal hioides'), ...cuantas(4, 'lagrimal palatino cornete vomer'), ...cuantas(5, 'incisivo canino premolar molar') },
     rastros: [
-      { id: 'r19', tipo: 'nota', titulo: 'Instrucciones del cráneo', texto: 'Paso 1: ubicar el esfenoides.\nPaso 2: todo toca al esfenoides.\nPaso 3: volver al paso 1.' },
-      { id: 'r20', tipo: 'anteojos', titulo: 'Anteojos de lectura', texto: 'Se apoyan en los nasales y se enganchan en los temporales. Bueno, casi: se enganchan en la oreja.' }] },
+      { id: 'r19', tipo: 'dentadura', titulo: 'Molde de yeso', piezas: ['incisivo', 'canino', 'premolar', 'molar'], texto: 'Es la arcada de arriba. En cada mitad, desde el medio, hay dos incisivos, un canino, dos premolares y tres molares. Se distinguen por las puntas: el incisivo tiene filo, el canino una punta, el premolar dos y el molar cuatro o más.', truco: 'Mirá las puntas: filo recto, incisivo. Una, canino. Dos, premolar. Cuatro o más, molar.' },
+      { id: 'r20', tipo: 'tarjetas', titulo: 'Tarjetas de estudio', piezas: ['esfenoides'], texto: 'La de arriba tiene dibujada una mariposa y atrás dice «esfenoides». El cuerpo va en el medio, las alas a los costados y las dos patas hacia abajo.', truco: 'Parece una mariposa: cuerpo en el medio, alas a los costados y dos patas hacia abajo.' }] },
   { id: 'c2', sala: 'craneo', titulo: 'Del cuello para arriba', consigna: 'Hoy hubo práctico de cabeza y cuello completo. Hay huesitos de papel, glándulas y ojos que te miran.',
     reparto: 'suelto',
     piezas: { ...cuantas(5, 'cerebelo tronco_encefalico hipofisis ojo lengua laringe submandibular sublingual glandula_lagrimal tiroides parotida amigdala'), ...cuantas(3, 'encefalo medula_espinal parietal temporal occipital esfenoides etmoides frontal'), ...cuantas(3, 'maxilar cigomatico palatino cornete vomer hioides lagrimal nasal martillo yunque estribo'), ...cuantas(4, 'canino premolar molar incisivo') },
     rastros: [
-      { id: 'r21', tipo: 'auriculares', titulo: 'Auriculares chiquitos', texto: 'Dejados justo al lado de los temporales. Adentro del temporal está el oído: capaz fue a propósito.' },
-      { id: 'r22', tipo: 'mate', titulo: 'Termo con stickers', texto: 'Uno dice "glándulas salivales: trabajando desde la primera cebada".' }] },
+      { id: 'r21', tipo: 'otoscopio', titulo: 'Otoscopio', piezas: ['martillo', 'yunque', 'estribo'], texto: 'Sirve para mirar el tímpano. Detrás están los tres huesitos del oído, siempre en el mismo orden: el martillo pegado al tímpano, el yunque en el medio y el estribo contra la ventana oval.', truco: 'Del tímpano hacia adentro: martillo, yunque y estribo.' }] },
   { id: 'd5', sala: 'aula', titulo: 'Repaso general', consigna: 'Acá los rótulos no dicen el nombre: dicen de qué tipo es. Pensá qué tienen en común.',
     reparto: 'mixto',
     piezas: { ...cuantas(10, 'rotula escafoides'), ...cuantas(8, 'vertebra corazon suprarrenal'), ...cuantas(6, 'bazo vejiga'), ...cuantas(4, 'humero_d femur_d clavicula calcaneo rinon_d rinon_i encefalo frontal mandibula vesicula timo parietal astragalo metacarpiano_1'), ...cuantas(3, 'radio tibia escapula_d escapula_i coxal_d coxal_i esternon pulmon_d pulmon_i estomago higado') },
     rastros: [
-      { id: 'r11', tipo: 'paraguas', titulo: 'Paraguas', texto: 'Hoy no llovió. Es de marzo.' },
-      { id: 'r12', tipo: 'libro', titulo: 'Tomo 2', texto: 'De la biblioteca. Vence hace once años. En la última página hay dos notas pegadas.', postits: ['Aprobé, gracias.', 'Yo también.'] }] },
+      { id: 'r11', tipo: 'goniometro', titulo: 'Goniómetro', piezas: ['coxal_d', 'coxal_i'], texto: 'Mide cuánto se mueve una articulación. En la cadera se apoya por fuera, a la altura donde el fémur entra en el coxal. Esa copa, el acetábulo, mira siempre hacia afuera, y por eso sirve para saber de qué lado es el hueso.', truco: 'Con la cresta arriba y el pubis adelante, el acetábulo mira hacia el lado del hueso.' }] },
   { id: 'd6', sala: 'aula', titulo: 'La noche antes del final', consigna: 'Mañana hay mesa y todo el mundo pasó a repasar. Manos, cráneos, órganos: está todo mezclado. Es el último turno.',
     reparto: 'suelto',
     piezas: { ...cuantas(7, 'rotula escafoides'), ...cuantas(6, 'vertebra atlas costilla corazon bazo suprarrenal'), ...cuantas(6, 'calcaneo vejiga vesicula'), ...cuantas(4, 'clavicula rinon_d rinon_i encefalo frontal mandibula sacro esternon traquea'), ...cuantas(3, 'humero_d radio cubito femur_d femur_i tibia perone escapula_d escapula_i coxal_d coxal_i pulmon_d pulmon_i estomago higado'), ...cuantas(3, 'temporal occipital vomer axis semilunar cuboides metatarsiano_5 falange_distal_mano costilla_1 cerebelo laringe hipofisis prostata utero') },
     rastros: [
-      { id: 'r13', tipo: 'auriculares', titulo: 'Auriculares', texto: 'Todavía suena algo. Es una clase grabada, a velocidad doble.' },
-      { id: 'r14', tipo: 'nota', titulo: 'Nota para vos', texto: 'Siempre está todo en su lugar y nunca supimos quién lo hacía. Mañana rendimos. Gracias.\n\nComisión 7' }] },
+      { id: 'r13', tipo: 'collarin', titulo: 'Collarín', piezas: ['atlas', 'axis'], texto: 'Frena los dos gestos de la cabeza. El de decir que sí pasa sobre todo entre el cráneo y el atlas. El de decir que no, entre el atlas y el axis, que gira sobre su diente.', truco: 'Con el atlas decís que sí. Con el axis, que tiene el diente, decís que no.' }] },
 ];
 
 export const MEJORAS: DefMejora[] = [

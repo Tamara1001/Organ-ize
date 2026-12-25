@@ -14,6 +14,8 @@ export interface Ajustes {
   pistas: 'libres' | 'cuestan' | 'no';
   /** Una flecha marca a dónde va la pieza que tenés en la mano. */
   guia: boolean;
+  /** Dónde aparece el desorden: solo sobre las mesas, o por todo el nivel (piso, rincones y mesas). */
+  donde: 'mesas' | 'todo';
   meta: Meta;
   /** Piezas sueltas, respecto de las que trae el turno. */
   cantidad: number;
@@ -25,13 +27,13 @@ export const CANTIDADES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export const PRESETS: Record<Preset, { nombre: string; para: string; ajustes: Omit<Ajustes, 'meta' | 'cantidad'> }> = {
   aprender: { nombre: 'Aprender', para: 'Para empezar de cero. Ves todos los nombres y una flecha te marca el lugar. Sin nota.',
-    ajustes: { nombreMano: true, nombreMirada: true, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'libres', guia: true } },
-  facil: { nombre: 'Fácil', para: 'Ves el nombre de cada pieza, pero el lugar lo buscás vos.',
-    ajustes: { nombreMano: true, nombreMirada: true, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'cuestan', guia: false } },
-  medio: { nombre: 'Medio', para: 'El nombre aparece recién cuando la agarrás: hay que reconocerlas de lejos. Desde acá cuentan los logros.',
-    ajustes: { nombreMano: true, nombreMirada: false, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'cuestan', guia: false } },
+    ajustes: { nombreMano: true, nombreMirada: true, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'libres', guia: true, donde: 'mesas' } },
+  facil: { nombre: 'Fácil', para: 'Ves el nombre de cada pieza, pero el lugar lo buscás vos. Está todo sobre las mesas.',
+    ajustes: { nombreMano: true, nombreMirada: true, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'cuestan', guia: false, donde: 'mesas' } },
+  medio: { nombre: 'Medio', para: 'El nombre aparece recién cuando la agarrás, y hay piezas por todos lados: también en el piso. Desde acá cuentan los logros.',
+    ajustes: { nombreMano: true, nombreMirada: false, rotulos: 'es', lados: 'algunos', revisa: 'cerrar', pistas: 'cuestan', guia: false, donde: 'todo' } },
   dificil: { nombre: 'Difícil', para: 'Para estudiantes de medicina de verdad. Sin nombres, rótulos en latín, todos los pares separados y se corrige al final.',
-    ajustes: { nombreMano: false, nombreMirada: false, rotulos: 'latin', lados: 'todos', revisa: 'final', pistas: 'cuestan', guia: false } },
+    ajustes: { nombreMano: false, nombreMirada: false, rotulos: 'latin', lados: 'todos', revisa: 'final', pistas: 'cuestan', guia: false, donde: 'todo' } },
 };
 export const INICIAL: Ajustes = { ...PRESETS.facil.ajustes, meta: 'tranquilo', cantidad: 1 };
 
@@ -43,7 +45,7 @@ export function presetDe(a: Ajustes): Preset | null {
 export function nivelDe(a: Ajustes): Nivel {
   if (a.guia || a.pistas === 'libres') return 0;
   if (a.nombreMirada || a.lados === 'no') return 1;
-  return !a.nombreMano && a.rotulos === 'latin' && a.lados === 'todos' && a.revisa === 'final' ? 3 : 2;
+  return !a.nombreMano && a.rotulos === 'latin' && a.lados === 'todos' && a.revisa === 'final' && a.donde === 'todo' ? 3 : 2;
 }
 /** Lo que le falta para que cuente como difícil, en palabras. */
 export function faltaPara(a: Ajustes, n: 2 | 3): string[] {
@@ -57,12 +59,16 @@ export function faltaPara(a: Ajustes, n: 2 | 3): string[] {
     if (a.rotulos !== 'latin') f.push('rótulos en latín');
     if (a.lados === 'algunos') f.push('separar todos los pares');
     if (a.revisa !== 'final') f.push('corregir al final');
+    if (a.donde !== 'todo') f.push('piezas por todo el nivel');
   }
   return f;
 }
 /** Acepta lo guardado de versiones viejas y completa lo que falte. */
 export function sanear(a: Partial<Ajustes> | undefined): Ajustes {
-  const r = { ...INICIAL, ...a }; if (!CANTIDADES.includes(r.cantidad)) r.cantidad = 1; return r;
+  const r = { ...INICIAL, ...a };
+  // las partidas viejas no elegían dónde aparece el desorden: toman lo de su dificultad
+  if (!a?.donde) r.donde = (Object.values(PRESETS).find((p) => Object.entries(p.ajustes).every(([c, v]) => c === 'donde' || r[c as keyof Ajustes] === v)) ?? PRESETS.facil).ajustes.donde;
+  if (!CANTIDADES.includes(r.cantidad)) r.cantidad = 1; return r;
 }
 
 // ---------- puntaje y reloj ----------

@@ -12,6 +12,8 @@ export type CosaHub = 'pizarron' | 'radio' | 'logros' | 'campana';
 export interface Hub {
   grupo: THREE.Group;
   caja: Caja;
+  /** Lo que se marca cuando se mira cada cosa. */
+  partes: Record<CosaHub, THREE.Object3D>;
   apuntar(ray: THREE.Raycaster): { que: CosaHub; d: number } | null;
   /** Levanta un poquito lo que se mira. */
   resaltar(que: CosaHub | null): void;
@@ -93,7 +95,7 @@ export function armarHub(def: DefSala): Hub {
   const alza: Record<CosaHub, number> = { pizarron: 0, radio: 0, logros: 0, campana: 0 }; let toque = 9, mirada: CosaHub | null = null, antes = '';
   const c = Math.abs(Math.cos(def.pizarron.giro)), s = Math.abs(Math.sin(def.pizarron.giro)), w = (1.32 * c + 0.5 * s) / 2, d = (1.32 * s + 0.5 * c) / 2, q = def.pizarron, ENTRADA = new THREE.Vector3();
   return {
-    grupo, caja: { x0: q.x - w, x1: q.x + w, z0: q.z - d, z1: q.z + d, alto: 1.85 },
+    grupo, partes, caja: { x0: q.x - w, x1: q.x + w, z0: q.z - d, z1: q.z + d, alto: 1.85 },
     apuntar(ray) {
       if (ray.ray.origin.distanceTo(ENTRADA.set(mesa.x, mesa.alto, mesa.z)) > 6) return null;
       const t = ray.intersectObjects(Object.values(blancos), false)[0]; if (!t) return null;

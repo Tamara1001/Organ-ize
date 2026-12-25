@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { NIVELES, type Nivel, type Premio } from './contenido/niveles';
-import { PIEZA, type DatosPieza } from './contenido/piezas';
-import { armarCajones, armarMueble, FRENTE, PROF, type Cajon } from './escena/cajonera';
+import { PIEZA, conLado, type DatosPieza } from './contenido/piezas';
+import { Armario, type Modo } from './escena/armario';
+import { armarCajones, armarMueble, PROF, type Cajon } from './escena/cajonera';
 import { Deposito } from './escena/deposito';
-import { ObjetosMenu } from './escena/objetos';
+import { LATIDOS, MORDIDAS, ObjetosMenu, REBOTES, type Objeto } from './escena/objetos';
+import { castaneteo, hojas, huesazo, latido } from './escena/sonidos';
+import { VisorManiqui } from './escena/visor';
 import { Efectos } from './escena/efectos';
 import { MODELOS, materialPieza } from './escena/modelos';
 import { MESA, Pieza, separar } from './escena/pieza';
+import { ajustarLuces, escala, rebajada, seCuidaSola, type OpcionesImagen } from './escena/imagen';
 import { Post } from './escena/post';
 import { azar, clamp, mezcla } from './escena/util';
 import { guardar, leer } from './guardado';
@@ -19,30 +23,31 @@ import type { ModoDeposito } from './caminar/modo';
 
 type Vista = 'menu' | 'mesa' | 'fin';
 const VISTAS: Record<Vista, [THREE.Vector3, THREE.Vector3]> = {
-  menu: [new THREE.Vector3(0, 6.2, 10.7), new THREE.Vector3(0, 0.95, -3.5)],
+  menu: [new THREE.Vector3(0, 6.7, 13.1), new THREE.Vector3(0, 4.22, -1.3)],
   mesa: [new THREE.Vector3(0, 9.1, 10.9), new THREE.Vector3(0, 0, 0.35)],
   fin: [new THREE.Vector3(2.5, 8.2, 13.2), new THREE.Vector3(2.5, 0.5, -1.1)],
 };
 const ALTURA_MANO = 1.1;
-/** Lo que asoma en cada cajón del menú. */
-const MUESTRA = [['femur_d', 'costilla', 'vertebra', 'mandibula', 'escapula_d', 'radio'], ['corazon', 'encefalo', 'rinon_d'], ['higado', 'estomago', 'sacro', 'pulmon_d']];
 const minuscula = (s: string) => s[0].toLowerCase() + s.slice(1);
 const AL_FALLAR = ['Mmm, no.', 'Casi.', 'Este se coló.', 'Acá no vive.'];
 
 export class Juego {
   private r: THREE.WebGLRenderer;
   private escena = new THREE.Scene();
-  private cam = new THREE.PerspectiveCamera(38, 1, 0.5, 60);
+  private cam = new THREE.PerspectiveCamera(38, 1, 1, 60);
   private post: Post;
   private fx = new Efectos();
   private dep: Deposito;
+  /** El mueble del menú, las cosas que tiene arriba y el maniquí, que se puede traer adelante. */
+  private armario: Armario;
   private cosas: ObjetosMenu;
+  private visor: VisorManiqui;
   private son = new Sonido();
   private partida = leer();
   private ui: UI;
 
   private nivel: Nivel = NIVELES[0];
-  private estado: 'menu' | 'jugando' | 'fin' | 'quiz' = 'menu';
+  private estado: 'menu' | 'jugando' | 'fin' | 'quiz' | 'maniqui' = 'menu';
   private piezas: Pieza[] = [];
   private cajones: Cajon[] = [];
   private mueble?: THREE.Group;
@@ -84,13 +89,15 @@ export class Juego {
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.98;
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.dep = new Deposito(this.r, this.escena);
-    this.cosas = new ObjetosMenu(this.dep.maderas);
-    this.escena.add(this.fx.grupo, this.cam, this.cosas.grupo); this.cam.add(this.telon);
+    this.armario = new Armario(this.dep.maderas); this.cosas = new ObjetosMenu(this.dep.maderas); this.armario.grupo.add(this.cosas.grupo);
+    this.visor = new VisorManiqui(this.cosas.lugarManiqui, this.escena);
+    this.escena.add(this.fx.grupo, this.cam, this.armario.grupo); this.cam.add(this.telon);
     this.telon.position.z = -7.5; this.telon.visible = false;
     this.post = new Post(this.r, this.escena, this.cam);
     iniciarVista(this.partida, () => guardar(this.partida));
     this.ui = new UI({
-      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (i, abrir, callado) => this.cajonMenu(i, abrir, callado), objeto: (id) => this.cosas.resaltar(id), jugar: (n) => this.jugar(n), guardia: (o) => this.jugar(guardia(Math.random, o)), menu: () => this.menu(), pista: () => this.pista(),
+      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (id, abrir, callado) => this.cajonMenu(id, abrir, callado), objeto: (id) => this.cosas.resaltar(id), tocar: (id) => this.tocarCosa(id),
+      maniqui: (q) => { if (q === 'salir') this.dejarManiqui(); else if (q === 'leer') this.leerPieza(); else this.pasarPieza(q === 'sigue' ? 1 : -1); }, jugar: (n) => this.jugar(n), guardia: (o) => this.jugar(guardia(Math.random, o)), menu: () => this.menu(), pista: () => this.pista(),
       reiniciar: () => this.jugar(this.nivel),
       siguiente: () => this.siguiente(), opciones: () => this.aplicarOpciones(), foto: (id) => this.miniatura(id),
       sonar: (q) => { this.son.iniciar(); this.son[q](); }, borrar: () => { localStorage.removeItem('organ-ize-1'); location.reload(); },
@@ -103,6 +110,8 @@ export class Juego {
   }
   async preparar() {
     this.tamano();
+    // el maniquí se espera un poco, para que el menú aparezca completo; si tarda, llega después
+    const llega = this.visor.cargar().catch((e) => console.error(e)); await Promise.race([llega, new Promise((ok) => setTimeout(ok, 3500))]);
     await this.post.compilar();
     this.antes = performance.now();
     this.lentos = -4;
@@ -130,13 +139,16 @@ export class Juego {
   }
   private aplicarOpciones() {
     this.son.volumenEfectos = this.partida.efectos; this.son.volumenMusica = this.partida.musica;
-    if (this.post.alta !== this.partida.alta) { this.post.alta = this.partida.alta; this.dep.sombras(this.partida.alta); this.tamano(); }
+    const k = JSON.stringify(this.partida.imagen); if (k !== this.pedida) { this.pedida = k; this.prueba = undefined; this.autoCalidad = true; void this.imagen(this.partida.imagen).then(this.tamano); }
     guardar(this.partida);
   }
+  private pedida = '';
+  /** Las lámparas con sombra son del depósito: acá alcanza con la luz de la ventana. */
+  private imagen(o: OpcionesImagen) { ajustarLuces(this.escena, { ...o, lamparas: 0 }, this.r); return this.post.configurar(o); }
   private tamano = () => {
     if (this.dormido) return;
     const w = innerWidth, h = innerHeight, a = w / h;
-    this.pr = Math.min(devicePixelRatio, this.partida.alta ? 2 : 1, Math.max(1, 2560 / w));
+    const o = this.partida.imagen; this.pr = o.resolucion > 2 ? escala(o, 2) : Math.min(escala(o, 2), Math.max(1, 2560 / w));
     this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.post.tam(w, h, this.pr);
     this.cam.aspect = a;
     this.cam.fov = (2 * Math.atan(Math.max(Math.tan((17.4 * Math.PI) / 180), Math.tan((29 * Math.PI) / 180) / a)) * 180) / Math.PI;
@@ -163,7 +175,7 @@ export class Juego {
   private jugar(n: Nivel) {
     this.son.iniciar(); this.son.musica(true);
     const desdeMenu = this.estado === 'menu';
-    this.armar(n);
+    this.armar(n); this.bajarArmario();
     this.estado = 'jugando'; this.vista = 'mesa';
     this.ui.cerrar(); this.ui.juego(true); this.ui.esconderConsigna();
     const t0 = desdeMenu ? 0.55 : 0.2;
@@ -195,16 +207,47 @@ export class Juego {
     this.cajones = armarCajones(defs, esperadas, this.dep.maderas); this.mueble = armarMueble(this.cajones, this.dep.maderas);
     this.escena.add(this.mueble, ...this.cajones.map((c) => c.grupo));
   }
+  /** El mueble sube desde la mesa y tapa la cajonera, que recién entonces se desarma. */
   private armarMenu() {
-    this.limpiar();
-    this.poner(MUESTRA.map(() => ({ rotulo: '', pide: {} })), MUESTRA.map(() => 1));
-    MUESTRA.forEach((ids, i) => { for (const id of ids) { const p = new Pieza(PIEZA.get(id)!), c = this.cajones[i]; p.estado = 'cajon'; p.cajon = i; p.giro.fijar(0); c.piezas.push(p); this.piezas.push(p); this.escena.add(p.raiz); } });
-    for (const c of this.cajones) { c.acomodar(); for (const p of c.piezas) { p.p.copy(p.meta); p.escala.fijar(Math.min(p.escala.obj, 0.52 / p.tam.y)); } }
+    const bajo = this.armario.arriba < 0.5, m = this.mueble; this.mueble = undefined; this.limpiar();
+    if (m && bajo) { this.mueble = m; this.luego(0.55, () => { if (this.estado === 'menu') this.limpiar(); }); this.son.cajonDesliza(false); } else m?.removeFromParent();
+    this.armario.levantar(true);
   }
-  private cajonMenu(i: number, abrir: boolean, callado = false) {
-    if (this.estado !== 'menu') return;
-    this.cajones.forEach((c, k) => { const o = k === i ? (abrir ? 1 : 0.6) : 0; if (o > c.apertura.obj) { if (!callado) this.son.cajonDesliza(true); for (const p of c.piezas) p.v.y = 1.6; } c.apertura.obj = o; });
+  /** Se hunde y deja a la vista la cajonera, que está en el mismo lugar. */
+  private bajarArmario() { if (this.armario.arriba > 0.5) this.fx.sacudir(0.12); this.armario.marcar(null); this.cosas.resaltar(null); this.armario.levantar(false); }
+  private cajonMenu(id: Modo | null, abrir: boolean, callado = false) {
+    if (this.estado === 'menu' && this.armario.marcar(id, abrir) && !callado) this.son.cajonDesliza(true);
   }
+  private tocarCosa(id: Objeto) {
+    this.son.iniciar(); if (id === 'cuaderno') return;
+    if (id === 'maniqui') { this.verManiqui(); return; }
+    this.cosas.tocar(id);
+    if (id === 'calavera') castaneteo(this.son, MORDIDAS); else if (id === 'corazon') latido(this.son, LATIDOS); else if (id === 'hueso') huesazo(this.son, REBOTES); else hojas(this.son);
+  }
+
+  // ---------- el maniquí de cerca ----------
+  /** La pieza elegida con las flechas, y la que está debajo del mouse. */
+  private fija: string | null = null;
+  private sobre: string | null = null;
+  private tira?: { x: number; y: number; movio: boolean };
+  /** Dónde estaba el mouse al pasar de pieza: hasta que se mueva, lo que le quede debajo no cuenta. */
+  private clavado?: { x: number; y: number };
+  private verManiqui() {
+    if (!this.visor.listo || this.estado !== 'menu') return;
+    this.estado = 'maniqui'; this.fija = this.sobre = null; this.armario.marcar(null); this.cosas.resaltar(null); this.visor.entrar(); this.son.girar(); this.ui.maniqui(null, this.visor.piezas.length);
+  }
+  private dejarManiqui() {
+    if (this.estado !== 'maniqui') return;
+    this.estado = 'menu'; this.tira = undefined; this.visor.salir(); this.son.girar(); this.ui.inicio();
+  }
+  /** Con el lado solo si en el maniquí están las dos por separado: los húmeros, por ejemplo, son una misma pieza. */
+  private nombreEnManiqui(id: string) { const d = PIEZA.get(id)!, par = id.replace(/_[di]$/, ''); return this.visor.piezas.filter((p) => p.id.replace(/_[di]$/, '') === par).length > 1 ? conLado(d) : d.nombre; }
+  private fichaManiqui() { const id = this.sobre ?? this.fija; this.visor.resaltar(id); this.ui.maniqui(id ? { nombre: this.nombreEnManiqui(id), latin: PIEZA.get(id)!.latin } : null, this.visor.piezas.length); }
+  private pasarPieza(d: number) {
+    const l = this.visor.piezas, i = l.findIndex((p) => p.id === (this.fija ?? this.sobre)); this.sobre = null; this.clavado = this.px;
+    this.fija = l[i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length].id; this.visor.enfocar(this.fija); this.son.agarrar(PIEZA.get(this.fija)!.tipo); this.fichaManiqui();
+  }
+  private leerPieza(id = this.sobre ?? this.fija) { if (id) { this.fija = id; this.son.papel(); this.ui.cuaderno(id); } }
 
   // ---------- quiz ----------
   private quiz?: PantallaQuiz;
@@ -215,7 +258,7 @@ export class Juego {
   private quieta = 0;
   private abrirQuiz() {
     this.son.iniciar(); this.son.musica(true);
-    this.armar(NIVELES[2]); this.estado = 'quiz'; this.vista = 'mesa';
+    this.armar(NIVELES[2]); this.bajarArmario(); this.estado = 'quiz'; this.vista = 'mesa';
     this.quiz ??= new PantallaQuiz(this.ui.marcoQuiz, {
       mostrar: (id) => this.mostrarQuiz(id), quitar: () => this.sacarQuiz(), correr: (px) => { this.corrida = px; },
       efecto: (q, racha) => this.efectoQuiz(q, racha), sonar: (q) => this.son[q](), foto: (id) => this.miniatura(id), guardar: () => guardar(this.partida), salir: () => this.menu(),
@@ -419,6 +462,7 @@ export class Juego {
       this.son.iniciar(); this.apuntar(e);
       try { l.setPointerCapture(e.pointerId); } catch { /* puntero sintético */ }
       if (this.estado === 'quiz') { this.girando = !!this.examinada; this.quieta = -1; return; }
+      if (this.estado === 'maniqui') { this.tira = { x: e.clientX, y: e.clientY, movio: false }; return; }
       if (this.examinada) {
         const q = this.ray.ray.distanceToPoint(this.examinada.p);
         if (e.button === 0 && q < 1.25) this.girando = true; else this.dejarExamen();
@@ -432,11 +476,12 @@ export class Juego {
         if (p) { this.agarrar(p); this.bajada = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
         if (f) { this.cerrar(f); return; }
       }
-      if (this.estado === 'menu' && this.ui.menuALaVista) { const q = this.cosas.apuntar(this.ray); if (q) { this.ui.tocarCosa(q); return; } const f = this.buscarFrente(); if (f) { this.ui.entrar(f.i); return; } }
+      if (this.estado === 'menu' && this.ui.menuALaVista) { const f = this.armario.apuntar(this.ray), q = f ? undefined : this.cosas.apuntar(this.ray); if (q) { this.ui.tocarCosa(q); return; } if (f) { this.ui.entrar(f); return; } }
       const a = this.buscarAdorno(); if (a) this.tocar(a);
     });
     l.addEventListener('pointermove', (e) => {
       if (this.dormido) return;
+      const t = this.tira; if (t) { if (!t.movio && Math.hypot(e.clientX - t.x, e.clientY - t.y) > 5) t.movio = true; if (t.movio) this.visor.arrastrar(e.clientX - this.px.x, e.clientY - this.px.y, innerHeight); }
       if (this.examinada && this.girando) {
         const d = this.cam.getWorldDirection(new THREE.Vector3()), der = new THREE.Vector3().crossVectors(d, this.cam.up).normalize(), arr = new THREE.Vector3().crossVectors(der, d);
         const dx = e.clientX - this.px.x, dy = e.clientY - this.px.y;
@@ -447,6 +492,7 @@ export class Juego {
     const arriba = (e: PointerEvent) => {
       if (this.dormido) return;
       this.apuntar(e); this.girando = false;
+      if (this.tira) { const t = this.tira; this.tira = undefined; if (!t.movio && e.type === 'pointerup' && this.estado === 'maniqui') { const id = this.visor.apuntar(this.ray); if (id) { this.sobre = id; this.leerPieza(id); } } return; }
       if (this.estado === 'quiz') { this.quiz!.enfocar(); return; }
       if (!this.mano || this.pegada) return;
       // un clic corto deja la pieza en la mano; el siguiente clic la suelta
@@ -459,6 +505,11 @@ export class Juego {
       const k = e.key.toLowerCase();
       if (this.ui.teclaMenu(k)) { e.preventDefault(); return; }
       if (this.ui.abierta) { if (k === 'escape' || (k === 'tab' && !e.shiftKey && this.ui.enCuaderno)) { e.preventDefault(); this.ui.volver(); } return; }
+      if (this.estado === 'maniqui') {
+        if (k === 'escape') this.dejarManiqui(); else if (k === 'arrowleft' || k === 'arrowright') this.pasarPieza(k === 'arrowright' ? 1 : -1); else if (k === 'arrowup' || k === 'arrowdown') this.visor.subir(k === 'arrowup' ? 1 : -1);
+        else if (k === '+' || k === '-') this.visor.acercar(k === '+' ? -1 : 1); else if (k === 'enter' && !(document.activeElement instanceof HTMLButtonElement)) this.leerPieza(); else return;
+        e.preventDefault(); return;
+      }
       if (k === 'tab' && this.estado === 'jugando') { e.preventDefault(); this.son.papel(); this.ui.cuaderno(); return; }
       if (k === 'q' || k === 'e') this.rotar(k === 'q' ? 1 : -1);
       else if (k === 'h') this.pista();
@@ -468,6 +519,7 @@ export class Juego {
     });
   }
   private rotar(s: number) {
+    if (this.estado === 'maniqui') { this.visor.acercar(s); return; }
     if (this.estado === 'quiz') { this.acerca = clamp(this.acerca * (s > 0 ? 0.9 : 1.1), 0.7, 2.2); return; }
     if (this.examinada) { const d = this.cam.getWorldDirection(new THREE.Vector3()); this.examinada.q.premultiply(new THREE.Quaternion().setFromAxisAngle(d, s * 0.26)); return; }
     const p = this.mano ?? this.encima; if (!p || p.estado === 'cajon') return;
@@ -502,9 +554,8 @@ export class Juego {
       separar(this.piezas, h);
     }
     for (const c of this.cajones) if (c.estado !== 'cerrado' && !c.encima) c.acomodar();
-    // en el menú los cajones se cierran con todo adentro: nada puede ser más alto que la tapa
-    if (this.estado === 'menu') for (const p of this.piezas) p.escala.obj = Math.min(p.escala.obj * (p.cajon ? 1.45 : 1), (p.p.z - (p.tam.z / 2) * p.escala.x > FRENTE + 0.05 ? 1 : 0.46) / p.tam.y);
-    this.fx.paso(dt, this.hora); this.dep.paso(dt, this.hora); this.cosas.visible = this.estado === 'menu'; this.cosas.paso(dt);
+    this.fx.paso(dt, this.hora); this.dep.paso(dt, this.hora);
+    this.armario.paso(dt); if (this.armario.grupo.visible) this.cosas.paso(dt); this.dep.guardarPremios(this.armario.arriba);
     if (this.estado === 'jugando') this.ui.progreso(this.cajones.reduce((n, c) => n + (c.estado === 'cerrado' ? c.piezas.length : 0), 0), this.nivel.piezas.length);
   }
   private pasoQuiz(dt: number) {
@@ -548,31 +599,37 @@ export class Juego {
       this.ui.ayuda(!libres ? 'Tocá el <b>frente de un cajón</b> para cerrarlo y revisar' : this.nivel.id === 'n1' && this.guardadas < 2 ? '<b>Arrastrá</b> una pieza hasta un cajón' : this.nivel.id === 'n1' ? 'Cuando un cajón esté listo, <b>tocá su frente</b> para cerrarlo' : '<b>Clic derecho</b> para mirar una pieza de cerca');
     } else {
       if (this.encima) { this.encima.resaltada = false; this.encima = undefined; }
-      const menu = this.estado === 'menu' && this.enLienzo && this.ui.menuALaVista, q = menu ? this.cosas.apuntar(this.ray) : undefined, f = menu && !q ? this.buscarFrente() : undefined;
-      if (menu) this.ui.senalar(q ?? null); if (q) cursor = 'pointer';
-      if (f) { this.ui.marcar(f.i); cursor = 'pointer'; }
-      if (!this.ui.abierta && this.enLienzo && this.buscarAdorno()) cursor = 'pointer';
+      const menu = this.estado === 'menu' && this.enLienzo && this.ui.menuALaVista, f = menu ? this.armario.apuntar(this.ray) : undefined, q = menu && !f ? this.cosas.apuntar(this.ray) : undefined;
+      if (menu) this.ui.senalar(q ?? null);
+      if (f) this.ui.marcar(f);
+      if (q || f || (!this.ui.abierta && this.enLienzo && this.estado !== 'maniqui' && this.buscarAdorno())) cursor = 'pointer';
+      if (this.estado === 'maniqui' && !this.ui.abierta) {
+        if (this.clavado && Math.hypot(this.px.x - this.clavado.x, this.px.y - this.clavado.y) > 4) this.clavado = undefined;
+        const id = this.enLienzo && !this.tira?.movio && !this.clavado ? this.visor.apuntar(this.ray) : null; cursor = this.tira?.movio ? 'grabbing' : id ? 'pointer' : 'grab';
+        if (id !== this.sobre && !this.tira?.movio) { this.sobre = id; if (id) this.son.hover(); this.fichaManiqui(); }
+        if (id) nombre = this.nombreEnManiqui(id);
+      }
     }
     if (this.lienzo.style.cursor !== cursor) this.lienzo.style.cursor = cursor;
-    this.ui.nombre(this.ui.abierta ? null : nombre, this.px.x, this.px.y);
+    this.ui.nombre(this.ui.abierta ? null : nombre, this.px.x, this.px.y, this.estado === 'maniqui' && this.sobre ? PIEZA.get(this.sobre)!.latin : '');
   }
-  /** Centro y tamaño, en píxeles, del frente de un cajón. */
-  private enPantalla(c: Cajon) {
-    this.cam.updateMatrixWorld();
-    const z = c.z + PROF / 2 + 0.13, a = (dx: number, y: number) => { const v = new THREE.Vector3(c.x + dx, y, z).project(this.cam); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; };
-    const i = a(-c.ancho / 2 + 0.2, 0.42), d = a(c.ancho / 2 - 0.2, 0.42), s = a(0, 0.76), b = a(0, 0.08);
-    return { x: (i[0] + d[0]) / 2, y: (s[1] + b[1]) / 2, w: d[0] - i[0], h: b[1] - s[1] };
-  }
+  private enPantalla(v: THREE.Vector3) { v.project(this.cam); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight }; }
   private pintar(dt: number) {
     const k = 1 - Math.exp(-dt * (this.vista === 'fin' ? 2.2 : 3.4)), [P, M] = VISTAS[this.vista];
-    this.dep.gatoEnMesa(this.vista === 'mesa');
-    const am = this.vista === 'menu' ? 0.5 : 0.22;
+    this.dep.gatoEnMesa(this.vista !== 'menu');
+    const am = this.vista === 'menu' ? 0.42 : 0.22;
     this.camP.lerp(P, k); this.camM.lerp(M, k);
     const s = this.fx.trauma ** 2 * 0.16, t = this.hora * 38;
     this.cam.position.set(this.camP.x + this.raton.x * am + Math.sin(t) * s, this.camP.y + this.raton.y * am * 0.5 + Math.sin(t * 1.31 + 2) * s, this.camP.z + Math.sin(t * 0.83) * s * 0.4);
     this.cam.lookAt(this.camM.x + this.raton.x * am * 0.3, this.camM.y, this.camM.z);
-    if (this.estado === 'menu' && this.ui.menuALaVista) { this.ui.ubicarCajones(this.cajones.map((c) => this.enPantalla(c))); this.ui.ubicarCosas(this.cosas.anclas().map((v) => { v.project(this.cam); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight }; })); }
-    const tel = this.telon.material; tel.opacity += ((this.estado === 'quiz' && this.examinada ? 0.86 : 0) - tel.opacity) * (1 - Math.exp(-dt * 5)); this.telon.visible = tel.opacity > 0.01;
+    this.cam.updateMatrixWorld(); this.visor.paso(dt, this.cam, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (this.estado === 'menu' && this.ui.menuALaVista) {
+      const alto = this.armario.grupo.position.y; this.ui.ubicarCajones(this.armario.carteles().map(([a, b]) => { a.y += alto; b.y += alto; const i = this.enPantalla(a), d = this.enPantalla(b); return { x: i.x, y: i.y, w: d.x - i.x, h: d.y - i.y }; }));
+      const p = [-1, 1].map((s) => this.enPantalla(new THREE.Vector3(s * 3.75, 6.12, -2))); this.ui.ubicarLogo(this.enPantalla(new THREE.Vector3(0, 9, -5.4)).y, p[0].y, p[1].x - p[0].x);
+      this.ui.ubicarCosas(this.cosas.anclas().map((v) => { v.y += alto; return this.enPantalla(v); }));
+      this.ui.llegando(this.armario.arriba < 0.9 || this.camP.distanceTo(P) > 0.6);
+    }
+    const tel = this.telon.material; tel.opacity += ((this.estado === 'maniqui' ? 0.88 : this.estado === 'quiz' && this.examinada ? 0.86 : 0) - tel.opacity) * (1 - Math.exp(-dt * 5)); this.telon.visible = tel.opacity > 0.01;
     this.foco += ((this.examinada ? 1 : 0) - this.foco) * (1 - Math.exp(-dt * 8));
     const libres = this.estado === 'jugando' && !this.mano && this.piezas.length > 0 && !this.piezas.some((x) => x.estado !== 'cajon' && x.cajon < 0);
     for (const p of this.piezas) p.dibujar(dt);
@@ -592,7 +649,7 @@ export class Juego {
   private prueba?: { antes: number; t: number; n: number; volver: () => void };
   private autoCalidad = true;
   private calidad(dt: number) {
-    if (document.hidden || dt >= 0.1 || !this.autoCalidad || !this.partida.alta) return;
+    if (document.hidden || dt >= 0.1 || !this.autoCalidad || !seCuidaSola(this.partida.imagen)) return;
     const q = this.prueba;
     if (q) {
       q.t += dt; q.n++;
@@ -605,7 +662,7 @@ export class Juego {
     if (this.lentos < 3) return;
     const escala = (pr: number) => { this.pr = pr; this.r.setPixelRatio(pr); this.r.setSize(innerWidth, innerHeight, false); this.post.tam(innerWidth, innerHeight, pr); };
     if (this.pr > 1) { const pr = this.pr; escala(1); this.prueba = { antes: dt, t: 0, n: 0, volver: () => escala(pr) }; }
-    else { this.post.alta = false; this.dep.sombras(false); this.prueba = { antes: dt, t: 0, n: 0, volver: () => { this.post.alta = true; this.dep.sombras(true); } }; }
+    else { const o = this.partida.imagen; void this.imagen(rebajada(o, 1)); this.prueba = { antes: dt, t: 0, n: 0, volver: () => void this.imagen(o) }; }
   }
 
   // ---------- miniaturas del cuaderno ----------

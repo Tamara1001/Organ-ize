@@ -36,9 +36,10 @@ export const ENTRADAS: Entrada[] = (() => {
   return r.sort((a, b) => orden(a) - orden(b));
 })();
 
-function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lugar = ''): string {
+function hoja(e: Entrada, foto: (id: string) => string, guardadas: string[], lugar = '', trucos: string[] = []): string {
   const { p, f, m } = e, lado = e.ids.length > 1 ? 'derecho e izquierdo' : '', formas = lista(p.forma);
   const datos = ([['Tipo', p.tipo !== 'hueso' ? valor(esDiente(p) ? 'diente' : 'órgano') : ingles() ? `${formas} bone` : `hueso ${formas}`], ['Región', lista(p.region)], ['Cavidad', lista(p.cavidad)], ['Sistema', lista(p.sistema)], ['Hay dos', lado]] as const).filter(([, v]) => v);
+  lugar = trucos.map((t) => `<p class="cu-truco"><b>Truco:</b> <span>${esc(t)}</span></p>`).join('') + lugar;
   const parte = (t: string, x?: string) => (x ? `<h4>${t}</h4><p>${esc(x)}</p>` : ''), seccion = (t: string, x?: string) => (x ? `<section>${parte(t, x)}</section>` : '');
   return `<header><img src="${foto(e.ids[0])}" alt="Modelo de ${esc(e.nombre.toLowerCase())}"><div><h3>${esc(e.nombre)}</h3><i class="latin" lang="la">${esc(f.latin)}</i><p class="cu-que">${esc(f.que)}</p>
     <dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${e.ids.some((i) => guardadas.includes(i)) ? `<p class="cu-si">${ICONO.bien}Ya la guardaste bien</p>` : ''}</div></header>${lugar}
@@ -68,6 +69,8 @@ export interface OpcionesCuaderno {
   foto(id: string): string; guardadas: string[]; id?: string; sonar?(): void;
   /** Bloque con el mueble donde se guarda, si se sabe. */
   donde?(ids: string[]): string;
+  /** Trucos ya encontrados en el depósito que ayudan a reconocer esa pieza. */
+  trucos?(id: string): string[];
   /** Piezas que hay en la sala de ahora, para poder ver solo esas. */
   deSala?: Set<string>;
   /** Busca la pieza que se tiene en la mano sin saber cuál es. */
@@ -116,7 +119,7 @@ export function montarCuaderno(en: HTMLElement, o: OpcionesCuaderno) {
     abierta = e.ids[0]; pintarFiltros(); en.classList.add('leyendo');
     const k = l.indexOf(e), vecina = (d: number) => l[(k + d + l.length) % l.length];
     hojaDe.innerHTML = `<div class="cu-pasar"><button class="boton" data-indice>${ICONO.volver}Índice</button><p>${k + 1} de ${l.length}${filtro.grupo ? ` en ${esc(filtro.grupo)}` : ''}</p><button class="boton" data-ficha="${vecina(-1).ids[0]}" aria-label="Anterior: ${esc(vecina(-1).nombre)}">${ICONO.izquierda}<span>${esc(vecina(-1).nombre)}</span></button><button class="boton" data-ficha="${vecina(1).ids[0]}" aria-label="Siguiente: ${esc(vecina(1).nombre)}"><span>${esc(vecina(1).nombre)}</span>${ICONO.derecha}</button></div>
-      <article class="cu-ficha">${hoja(e, o.foto, o.guardadas, o.donde?.(e.ids))}</article>`;
+      <article class="cu-ficha">${hoja(e, o.foto, o.guardadas, o.donde?.(e.ids), [...new Set(e.ids.flatMap((i) => o.trucos?.(i) ?? []))])}</article>`;
     hojaDe.scrollTop = 0;
   };
   const cambiar = (c: Partial<Filtro>) => { filtro = { ...filtro, ...c }; arriba = 0; indice(); };

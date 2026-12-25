@@ -84,25 +84,34 @@ input[type=range], input[type=checkbox] { accent-color: var(--fuerte); } input[t
 #ayuda:empty { display: none; }
 #ayuda b { font-weight: 650; color: var(--claro2); }
 #etiqueta { left: 0; top: 0; pointer-events: none !important; background: var(--placa); box-shadow: var(--sombra2); font-weight: 650; padding: 5px 11px; border-radius: var(--radio2); opacity: 0; transition: opacity .1s; white-space: nowrap; }
-#etiqueta.si { opacity: 1; }
+#etiqueta.si { opacity: 1; } #etiqueta .latin { display: block; font-size: 1em; }
 #avisos { right: 18px; top: 74px; display: grid; gap: 10px; width: 290px; pointer-events: none !important; }
 #examen { left: 50%; bottom: 26px; translate: -50% 0; background: var(--hoja); box-shadow: var(--sombra); padding: 15px 22px; border-radius: var(--radio); max-width: 500px; text-align: center; animation: subir .28s var(--suave) both; }
 #examen p { margin-top: 6px; } #examen .teclas { font-size: 14px; color: var(--tinta2); }
 
 #inicio { display: block; padding: 0; pointer-events: none !important; }
-#inicio .cajones > button { position: absolute; left: 0; top: 0; pointer-events: auto; zoom: var(--esc, 1); display: grid; align-content: center; gap: 1px; padding: 6px 20px 8px; background: var(--placa); border: 3px solid #b8924a; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(80, 52, 10, .35), var(--sombra2); container-type: inline-size; transition: background .16s, opacity .3s; animation: aparecer .5s .25s both; }
-#inicio .cajones b { font: var(--titulo); font-size: clamp(18px, 8.2cqi, 31px); }
-#inicio .cajones small { font-size: 15px; line-height: 1.25; color: var(--tinta2); text-wrap: pretty; }
-#inicio .cajones em { font: 650 14.5px/1.2 var(--ui); color: var(--rojo); margin-top: 2px; }
+/* cada etiqueta es el papel del cartel de su cajón: la letra se mide con el alto del cartel */
+#inicio .cajones > button { position: absolute; left: 0; top: 0; pointer-events: auto; container-type: size; padding: 0; background: #fbf6e8; transition: background .16s, opacity .3s; animation: aparecer .4s .1s both; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: baseline; }
+#inicio .cajones b { font: var(--titulo); font-size: 39cqh; line-height: 1.12; padding-left: 4.5cqw; white-space: nowrap; }
+#inicio .cajones em { font: 650 17cqh/1.2 var(--ui); color: var(--rojo); padding-right: 4.5cqw; white-space: nowrap; }
+#inicio .cajones small { grid-column: 1 / -1; font-size: min(23cqh, 4.05cqw); line-height: 1.25; color: var(--tinta2); padding: .22em 4.5cqw 0; white-space: nowrap; }
+#inicio .cajones .chico b { grid-column: 1 / -1; text-align: center; font-size: 56cqh; padding: 0; }
+#inicio .cajones [data-cajon="historia"] b { font-size: 38cqh; } #inicio .cajones [data-cajon="historia"] small { font-size: 18cqh; } #inicio .cajones [data-cajon="historia"] em { font-size: 15cqh; grid-column: 1 / -1; grid-row: 3; padding: .3em 4.5cqw 0; }
 #inicio .cajones .si { background: var(--fuerte); color: #fff; } #inicio .cajones .si :is(small, em) { color: #fff; }
 #inicio .cajones button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-@container (max-width: 250px) { #inicio .cajones small { display: none; } }
-/* las etiquetas de lo que está sobre la mesa: tarjetas de cartón con un hilo */
-#inicio .cosas > button { position: absolute; left: 0; top: 0; pointer-events: auto; zoom: var(--esc, 1); padding: 8px 17px 9px 28px; background: radial-gradient(circle at 14px 50%, rgba(40, 22, 10, .6) 3.6px, transparent 4.4px), var(--placa); border-radius: 13px 4px 4px 13px; box-shadow: var(--sombra2); font: var(--titulo); font-size: 21px; transition: background .16s, color .16s, opacity .3s; animation: aparecer .5s .4s both; }
-#inicio .cosas .si { background: radial-gradient(circle at 14px 50%, rgba(40, 6, 10, .7) 3.6px, transparent 4.4px), var(--fuerte); color: #fff; } #inicio .cosas button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* los nombres de lo que está arriba: tarjetitas sobre el canto del mueble. Dos se ven siempre; las demás, al señalarlas */
+#inicio .cosas > button { position: absolute; left: 0; top: 0; pointer-events: auto; zoom: var(--esc, 1); padding: 2px 12px 3px; background: #fbf6e8; border-radius: 2px; box-shadow: 0 2px 5px rgba(12, 16, 36, .4); font: var(--titulo); font-size: 17px; white-space: nowrap; opacity: 0; transition: background .16s, color .16s, opacity .15s; }
+#inicio .cosas .fija { opacity: 1; } #inicio .cosas .si { opacity: 1; background: var(--fuerte); color: #fff; } #inicio .cosas button:focus-visible { opacity: 1; outline: 3px solid #fff; outline-offset: 3px; }
 #inicio .idioma { position: absolute; right: 18px; top: 16px; pointer-events: auto; zoom: var(--esc, 1); font-size: 14.5px; }
-#inicio .logo { position: absolute; left: 50%; top: 4vh; margin-left: -340px; transition: opacity .3s; }
+#inicio .logo { position: absolute; left: 50%; top: 0; zoom: 1; transition: opacity .3s; }
+#inicio.llegando :is(.logo, .cosas button, .cajones button) { opacity: 0; transition: none; }
 #inicio.yendo :is(.logo, .idioma, .cosas button), #inicio.yendo .cajones button:not(.si) { opacity: 0; transition: opacity .25s; }
+
+/* ---------- el maniquí de cerca ---------- */
+#maniqui { position: absolute; inset: 0; pointer-events: none; } #maniqui > * { position: absolute; zoom: var(--esc, 1); pointer-events: auto; }
+#maniqui > .cerrar { left: 18px; top: 18px; box-shadow: var(--sombra2); }
+.mq-pie { left: 50%; bottom: 18px; translate: -50% 0; display: flex; align-items: center; gap: 10px; background: var(--hoja); box-shadow: var(--sombra); border-radius: var(--radio); padding: 11px 14px; animation: subir .28s .2s var(--suave) both; }
+.mq-dato { width: 330px; min-height: 49px; display: grid; align-content: center; text-align: center; } .mq-dato b { font: var(--titulo); font-size: 23px; } .mq-dato small { font-size: 14.5px; line-height: 1.3; color: var(--tinta2); } .mq-pie .boton { min-height: 44px; white-space: nowrap; }
 
 /* ---------- quiz ---------- */
 #quiz { position: absolute; inset: 0; pointer-events: none !important; } #quiz > * { pointer-events: auto; }

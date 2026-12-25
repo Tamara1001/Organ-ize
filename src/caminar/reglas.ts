@@ -1,8 +1,9 @@
 // Reglas puras del modo Depósito: no conocen la escena ni la interfaz.
 import { PIEZA, PIEZAS, conLado, type DatosPieza } from '../contenido/piezas';
 import { acepta as aceptaDef } from '../reglas/clasificar';
-import { FACTOR, PUNTOS, type Ajustes, type Nivel } from './ajustes';
-import type { DefLugar, DefSala, DefTurno, Resultado } from './tipos';
+import { FACTOR, NOMBRE_NIVEL, PUNTOS, type Ajustes, type Nivel } from './ajustes';
+import { num } from '../idioma';
+import type { DefLugar, DefSala, DefTurno, Renglon, Resultado } from './tipos';
 
 export const acepta = (d: DatosPieza, l: DefLugar) => aceptaDef(d, l);
 export const lugaresDe = (s: { muebles: { lugares: DefLugar[] }[] }): DefLugar[] => s.muebles.flatMap((m) => m.lugares);
@@ -59,6 +60,24 @@ export const desdeHoras = (horas: number, canjeado: number) => ({ puntos: horas 
 export const puntosPieza = (racha: number) => PUNTOS.pieza + Math.min(PUNTOS.rachaMax, Math.floor(racha / 3) * PUNTOS.racha);
 export const puntosFinales = (base: number, sobra: number, nivel: Nivel) => Math.max(0, Math.round((base + Math.max(0, Math.floor(sobra)) * PUNTOS.segundo) * FACTOR[nivel]));
 
+/** Lo que pasó en el turno, para explicar el puntaje renglón por renglón. */
+export interface Cuenta { piezas: number; dePiezas: number; rachaMax: number; lugares: number; errores: number; /** Lo juntado hasta el final, ya con los errores restados. */ puntos: number; pistas: number; sobra: number; nivel: Nivel; hallazgos: number }
+/** De dónde salió cada punto. Los renglones suman exactamente el total. */
+export function desglose(c: Cuenta): { renglones: Renglon[]; turno: number; total: number } {
+  const L: Renglon[] = [], solas = c.piezas * PUNTOS.pieza, lugares = c.lugares * PUNTOS.lugar, mal = c.puntos - c.dePiezas - lugares, sobra = Math.max(0, Math.floor(c.sobra));
+  const pon = (que: string, como: string, puntos: number) => { if (puntos) L.push({ que, como, puntos }); };
+  pon('Piezas en su lugar', `${c.piezas} por ${PUNTOS.pieza} puntos`, solas);
+  pon('Rachas', `Por guardar seguidas sin errores, hasta ${c.rachaMax}`, c.dePiezas - solas);
+  pon('Lugares completos', `${c.lugares} por ${PUNTOS.lugar} puntos`, lugares);
+  pon('Errores', mal === c.errores * PUNTOS.mal ? `${c.errores} por ${-PUNTOS.mal} puntos` : `${c.errores} por ${-PUNTOS.mal} puntos, sin que baje de cero`, mal);
+  pon('Pistas', `${c.pistas} por ${-PUNTOS.pista} puntos`, c.pistas * PUNTOS.pista);
+  pon('Tiempo de sobra', `${sobra} segundos por ${PUNTOS.segundo} puntos`, sobra * PUNTOS.segundo);
+  const antes = L.reduce((a, x) => a + x.puntos, 0), turno = puntosFinales(c.puntos + c.pistas * PUNTOS.pista, c.sobra, c.nivel);
+  if (L.length > 1 && turno !== antes) L.push({ que: 'Subtotal', como: '', puntos: antes, suma: 'subtotal' });
+  pon(`Dificultad: ${NOMBRE_NIVEL[c.nivel].toLowerCase()}`, antes < 0 ? 'Un turno nunca resta puntos.' : `Lo de arriba vale por ${num(FACTOR[c.nivel])}`, turno - antes);
+  pon('Hallazgos', `${c.hallazgos} por ${PUNTOS.rastro} puntos, solo la primera vez`, c.hallazgos * PUNTOS.rastro);
+  return { renglones: L, turno, total: turno + c.hallazgos * PUNTOS.rastro };
+}
 export function errores(estado: { pieza: DatosPieza; en: DefLugar | null }[], lugares: DefLugar[]): Resultado['errores'] {
   return estado.filter((e) => !e.en || !acepta(e.pieza, e.en)).map((e) => ({
     id: e.pieza.id, nombre: lugares.some((l) => l.pide.lado && l.pide.nombre === e.pieza.nombre) ? conLado(e.pieza) : e.pieza.nombre,

@@ -1,0 +1,13 @@
+/* La sección Imagen de los ajustes: cada fila dice qué hace y cuánto exige. */
+.im-fila { padding: 5px 0; }
+.im-fila > span small { display: block; font-size: 13.5px; line-height: 1.3; color: var(--tinta2); margin-top: 1px; text-wrap: pretty; }
+.im-mas { margin: 4px 0 8px; border: 1px solid var(--linea); border-radius: var(--radio); }
+.im-mas summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 6px 12px; cursor: pointer; list-style: none; border-radius: var(--radio); transition: background .12s; }
+.im-mas summary::-webkit-details-marker { display: none; }
+.im-mas summary b { font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.im-mas summary b::before { content: ""; width: 7px; height: 7px; margin-left: 2px; border: solid var(--fuerte); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .14s; }
+.im-mas[open] summary b::before { rotate: 45deg; }
+.im-mas summary:hover { background: var(--hondo); }
+.im-mas summary em { font-style: normal; font-size: 14px; color: var(--tinta2); }
+.im-mas > .im-fila { margin: 0 12px; border-top: 1px solid var(--linea); }
+@media (max-width: 620px) { .im-fila { grid-template-columns: 1fr !important; gap: 4px !important; } .im-fila > .opta { grid-column: 1 !important; justify-self: start !important; } }

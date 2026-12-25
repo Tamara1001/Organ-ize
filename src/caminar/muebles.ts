@@ -175,7 +175,7 @@ class Taller {
       b.boundingSphere = esfera.clone();
       b.castShadow = l === 'mueble' || l === 'madera' || l === 'pintado'; b.receiveShadow = !claro && l !== 'luz';
       b.renderOrder = l === 'siluetas' ? 1 : l === 'vidrio' ? 3 : 0;
-      grupo.add(b); this.lotes.set(l, b);
+      b.name = l; grupo.add(b); this.lotes.set(l, b);
     }
     this.pedidos.clear();
   }
@@ -310,10 +310,15 @@ function texVidrio(helado: boolean): THREE.Texture {
 const LOMOS = ['#8c3f33', '#3f5d53', '#b98a3c', '#465a78', '#d5c29a', '#6b4a5c', '#39443f', '#a5633d'], CARTON = ['#b98f5e', '#a97f50', '#c7a273', '#8f9a86'];
 function frasco(T: Taller, x: number, y: number, z: number, r: number, h: number, rnd: () => number) {
   const liquido = ['#d8b45c', '#c9a24a', '#a9b98a', '#cfa777'][Math.floor(rnd() * 4)];
-  T.fijo('pintado', cilindro(r * 0.86, r * 0.86, h * 0.66, x, y + h * 0.36, z, 10, liquido), cilindro(r * 0.8, r * 0.8, h * 0.13, x, y + h * 0.94, z, 10, rnd() > 0.5 ? '#3a2f2a' : '#8a6b3c'));
-  T.fijo('vidrio', aVidrio(cilindro(r * 0.72, r, h * 0.1, x, y + h * 0.83, z, 10)), aVidrio(cilindro(r, r, h * 0.78, x, y + h * 0.39, z, 10)));
-  T.fijo('papel', lamina(r * 1.25, r * 0.62, x, y + h * 0.42, z + r * 1.02, recEtiqueta(Math.floor(rnd() * 12))));
+  T.fijo('pintado', cilindro(r * 0.86, r * 0.86, h * 0.66, x, y + h * 0.36, z, 14, liquido), cilindro(r * 0.8, r * 0.8, h * 0.13, x, y + h * 0.94, z, 14, rnd() > 0.5 ? '#3a2f2a' : '#8a6b3c'));
+  T.fijo('vidrio', manga(r * 0.72, r, h * 0.1, x, y + h * 0.83, z), manga(r, r, h * 0.775, x, y + h * 0.3925, z));
+  // la etiqueta sigue la curva del vidrio
+  const [u0, v0, u1, v1] = recEtiqueta(Math.floor(rnd() * 12)), e = new THREE.CylinderGeometry(r + 0.0015, r + 0.0015, r * 0.62, 7, 1, true, -0.62, 1.24).toNonIndexed().translate(x, y + h * 0.42, z), uv = e.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, mezcla(u0, u1, uv.getX(i)), 1 - mezcla(v1, v0, uv.getY(i)));
+  T.fijo('papel', e);
 }
+/** Pared de vidrio sin base ni tapa: la base caería justo sobre el estante y titilaría. */
+const manga = (r0: number, r1: number, h: number, x: number, y: number, z: number): G => aVidrio(new THREE.CylinderGeometry(r0, r1, h, 14, 1, true).toNonIndexed().translate(x, y, z));
 function aVidrio(g: G): G { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.86 + uv.getX(i) * 0.01, 0.5); return g; }
 function cajaArchivo(T: Taller, x: number, y: number, z: number, w: number, h: number, d: number, rnd: () => number) {
   const c = CARTON[Math.floor(rnd() * CARTON.length)], g = (rnd() - 0.5) * 0.07;
@@ -336,7 +341,7 @@ function llenar(T: Taller, x0: number, x1: number, y: number, z: number, alto: n
       const c0 = Math.floor(rnd() * LOMOS.length), n = 4 + Math.floor(rnd() * 5), alto0 = 0.23 + rnd() * 0.05;
       for (let i = 0; i < n && x1 - x > 0.05; i++) {
         const w = 0.026 + rnd() * 0.022, h = Math.min(alto * 0.92, alto0 + (rnd() - 0.5) * 0.045), d = Math.min(prof * 0.85, 0.2 + rnd() * 0.05), c = LOMOS[(c0 + (rnd() > 0.55 ? i : 0)) % LOMOS.length], inc = i === n - 1 && x1 - x > 0.14 ? 0.17 : 0;
-        const pone = (g: G) => g.rotateZ(inc).translate(x + w / 2 + (inc ? h * 0.17 : 0), y, z + prof / 2 - d / 2 - 0.03);
+        const pone = (g: G) => g.rotateZ(inc).translate(x + w / 2 + (inc ? h * 0.17 : 0), y + (w / 2) * Math.sin(inc), z + prof / 2 - d / 2 - 0.03);
         T.fijo('pintado', pone(caja(w, h, d, 0, h / 2, 0, { c, r: 0.004 })), pone(caja(w * 0.7, h * 0.2, 0.002, 0, h * 0.7, d / 2 + 0.001, { c: '#f1e6c8', r: 0 })));
         x += w + 0.002 + (inc ? h * 0.18 : 0);
       }
@@ -350,15 +355,16 @@ function llenar(T: Taller, x0: number, x1: number, y: number, z: number, alto: n
 }
 /** Cartel al centro y, a los costados, más cosas guardadas. */
 function corona(o: Obra, y: number, z: number, zc: number, prof: number, lote: 'mueble' | 'pintado', hay: string, c?: string) {
-  const w = anchoCartel(o.ancho) + 0.1;
-  for (const s of [-1, 1]) { const a = s * (w / 2), b = s * (o.ancho / 2 - 0.03); llenar(o.T, Math.min(a, b), Math.max(a, b), y, zc, 0.34, prof, o.rnd, hay); }
+  // las cajoneras de cuatro filas llegan casi a los estantes de la pared: arriba va algo más bajo
+  const w = anchoCartel(o.ancho) + 0.1, libre = y > 2 && o.def.tipo === 'cajonera' ? 0.175 : 0.34;
+  for (const s of [-1, 1]) { const a = s * (w / 2), b = s * (o.ancho / 2 - 0.03); llenar(o.T, Math.min(a, b), Math.max(a, b), y, zc, libre, prof, o.rnd, hay); }
   return y + cartel(o.T, o.ancho, y, z, lote, c);
 }
 const anchoCartel = (ancho: number) => Math.min(ancho * 0.64, 1.7);
 function cartel(T: Taller, ancho: number, y: number, z: number, lote: 'mueble' | 'pintado', c?: string) {
   const w = anchoCartel(ancho), h = (w * 250) / AW, inc = (g: G) => g.rotateX(0.07).translate(0, y + h / 2 + 0.03, z);
   T.fijo(lote, ...marco(w, h, 0.024, 0.032, 0, 0, 0, { c, r: 0.007 }).map(inc), inc(caja(w, h, 0.012, 0, 0, -0.004, { c, r: 0 })));
-  T.fijo('papel', inc(lamina(w, h, 0, 0, 0.0035, recCartel)));
+  T.fijo('papel', inc(lamina(w, h, 0, 0, 0.007, recCartel)));
   T.fijo('metal', ...[-1, 1].flatMap((s) => [inc(barra(V(s * w * 0.4, -h / 2 - 0.06, -0.022), V(s * w * 0.4, h / 2, -0.022), 0.008))]));
   return h + 0.06;
 }
@@ -379,6 +385,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Matrix4(), _c = new THREE.Color()
 class Casillero implements Lugar {
   readonly nodo = new THREE.Object3D();
   readonly blancos: THREE.Object3D[] = [];
+  readonly contorno: THREE.Object3D[] = [];
   /** 0 cerrado, 1 abierto */
   readonly a: Resorte;
   readonly brinco = new Resorte(0, 520, 14);
@@ -455,10 +462,15 @@ const BIEN = new THREE.Color(1.15, 1.9, 1.05), MAL = new THREE.Color(2, 0.62, 0.
 // ---------- mueble ----------
 interface Obra { T: Taller; def: DefMueble; cargas: Carga[]; mueble: Mueble; grupo: THREE.Group; ancho: number; rnd: () => number; lugares: Casillero[]; blanco: THREE.Material; adentro: THREE.Material; formas: (G | null)[]; celdas: Reparto['celda'][]; alListo: (() => void)[] }
 
-function blanco(o: Obra, l: Casillero, padre: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, adentro = false) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), adentro ? o.adentro : o.blanco);
-  m.position.set(x, y, z); m.userData.lugar = l; padre.add(m); l.blancos.push(m);
+function blanco(o: Obra, l: Casillero, padre: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, parte: 'frente' | 'adentro' = 'frente') {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), parte === 'adentro' ? o.adentro : o.blanco);
+  m.position.set(x, y, z); m.userData.lugar = l; m.userData.parte = parte; padre.add(m); l.blancos.push(m);
   return m;
+}
+/** Copia sin material de una parte del frente: con ella se dibuja el contorno. */
+function silueta(o: Obra, l: Casillero, padre: THREE.Object3D, ...gs: G[]) {
+  const limpias = gs.map((g0) => { const g = g0.index ? g0.toNonIndexed() : g0.clone(); for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); return g; }), m = new THREE.Mesh(mergeGeometries(limpias)!, o.blanco);
+  limpias.forEach((g) => g.dispose()); padre.add(m); l.contorno.push(m);
 }
 /** Sello: llega desde el aire, grande, y se achica al pegar. En un cajón viaja con el frente; con hojas, se ve solo cerrado. */
 function moverSello(T: Taller, l: Casillero, id: number, base: THREE.Matrix4, x: number, y: number, z: number, viaja = false) {
@@ -501,7 +513,8 @@ function cajonera(o: Obra): number {
     // frente: gira desde abajo y se asoma hacia quien mira
     const lw = 0.41, lh = (lw * RH) / RW, yr = 0.166;
     const fre = T.movil('madera', caja(col - 0.031, hf, 0.02, 0, hf / 2, 0.01, { r: 0.006 }), caja(col - 0.1, hf - 0.06, 0.009, 0, hf / 2, 0.021, { r: 0.004 }), ...[-1, 1].map((s) => cuna(0.008, s * (w / 2 - 0.02))));
-    const met = T.movil('metal', ...marco(lw, lh, 0.009, 0.01, 0, yr, 0.028, { r: 0 }), new THREE.SphereGeometry(0.046, 12, 4, 0, Math.PI, 0, Math.PI / 2).toNonIndexed().scale(1.15, 0.72, 0.78).translate(0, 0.045, 0.025), caja(0.118, 0.008, 0.005, 0, 0.082, 0.027, { r: 0 }));
+    const asa = new THREE.SphereGeometry(0.046, 12, 4, 0, Math.PI, 0, Math.PI / 2).toNonIndexed().scale(1.15, 0.72, 0.78).translate(0, 0.045, 0.025), bulto = [caja(col - 0.031, hf, 0.024, 0, hf / 2, 0.012), asa.clone()];
+    const met = T.movil('metal', ...marco(lw, lh, 0.009, 0.01, 0, yr, 0.028, { r: 0 }), asa, caja(0.118, 0.008, 0.005, 0, 0.082, 0.027, { r: 0 }));
     const pap = T.movil('papel', lamina(lw, lh, 0, yr, 0.0272, recRotulo(i)));
     const base = new THREE.Matrix4(), mf = new THREE.Matrix4(), euler = new THREE.Euler(), pone = (a: number, bx: number, by: number) => {
       base.makeRotationFromEuler(euler.set(a * 0.05, 0, 0)).setPosition(x + bx, y + by, a * 0.62);
@@ -512,13 +525,15 @@ function cajonera(o: Obra): number {
     const carga = o.cargas[i] ?? { cupo: 4, tam: { w: 0.2, h: 0.1, d: 0.2 } }, rep = repartir(carga, { w: w - 0.034, d: prof - 0.05, alto: 0.24, estantes: [1, 1], grosor: 0 }), g = rep.encima < 0.25 ? o.formas[i] : (o.formas[i] = null);
     const pan = T.movil('pano', caja(w - 0.03, 0.006, prof - 0.02, 0, piso - 0.004, 0, { r: 0 })), sil = T.movil('siluetas', ...siluetas(i, rep, g, w, piso + 0.0008)), sel = T.movil('pintado', ...geoSello());
     const l = new Casillero(d, i, o.mueble, carga.cupo, rep, piso, V(x, 0, fondo / 2 + 0.95), 62); l.mezcla = !g; if (!g) o.celdas[i] = rep.celda;
-    const movil = new THREE.Group(); o.grupo.add(movil, l.nodo);
-    const bCel = blanco(o, l, o.grupo, col, fila, 0.05, x, y + fila / 2, F + 0.01), bFre = blanco(o, l, movil, col - 0.02, hf + 0.02, 0.06, 0, hf / 2, F + 0.05), bAde = blanco(o, l, movil, w + 0.02, 0.4, prof + 0.04, 0, 0.2, 0, true);
+    // `tabla` se inclina con el frente
+    const movil = new THREE.Group(), tabla = new THREE.Group(); o.grupo.add(movil, l.nodo); movil.add(tabla); tabla.position.set(0, 0.005, F);
+    const bCel = blanco(o, l, o.grupo, col, fila, 0.05, x, y + fila / 2, F + 0.01), bFre = blanco(o, l, tabla, col - 0.02, hf + 0.03, 0.1, 0, hf / 2, 0.02), bAde = blanco(o, l, movil, w + 0.02, 0.4, prof + 0.04, 0, 0.2, 0, 'adentro');
+    blanco(o, l, tabla, 0.24, 0.13, 0.1, 0, 0.062, 0.045); silueta(o, l, tabla, ...bulto);
     bAde.layers.disable(0); bFre.layers.disable(0);
     l.poner = () => {
       const a = l.a.x, ve = a > 0.002;
       pone(a, l.ladeo.x, l.brinco.x * (0.35 + a * 0.65));
-      base.decompose(l.nodo.position, l.nodo.quaternion, l.nodo.scale); movil.position.copy(l.nodo.position); movil.quaternion.copy(l.nodo.quaternion);
+      base.decompose(l.nodo.position, l.nodo.quaternion, l.nodo.scale); movil.position.copy(l.nodo.position); movil.quaternion.copy(l.nodo.quaternion); tabla.rotation.x = a * 0.42;
       l.nodo.visible = ve; T.ver('siluetas', sil, ve); T.ver('pano', pan, ve);
       T.mover('pano', pan, base); T.mover('siluetas', sil, base);
       if (bCel.layers.isEnabled(0) === l.abierto) { bCel.layers.toggle(0); bFre.layers.toggle(0); bAde.layers.toggle(0); }
@@ -548,25 +563,32 @@ function interior(w: number, h: number, d: number, y: number, z: number, c: stri
   });
 }
 
-interface Hojas { col: number; fila: number; /** ancho y alto de cada hoja */ w: number; h: number; y: number; z: number; peso: number }
+interface Hojas { col: number; fila: number; /** ancho y alto de cada hoja */ w: number; h: number; y: number; z: number; peso: number; /** hasta dónde sobresale la hoja (sin la manija): ahí está la bisagra */ g: number }
+/** Giro de una hoja abierta: un poco menos de un cuarto de vuelta, así la manija no llega a la mitad que le toca a la vecina. */
+const GIRO = 1.45;
 /** Casillero con dos hojas que abren hacia afuera: la mitad de vuelo que una puerta entera y no tapa al vecino. */
-function conHojas(o: Obra, i: number, x: number, y: number, k: Hojas, geos: (s: number) => Partial<Record<NomLote, G[]>>, rot: { lote: number }, rep: Reparto, carga: Carga, piso: number, vol: { w: number; h: number; d: number; z: number }) {
-  const { T, def } = o, d = def.lugares[i], hojas = [1, -1].map((s) => ({ s, ids: Object.entries(geos(s)).map(([n, g]) => [n as NomLote, T.movil(n as NomLote, ...g!)] as const) }));
-  const m = new THREE.Matrix4(), pone = (a: number, bx: number, by: number) => { for (const { s, ids } of hojas) { m.makeRotationY(-s * a * 1.52).setPosition(x - s * k.w + bx, y + k.y + by, k.z); for (const [n, id] of ids) T.mover(n, id, m); } };
+function conHojas(o: Obra, i: number, x: number, y: number, k: Hojas, geos: (s: number) => Partial<Record<NomLote, G[]>> & { metal: G[] }, rot: { lote: number }, rep: Reparto, carga: Carga, piso: number, vol: { w: number; h: number; d: number; z: number }) {
+  const { T, def } = o, d = def.lugares[i], hojas = [1, -1].map((s) => { const gs = geos(s), tirador = gs.metal[0].clone(); return { s, tirador, ids: Object.entries(gs).map(([n, g]) => [n as NomLote, T.movil(n as NomLote, ...g)] as const) }; });
+  // giran sobre el canto de adelante: el espesor queda del lado propio y dos vecinas abiertas no se tocan
+  const m = new THREE.Matrix4(), pone = (a: number, bx: number, by: number) => { for (const { s, ids } of hojas) { const t = -s * a * GIRO; m.makeRotationY(t).setPosition(x - s * k.w + bx - k.g * Math.sin(t), y + k.y + by, k.z + k.g * (1 - Math.cos(t))); for (const [n, id] of ids) T.mover(n, id, m); } };
   if (!d) { o.alListo.push(() => { pone(0, 0, 0); T.tinta('papel', rot.lote, _c.set('#d8d0c0')); }); return null; }
   const l = new Casillero(d, i, o.mueble, carga.cupo, rep, piso, V(x, 0, MEDIDAS[def.tipo].fondo / 2 + 0.85), k.peso), sel = T.movil('pintado', ...geoSello());
   l.nodo.position.set(x, y, vol.z); o.grupo.add(l.nodo);
-  const bCel = blanco(o, l, o.grupo, k.col, k.fila, 0.05, x, y + k.fila / 2, k.z), bAde = blanco(o, l, o.grupo, k.col - 0.02, k.fila, vol.d + 0.04, x, y + k.fila / 2, vol.z, true);
-  const bHojas = hojas.map(({ s }) => { const p = new THREE.Group(); o.grupo.add(p); p.position.set(x - s * k.w, y + k.y, k.z); return { s, p, b: blanco(o, l, p, k.w, k.h, 0.04, (s * k.w) / 2, k.h / 2, 0.02) }; });
+  const bCel = blanco(o, l, o.grupo, k.col, k.fila, 0.05, x, y + k.fila / 2, k.z), bAde = blanco(o, l, o.grupo, k.col - 0.02, k.fila, vol.d + 0.04, x, y + k.fila / 2, vol.z, 'adentro');
+  const bHojas = hojas.map(({ s, tirador }) => {
+    const p = new THREE.Group(), c = (tirador.computeBoundingBox(), tirador.boundingBox!), my = (c.min.y + c.max.y) / 2; o.grupo.add(p); p.position.set(x - s * k.w, y + k.y, k.z + k.g); tirador.translate(0, 0, -k.g);
+    blanco(o, l, p, 0.13, c.max.y - c.min.y + 0.12, 0.09, s * (k.w - 0.065), my, 0.03); silueta(o, l, p, caja(k.w - 0.004, k.h, k.g, (s * k.w) / 2, k.h / 2, -k.g / 2), tirador); tirador.dispose();
+    return { s, p, b: blanco(o, l, p, k.w, k.h, 0.04, (s * k.w) / 2, k.h / 2, -k.g / 2) };
+  });
   // el dintel con el rótulo sigue apuntable con la puerta abierta
   blanco(o, l, o.grupo, k.col - 0.01, k.fila - k.y - k.h + 0.01, 0.05, x, y + (k.fila + k.y + k.h) / 2, k.z);
   for (const b of [bAde, ...bHojas.map((h) => h.b)]) b.layers.disable(0);
   const quietaBase = new THREE.Matrix4().makeTranslation(x, y, 0);
   l.poner = () => {
     const a = l.a.x;
-    pone(a, l.ladeo.x * 0.5, 0);
+    pone(a, l.ladeo.x * (0.5 - 0.42 * a), 0);
     l.nodo.position.set(x + l.ladeo.x * 0.5, y + l.brinco.x * 0.3, vol.z);
-    for (const h of bHojas) h.p.rotation.y = -h.s * a * 1.52;
+    for (const h of bHojas) h.p.rotation.y = -h.s * a * GIRO;
     if (bCel.layers.isEnabled(0) === l.abierto) for (const b of [bCel, bAde, ...bHojas.map((h) => h.b)]) b.layers.toggle(0);
     moverSello(T, l, sel, quietaBase, 0, k.y + k.h * 0.8, k.z + 0.045);
   };
@@ -583,14 +605,14 @@ function heladera(o: Obra, estilo: EstiloSala): number {
   for (let k = 0; k < Math.floor(ancho / 0.08) - 2; k++) T.fijo('metal', caja(0.046, 0.05, 0.004, -ancho / 2 + 0.12 + k * 0.08, 0.075, 0.302, { r: 0 }));
   for (let c = 1; c < def.columnas; c++) T.fijo('pintado', caja(0.03, H, 0.73, (c - def.columnas / 2) * col, zocalo + H / 2, -0.012, { c: MENTA, r: 0.004 }));
   // arriba: cajas térmicas y frascos, atrás del cartel
-  const alto = corona(o, tope + 0.036, 0.2, 0.02, 0.4, 'pintado', 'cajas frascos', '#8d9a98');
+  const alto = corona(o, tope + 0.0372, 0.2, 0.02, 0.4, 'pintado', 'cajas frascos', '#8d9a98');
 
   const iw = 0.885, id = 0.67, ih = 0.796, yi = 0.02, zi = -0.03, wH = 0.4625, hH = 0.812, yH = 0.012, lw = 0.37, lh = (lw * RH) / RW;
   for (let i = 0; i < def.columnas * def.filas; i++) {
     const c = i % def.columnas, f = Math.floor(i / def.columnas), x = (c + 0.5 - def.columnas / 2) * col, y = zocalo + (def.filas - 1 - f) * fila;
     const carga = o.cargas[i] ?? { cupo: 4, tam: { w: 0.2, h: 0.2, d: 0.2 } }, rep = repartir(carga, { w: iw - 0.03, d: id - 0.05, alto: ih - 0.01, estantes: [2, 3], grosor: 0.012 }), pisoI = yi + 0.01, alza = (ih - 0.01) / rep.estantes;
-    T.fijo('pintado', caja(col - 0.028, fila - yH - hH - 0.004, 0.03, x, y + (fila + yH + hH) / 2 - 0.002, F - 0.012, { c: MENTA2, r: 0.005 }),
-      caja(col - 0.03, 0.028, 0.055, x, y + 0.007, F - 0.03, { c: MENTA2, r: 0.004 }), caja(col - 0.03, 0.02, 0.06, x, y + yi + ih + 0.01, F - 0.034, { c: MENTA2, r: 0 }), ...[-1, 1].map((s) => caja(0.022, ih + 0.02, 0.055, x + s * (iw / 2 + 0.01), y + yi + ih / 2, F - 0.03, { c: MENTA2, r: 0 })),
+    T.fijo('pintado', caja(col - 0.028, fila - yH - hH - 0.004, 0.03, x, y + (fila + yH + hH) / 2 - 0.002, F - 0.0125, { c: MENTA2, r: 0.005 }),
+      caja(col - 0.03, 0.028, 0.055, x, y + 0.007, F - 0.036, { c: MENTA2, r: 0.004 }), caja(col - 0.03, 0.02, 0.06, x, y + yi + ih + 0.01, F - 0.0375, { c: MENTA2, r: 0 }), ...[-1, 1].map((s) => caja(0.022, ih + 0.02, 0.055, x + s * (iw / 2 + 0.01), y + yi + ih / 2, F - 0.0365, { c: MENTA2, r: 0 })),
       // termómetro de aguja
       cilindro(0.021, 0.021, 0.004, 0, 0, 0, 10, '#fbf8ea').rotateX(Math.PI / 2).translate(x + 0.37, y + (fila + yH + hH) / 2 - 0.003, F + 0.01), caja(0.003, 0.017, 0.002, 0, 0.006, 0, { c: '#b8392b', r: 0 }).rotateZ(0.7 - rnd() * 1.1).translate(x + 0.37, y + (fila + yH + hH) / 2 - 0.006, F + 0.013));
     const yr = y + (fila + yH + hH) / 2 - 0.003, pap = T.movil('papel', lamina(lw, lh, x, yr, F + 0.0075, recRotulo(i)));
@@ -603,7 +625,7 @@ function heladera(o: Obra, estilo: EstiloSala): number {
       T.fijo('metal', barra(V(x - iw / 2, yb, zf), V(x + iw / 2, yb, zf), 0.006, 6, true), barra(V(x - iw / 2, yb + 0.016, zf + 0.002), V(x + iw / 2, yb + 0.016, zf + 0.002), 0.004, 5, true), barra(V(x - iw / 2, yb, zb), V(x + iw / 2, yb, zb), 0.005, 4, true), ...Array.from({ length: 13 }, (_, j) => { const xx = x + (j / 12 - 0.5) * (iw - 0.03); return barra(V(xx, yb, zf), V(xx, yb, zb), 0.0028, 3, true); }));
     }
     const t = 0.048;
-    const l = conHojas(o, i, x, y, { col, fila, w: wH, h: hH, y: yH, z: F, peso: 44 }, (s) => {
+    const l = conHojas(o, i, x, y, { col, fila, w: wH, h: hH, y: yH, z: F, peso: 44, g: 0.0405 }, (s) => {
       const cx = (s * wH) / 2, a = wH - 0.004, xm = s * (wH - t / 2 - 0.004);
       return {
         pintado: [...marco(a - t * 2, hH - t * 2, t, 0.034, cx, hH / 2, 0.021, { c: ESM, r: 0.009 }), ...marco(a - t * 2 + 0.01, hH - t * 2 + 0.01, 0.022, 0.01, cx, hH / 2, 0.001, { c: '#4a5250', r: 0 }), ...marco(a - t * 2 - 0.014, hH - t * 2 - 0.014, 0.007, 0.006, cx, hH / 2, 0.0375, { c: '#5a6462', r: 0 })],
@@ -644,7 +666,7 @@ function vitrina(o: Obra): number {
     // forro de terciopelo en el fondo y los estantes
     T.fijo('pano', caja(iw, ih, 0.006, x, y + yi + ih / 2, zi - id / 2 + 0.01, { r: 0 }), ...[-1, 1].map((s) => caja(0.004, ih, id, x + s * (iw / 2 + 0.002), y + yi + ih / 2, zi, { r: 0 })), ...Array.from({ length: rep.estantes }, (_, e) => caja(iw - 0.006, 0.006, id - (e ? 0.03 : 0.01), x, y + pisoI + e * alza - 0.003, zi, { r: 0 })));
     for (let e = 1; e < rep.estantes; e++) T.fijo('madera', caja(iw - 0.002, 0.011, id - 0.02, x, y + pisoI + e * alza - 0.0115, zi, { r: 0.003 }));
-    const t = 0.034, l = conHojas(o, i, x, y, { col, fila, w: wH, h: hH, y: yH, z: F, peso: 58 }, (s) => {
+    const t = 0.034, l = conHojas(o, i, x, y, { col, fila, w: wH, h: hH, y: yH, z: F, peso: 58, g: 0.024 }, (s) => {
       const cx = (s * wH) / 2, a = wH - 0.003, xm = s * (wH - t / 2 - 0.003);
       return {
         madera: marco(a - t * 2, hH - t * 2, t, 0.022, cx, hH / 2, 0.013, { r: 0.005 }),
@@ -669,7 +691,7 @@ export const armarMueble: FabricaMueble = (def, cargas, estilo) => {
     paso(dt) { for (const l of lugares) l.paso(dt); },
     soltar() {
       grupo.removeFromParent(); T.soltar();
-      for (const l of lugares) for (const b of l.blancos) (b as THREE.Mesh).geometry.dispose();
+      for (const l of lugares) for (const b of [...l.blancos, ...l.contorno]) (b as THREE.Mesh).geometry.dispose();
       propios.forEach((p) => p.dispose());
     },
   };

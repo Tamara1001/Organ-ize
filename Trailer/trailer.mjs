@@ -7,7 +7,7 @@
 //   node Trailer/trailer.mjs hoja|animatic|final|guion|revisar     lo hace el motor de montaje
 // El montaje usa la skill «trailers»; si está en otra carpeta, definir TRAILERS.
 import { execFileSync } from 'node:child_process'; import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { homedir } from 'node:os'; import { join } from 'node:path'; import { pathToFileURL } from 'node:url';
-import { grabar, servidor, LANG } from './grabar.mjs'; import { componer } from './epica.js'; import { abrir } from '../herramientas/promo/chrome.mjs';
+import { grabar, servidor, LANG } from './grabar.mjs'; import { componer as epica } from './epica.js'; import { componer as movida } from './movida.js'; import { abrir } from '../herramientas/promo/chrome.mjs';
 const AQUI = import.meta.dirname, MOTOR = join(process.env.TRAILERS ?? join(homedir(), '.claude/skills/trailers'), 'motor'), CORTO = process.env.FORMA === 'v', EN = !CORTO && LANG === 'en', FORMATO = CORTO ? 'v' : 'h';
 const [NOMBRE, MUSICA, SALIO, COPIA] = CORTO ? ['plan-corto.json', 'salida/musica-corto.wav', 'salida/plan-corto-v.mp4', 'salida/organ-ize-corto.mp4'] : EN ? ['plan-en.json', 'salida/musica-en.wav', 'salida/plan-en-h.mp4', 'salida/organ-ize-trailer-en.mp4'] : ['plan.json', 'salida/musica.wav', 'salida/Trailer-h.mp4', 'salida/organ-ize-trailer.mp4'], PLAN = join(AQUI, NOMBRE);
 // el plan en inglés se arma cada vez: hay un solo plan para corregir
@@ -18,7 +18,7 @@ if (EN) {
 }
 // «¡Vos!» es una página que dibuja encima de una toma: suena esa toma
 const oir = (f) => { const j = join(AQUI, (typeof f.toma === 'string' ? f.toma : f.archivo) ?? '-', 'toma.json'); return existsSync(j) ? JSON.parse(readFileSync(j, 'utf8')).sonidos : []; };
-/** El corto: la música épica más los efectos del juego, que la bajan un poco cuando suenan. Un limitador cuida el tope. */
+/** La música más los efectos del juego, que la bajan un poco cuando suenan. Un limitador cuida el tope. */
 function junta([a, b], crudo, r) {
   const f = new Float32Array(crudo.buffer.slice(crudo.byteOffset, crudo.byteOffset + crudo.length)), n = a.length, sale = Buffer.alloc(n * 4), g = new Float32Array(n), VE = process.env.SIN_EFECTOS ? 0 : +(process.env.EFECTOS ?? 3.4), mira = 240; let e = 0, pico = 0, lim = 1; const x = [new Float32Array(n), new Float32Array(n)];
   for (let i = 0; i < n; i++) { const l = (f[i * 2] ?? 0) * VE, d = (f[i * 2 + 1] ?? 0) * VE, q = Math.max(Math.abs(l), Math.abs(d)); e += (q - e) * (q > e ? 0.01 : 0.00015); const baja = 1 / (1 + e * 1.4); x[0][i] = a[i] * baja + l; x[1][i] = b[i] * baja + d; }
@@ -34,7 +34,7 @@ export async function musica() {
   const s = await servidor(), c = await abrir(640, 360); await c.ir(s.url + '/herramientas/promo/index.html');
   const r = await c.js(`const m = await import('/Trailer/mezcla.js'); return await m.mezclar(${JSON.stringify({ escenas, dur: L.dur, bpm: plan.musica.bpm, corto: CORTO, ...(process.env.SIN_EFECTOS ? { fx: 0 } : {}) })})`); if (c.errores.length) console.log([...new Set(c.errores)].join('\n')); await c.cerrar(); await s.cerrar();
   // los pedazos se codificaron por separado, pero cada uno es múltiplo de 3 bytes: se pueden pegar
-  const pcm = CORTO ? junta(componer({ escenas, dur: L.dur, bpm: plan.musica.bpm }), Buffer.from(r.crudo, 'base64'), r) : Buffer.from(r.pcm, 'base64'), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(48000, 24); h.writeUInt32LE(192000, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  const pcm = junta((CORTO ? epica : movida)({ escenas, dur: L.dur, bpm: plan.musica.bpm }), Buffer.from(r.crudo, 'base64'), r), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(48000, 24); h.writeUInt32LE(192000, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   writeFileSync(join(AQUI, MUSICA), Buffer.concat([h, pcm])); console.log(`música: ${L.dur} s, ${r.n} efectos del juego, pico ${r.pico.toFixed(2)}`);
 }
 const motor = (...a) => execFileSync(process.execPath, [join(MOTOR, 'render.mjs'), a[0], PLAN, ...a.slice(1)], { stdio: 'inherit' });

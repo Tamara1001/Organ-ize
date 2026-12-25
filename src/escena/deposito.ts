@@ -13,14 +13,15 @@ function malla(g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0):
 }
 export interface Adorno { id: Premio; grupo: THREE.Group; toque: Resorte; baile: number; cada?: (h: number, a: Adorno) => void }
 
-const GATO = { mesa: new THREE.Vector3(6.75, 0.02, 2.1), ventana: new THREE.Vector3(-6.15, 2.74, -5.0) };
+const GATO = { mesa: new THREE.Vector3(6.75, 0.02, 2.1), ventana: new THREE.Vector3(-8.75, 4.63, -5.0) };
 
 export class Deposito {
   readonly grupo = new THREE.Group();
   readonly maderas: Maderas;
   readonly adornos = new Map<Premio, Adorno>();
-  private ventana: THREE.SpotLight;
   private agujas: THREE.Mesh[] = [];
+  /** Los premios que van sobre la cajonera. En el menú se corren lejos en vez de esconderse: la lámpara tiene luz propia, y sacarla obliga a rehacer todos los materiales. */
+  private premios = new THREE.Group();
 
   constructor(r: THREE.WebGLRenderer, readonly escena: THREE.Scene) {
     const pm = new THREE.PMREMGenerator(r);
@@ -45,17 +46,17 @@ export class Deposito {
 
     // luz
     escena.add(new THREE.HemisphereLight('#ffe3c2', '#6b4a36', 0.62));
-    const s = this.ventana = new THREE.SpotLight('#ffcf94', 3.1, 0, 0.62, 0.55, 0);
+    const s = new THREE.SpotLight('#ffcf94', 3.1, 0, 0.62, 0.55, 0);
     s.position.set(-10.5, 13, 8.5); s.target.position.set(0.4, 0, -0.2); s.map = galleta(); s.castShadow = true;
     s.shadow.mapSize.set(2048, 2048); s.shadow.camera.near = 6; s.shadow.camera.far = 30; s.shadow.bias = -0.0004; s.shadow.normalBias = 0.025; s.shadow.radius = 5;
     escena.add(s, s.target);
     const rel = new THREE.DirectionalLight('#a9c4e0', 0.5); rel.position.set(9, 7, 5); escena.add(rel);
     this.crearAdornos();
   }
-  sombras(alta: boolean) { this.ventana.shadow.mapSize.setScalar(alta ? 2048 : 1024); this.ventana.shadow.map?.dispose(); this.ventana.shadow.map = null as never; }
+
 
   private pizarron() {
-    const g = new THREE.Group(); g.position.set(0, 4.5, -5.5);
+    const g = new THREE.Group(); g.position.set(0, 7.15, -5.5); g.scale.set(1.42, 1.42, 1);
     g.add(malla(new THREE.PlaneGeometry(6.6, 2.7), std('#ffffff', 0.9, { map: pizarra() }), 0, 0, 0.07));
     const m = this.maderas.cajon;
     for (const y of [-1.42, 1.42]) { const b = tabla(6.95, 0.18, 0.16, m); b.position.set(0, y, 0.06); g.add(b); }
@@ -66,7 +67,7 @@ export class Deposito {
     this.grupo.add(g);
   }
   private ventanal() {
-    const g = new THREE.Group(); g.position.set(-7.4, 5, -5.55);
+    const g = new THREE.Group(); g.position.set(-8.6, 6.95, -5.55);
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const x = c.getContext('2d')!, d = x.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, '#ffe7b8'); d.addColorStop(0.6, '#ffd08c'); d.addColorStop(1, '#e9b87c'); x.fillStyle = d; x.fillRect(0, 0, 256, 256);
     x.filter = 'blur(5px)'; for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${120 + Math.random() * 50},${140 + Math.random() * 40},80,.5)`; x.beginPath(); x.arc(Math.random() * 256, 180 + Math.random() * 90, 26, 0, 7); x.fill(); }
@@ -78,7 +79,7 @@ export class Deposito {
     this.grupo.add(g);
   }
   private repisa() {
-    const g = new THREE.Group(); g.position.set(7.3, 3.3, -5.15);
+    const g = new THREE.Group(); g.position.set(8.9, 5.0, -5.15);
     for (const y of [0, 2.1]) { const e = tabla(5.4, 0.12, 0.95, this.maderas.mueble); e.position.y = y; g.add(e); }
     const vidrio = new THREE.MeshPhysicalMaterial({ color: '#e8f4ee', roughness: 0.08, transparent: true, opacity: 0.24, clearcoat: 1, envMapIntensity: 2.5, depthWrite: false });
     ([['rinon_d', '#d8b24a', -2.1, 0, 0.55], ['encefalo', '#a6bd83', -1.05, 0, 0.48], ['corazon', '#cf9a4a', 1.9, 2.1, 0.5]] as const).forEach(([id, col, x, y, s]) => {
@@ -98,7 +99,7 @@ export class Deposito {
     this.grupo.add(g);
   }
   private reloj() {
-    const g = new THREE.Group(); g.position.set(4.45, 5.9, -5.45);
+    const g = new THREE.Group(); g.position.set(5.75, 8.35, -5.45);
     const a = malla(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 40), std('#5c3a24', 0.5)); a.rotation.x = Math.PI / 2; g.add(a);
     const b = malla(new THREE.CircleGeometry(0.53, 40), std('#fbf4e0', 0.8), 0, 0, 0.085); g.add(b);
     for (let i = 0; i < 12; i++) { const m = malla(new THREE.BoxGeometry(0.03, i % 3 ? 0.07 : 0.12, 0.01), std('#4a3a30'), Math.sin((i * Math.PI) / 6) * 0.44, Math.cos((i * Math.PI) / 6) * 0.44, 0.09); m.rotation.z = (-i * Math.PI) / 6; g.add(m); }
@@ -109,11 +110,11 @@ export class Deposito {
     const hoja = (tipo: number, x: number, z: number, r: number, y: number) => { const h = malla(new THREE.PlaneGeometry(1.75, 2.4, 1, 1), std('#ffffff', 0.92, { map: apunte(tipo) }), x, y, z); h.rotation.set(-Math.PI / 2, 0, r); h.castShadow = false; this.grupo.add(h); };
     hoja(0, -7.35, 1.5, 0.22, 0.012); hoja(1, -7.9, 3.1, -0.16, 0.018); hoja(2, 7.7, 2.7, -0.24, 0.012); hoja(4, 6.95, 0.75, 0.13, 0.016);
     const nota = (t: string, c: string, x: number, y: number, z: number, r: number, plano = false) => { const q = new THREE.PlaneGeometry(0.72, 0.72, 1, 4), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.pow(Math.max(0, -P.getY(i) + 0.1), 2) * 0.35); q.computeVertexNormals(); const k = malla(q, std('#ffffff', 0.9, { map: nota3d(t, c), side: THREE.DoubleSide }), x, y, z); if (plano) k.rotation.set(-Math.PI / 2, 0, r); else k.rotation.z = r; this.grupo.add(k); };
-    nota('NO tocar|la vianda', '#ffd968', 3.9, 4.35, -5.52, 0.06); nota('parcial|LUNES', '#ffb3a4', 3.95, 3.45, -5.52, -0.08); nota('devolver|el fémur', '#b9dfa9', -4.3, 5.5, -5.52, 0.07); nota('regar la|planta', '#ffd968', -4.25, 4.55, -5.52, -0.05);
+    nota('NO tocar|la vianda', '#ffd968', 5.55, 7.05, -5.52, 0.06); nota('parcial|LUNES', '#ffb3a4', 5.65, 6.1, -5.52, -0.08); nota('devolver|el fémur', '#b9dfa9', -5.65, 7.3, -5.52, 0.07); nota('regar la|planta', '#ffd968', -5.55, 6.3, -5.52, -0.05);
     nota('repasar|carpo', '#b9dfa9', 7.1, 0.03, 3.7, 0.3, true);
   }
   private lapicero() {
-    const g = new THREE.Group(); g.position.set(-7.1, 0, -0.9);
+    const g = new THREE.Group(); g.position.set(-7.5, 0, -0.75);
     g.add(malla(new THREE.LatheGeometry(V2([0, 0], [0.36, 0], [0.38, 0.05], [0.38, 0.8], [0.33, 0.8], [0.33, 0.08], [0, 0.08]), 28), std('#4f7d78', 0.35)));
     ['#e8a93b', '#c8402f', '#3f6fa3', '#f2e04c', '#e97fa0'].forEach((c, i) => { const l = malla(new THREE.CylinderGeometry(0.045, 0.045, 1.25, 8), std(c, 0.5), Math.cos(i * 1.3) * 0.15, 0.75, Math.sin(i * 1.3) * 0.15); l.rotation.set(Math.sin(i * 1.3) * 0.2, 0, -Math.cos(i * 1.3) * 0.2); g.add(l); });
     this.grupo.add(g);
@@ -123,13 +124,19 @@ export class Deposito {
 
   // ---------- adornos que se ganan ----------
   private crearAdornos() {
+    this.grupo.add(this.premios);
     const Y = ALTO + 0.08, Z = FRENTE - PROF / 2 - 0.35;
-    const alta = (id: Premio, x: number, z: number, g: THREE.Group, cada?: Adorno['cada']) => { g.position.set(x, Y, z); g.visible = false; g.traverse((o) => { o.userData.adorno = id; }); this.grupo.add(g); this.adornos.set(id, { id, grupo: g, toque: new Resorte(0, 260, 9), baile: 0, cada }); };
+    const alta = (id: Premio, x: number, z: number, g: THREE.Group, cada?: Adorno['cada']) => { g.position.set(x, Y, z); g.visible = false; g.traverse((o) => { o.userData.adorno = id; }); (id === 'gato' ? this.grupo : this.premios).add(g); this.adornos.set(id, { id, grupo: g, toque: new Resorte(0, 260, 9), baile: 0, cada }); };
 
     const mate = new THREE.Group(), cuero = std('#7a3d22', 0.55), metal = std('#d8d8d4', 0.25, { metalness: 0.9, envMapIntensity: 2.2 });
-    mate.add(malla(new THREE.LatheGeometry(V2([0, 0], [0.18, 0], [0.32, 0.12], [0.37, 0.32], [0.3, 0.54], [0.26, 0.62], [0.23, 0.62], [0.23, 0.53], [0, 0.53]), 32), cuero));
-    mate.add(malla(new THREE.TorusGeometry(0.25, 0.035, 10, 32).rotateX(Math.PI / 2), metal, 0, 0.62, 0), malla(new THREE.CircleGeometry(0.22, 24).rotateX(-Math.PI / 2), std('#6d7a3c', 1), 0, 0.57, 0));
-    const bomb = malla(new THREE.CylinderGeometry(0.022, 0.022, 0.85, 8), metal, 0.14, 0.86, 0); bomb.rotation.z = -0.35; mate.add(bomb);
+    // calabaza cerrada: la pared baja por afuera, da la vuelta en el borde y entra hasta el fondo; la yerba la tapa de lado a lado
+    const perfil = new THREE.CatmullRomCurve3(([[0.02, 0], [0.17, 0.005], [0.29, 0.07], [0.365, 0.21], [0.37, 0.34], [0.325, 0.47], [0.27, 0.56], [0.25, 0.63]] as const).map(([x, y]) => new THREE.Vector3(x, y, 0))).getPoints(26).map((q) => new THREE.Vector2(q.x, q.y));
+    mate.add(malla(new THREE.LatheGeometry(perfil, 40), cuero), malla(new THREE.LatheGeometry(V2([0.262, 0.635], [0.205, 0.63], [0.2, 0.6], [0.205, 0.5], [0.23, 0.36], [0.2, 0.22], [0, 0.18]), 40), std('#3f2415', 0.9, { side: THREE.DoubleSide })));
+    mate.add(malla(new THREE.LatheGeometry(V2([0.275, 0.52], [0.292, 0.535], [0.29, 0.6], [0.272, 0.655], [0.24, 0.672], [0.208, 0.655], [0.2, 0.615], [0.2, 0.57]), 40), metal));
+    const yerba = new THREE.RingGeometry(0.001, 0.222, 36, 7).rotateX(-Math.PI / 2), py = yerba.attributes.position;
+    for (let i = 0; i < py.count; i++) { const x = py.getX(i), z = py.getZ(i), r = Math.hypot(x, z); py.setY(i, -x * 0.16 + (r > 0.2 ? 0 : Math.sin(x * 91 + z * 57) * 0.006 + Math.sin(z * 133) * 0.004)); } yerba.computeVertexNormals();
+    mate.add(malla(yerba, std('#7c8a3f', 1), 0, 0.565, 0));
+    const bomb = malla(new THREE.CylinderGeometry(0.02, 0.022, 0.95, 12), metal, 0.18, 0.83, 0); bomb.rotation.z = -0.35; mate.add(bomb);
     const termo = malla(new THREE.LatheGeometry(V2([0, 0], [0.24, 0], [0.26, 0.04], [0.26, 1], [0.2, 1.12], [0.2, 1.16], [0.22, 1.17], [0.22, 1.4], [0, 1.42]), 32), std('#3f7a6b', 0.3, { metalness: 0.4 }), -0.78, 0, -0.15); mate.add(termo);
     const vapor = new THREE.Group(); for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: '#fff6e6', transparent: true, opacity: 0.1, depthWrite: false })); vapor.add(s); } mate.add(vapor);
     vapor.children.forEach((s) => { const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d')!, d = x.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#fff'); d.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = d; x.fillRect(0, 0, 64, 64); (s as THREE.Sprite).material.map = new THREE.CanvasTexture(k); });
@@ -181,6 +188,9 @@ export class Deposito {
     a.grupo.position.copy(si ? GATO.mesa : GATO.ventana); a.grupo.rotation.y = si ? -0.35 : 0.25;
     if (a.grupo.visible) { a.toque.x = -0.95; a.toque.v = 5; }
   }
+  /** En el menú, arriba del mueble van las cosas para usar; los premios vuelven con la mesa. */
+  /** Bajan mientras el mueble del menú sube, y al revés: así nunca se ven unos encima de los otros. */
+  guardarPremios(cuanto: number) { this.premios.position.y = cuanto > 0.97 ? -60 : -4.5 * Math.min(1, Math.max(0, cuanto) * 1.6); }
   mostrar(id: Premio, conSalto: boolean) {
     const a = this.adornos.get(id)!;
     if (a.grupo.visible) return;
