@@ -11,3 +11,11 @@
 .tx.gigante { -webkit-text-stroke: .2em var(--borde); font-variation-settings: "wght" 850; }
 /* un poco más abajo del medio, donde el panel de turnos está vacío */
 .tx.nota.baja { margin-top: 220px; max-width: 600px; }
+/* el corto vertical: palabras enormes, y la dirección entra a lo ancho */
+.v .tx.gigante { top: 21% !important; max-width: 94%; font-size: 156px; line-height: 1.04; letter-spacing: -.01em; word-spacing: .16em; font-variation-settings: "wght" 850; color: #fff; -webkit-text-stroke: .2em var(--borde); paint-order: stroke fill; text-shadow: 0 .07em 0 #4d0816; }
+.v .tx.nota.url { font-size: 50px; line-height: 72px; padding: 22px 44px 20px 88px; max-width: 94%; }
+/* la palabra que importa va al revés, como en el logo: roja con borde blanco */
+.v .tx.gigante em { color: #d81a30; -webkit-text-stroke-color: #fff; text-shadow: 0 .08em 0 #4d0816; }
+
+/* la aclaración debajo del cuaderno: de dónde salen las fichas */
+.v .tx.nota.fuentes { top: 78% !important; bottom: auto !important; width: 940px; max-width: 94%; font-size: 43px; line-height: 62px; padding: 22px 40px 18px 84px; }

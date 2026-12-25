@@ -1,0 +1,55 @@
+{
+ "titulo": "Organ-ize: corto vertical, estudiar jugando",
+ "modo": "accion",
+ "fps": 30,
+ "estilo": {
+  "fuente": "../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2",
+  "fondo": "#14192e",
+  "texto": "#ffffff",
+  "acento": "#c8202f",
+  "cartel": "#ffffff",
+  "cartelTexto": "#1d2444",
+  "borde": "#c8202f",
+  "forma": "nota",
+  "cuerpo": 66,
+  "destello": "#fff6e8",
+  "css": "carteles.css",
+  "cursiva": {
+   "fuente": "../node_modules/@fontsource-variable/manuale/files/manuale-latin-wght-italic.woff2"
+  }
+ },
+ "musica": {
+  "archivo": "salida/musica-corto.wav",
+  "bpm": 200,
+  "offset": 0,
+  "volumen": 1
+ },
+ "cortarAlPulso": true,
+ "sonidosAuto": false,
+ "fundidoFinal": false,
+ "escenas": [
+  {"id":"lluvia","pulsos":6,"que":"Órganos caen por toda la sala","fuente":{"tipo":"clip","archivo":"tomas-v/lluvia","desde":0.32},"textos":[{"t":0,"dur":1.8,"texto":"¿Estudiás\n*anatomía*?","pos":"arriba","estilo":"gigante"}]},
+  {"id":"huesos","pulsos":4,"que":"Vuelo sobre las mesas llenas de huesos","fuente":{"tipo":"clip","archivo":"tomas-v/huesos","desde":0.1}},
+  {"id":"ojos","pulsos":4,"que":"Los ojos siguen la cámara","fuente":{"tipo":"clip","archivo":"tomas-v/ojos","desde":0.1},"textos":[{"t":0,"dur":1.2,"texto":"Estudiala…","pos":"arriba","estilo":"gigante"}]},
+  {"id":"femur","pulsos":6,"que":"Una mano levanta el fémur: ¡Jugando!","entra":"golpe","fuente":{"tipo":"html","archivo":"jugando-v.html","toma":"tomas-v/femur","desde":0.1}},
+  {"id":"agarra","pulsos":6,"que":"Cinco piezas de un tirón","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/agarra","desde":0.1},"textos":[{"t":0,"dur":1.8,"texto":"Reconocé","pos":"arriba","estilo":"gigante"}]},
+  {"id":"guarda","pulsos":6,"que":"Cada una a su hueco","fuente":{"tipo":"clip","archivo":"tomas-v/guarda","desde":0.1},"textos":[{"t":0,"dur":1.8,"texto":"Ubicá","pos":"arriba","estilo":"gigante"}]},
+  {"id":"sello1","pulsos":4,"que":"Se cierra: sello","fuente":{"tipo":"clip","archivo":"tomas-v/sello1","desde":0.12},"textos":[{"t":0,"dur":1.2,"texto":"Aprendé","pos":"arriba","estilo":"gigante"}]},
+  {"id":"sello2","pulsos":2,"que":"Otro","fuente":{"tipo":"clip","archivo":"tomas-v/sello2","desde":0.3}},
+  {"id":"sello3","pulsos":2,"que":"Otro","fuente":{"tipo":"clip","archivo":"tomas-v/sello3","desde":0.3}},
+  {"id":"sello4","pulsos":2,"que":"Otro","fuente":{"tipo":"clip","archivo":"tomas-v/sello4","desde":0.3}},
+  {"id":"mal","pulsos":6,"que":"La pieza equivocada sale volando","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/mal","desde":0.3},"textos":[{"t":0,"dur":1.8,"texto":"¿Mal?\n¡*Otra vez*!","pos":"arriba","estilo":"gigante"}]},
+  {"id":"indice","pulsos":6,"que":"El índice del cuaderno pasa entero","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/indice","desde":0.05},"textos":[{"t":0,"dur":1.8,"texto":"¿No la\nsabés?","apilar":1,"pos":"arriba","estilo":"gigante"}]},
+  {"id":"ficha","pulsos":14,"que":"La ficha del fémur, hasta sus fuentes","fuente":{"tipo":"clip","archivo":"tomas-v/ficha","desde":0.05},"textos":[{"t":0.4,"dur":3.8,"texto":"*115 fichas con fuentes verificadas*\nOpenStax, Kenhub, TeachMeAnatomy y Manual MSD","pos":"abajo","estilo":"nota fuentes"}]},
+  {"id":"quiz","pulsos":8,"que":"El Quiz: se escribe el nombre y sale bien","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/quiz","desde":0.1},"textos":[{"t":0,"dur":1.8,"texto":"¡Ponete\na *prueba*!","pos":"arriba","estilo":"gigante"}]},
+  {"id":"s1","pulsos":3,"que":"Archivo de huesos","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/s1","desde":0.05},"textos":[{"t":0,"dur":0.9,"texto":"Huesos","pos":"arriba","estilo":"gigante","apilar":-7.2}]},
+  {"id":"s2","pulsos":3,"que":"Sala de mano y pie","fuente":{"tipo":"clip","archivo":"tomas-v/s2","desde":0.05},"textos":[{"t":0,"dur":0.9,"texto":"Manos\ny pies","pos":"arriba","estilo":"gigante","apilar":-7.2}]},
+  {"id":"s3","pulsos":3,"que":"Cámara fría","fuente":{"tipo":"clip","archivo":"tomas-v/s3","desde":0.05},"textos":[{"t":0,"dur":0.9,"texto":"Órganos","pos":"arriba","estilo":"gigante","apilar":-7.2}]},
+  {"id":"s4","pulsos":3,"que":"Gabinete de cabeza y cuello","fuente":{"tipo":"clip","archivo":"tomas-v/s4","desde":0.05},"textos":[{"t":0,"dur":0.9,"texto":"Cabeza\ny cuello","pos":"arriba","estilo":"gigante","apilar":-7.2}]},
+  {"id":"s5","pulsos":4,"que":"Aula de prácticos","fuente":{"tipo":"clip","archivo":"tomas-v/s5","desde":0.05},"textos":[{"t":0,"dur":1.2,"texto":"¡Todo el\n*cuerpo*!","pos":"arriba","estilo":"gigante","apilar":-7.2}]},
+  {"id":"carro","pulsos":4,"que":"El carrito lleno, a las corridas","fuente":{"tipo":"clip","archivo":"tomas-v/carro","desde":0.6}},
+  {"id":"ordena","pulsos":10,"que":"El mueble se ordena solo","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/ordena","desde":0.4},"textos":[{"t":0,"dur":1.2,"texto":"Todo a\nsu lugar","pos":"arriba","estilo":"gigante"},{"t":1.2,"dur":1.8,"texto":"¡y en tu\n*cabeza*!","pos":"arriba","estilo":"gigante"}]},
+  {"id":"listo","pulsos":7,"que":"Silencio. Y cae un fémur","fuente":{"tipo":"clip","archivo":"tomas-v/listo","desde":0.1}},
+  {"id":"cierre","pulsos":10,"que":"El cajón revienta: logo y dónde jugar","entra":"golpe","fuente":{"tipo":"clip","archivo":"tomas-v/cierre","desde":0},"textos":[{"t":0.45,"dur":2.55,"texto":"Estudiá jugando, gratis\n*tamara1001.itch.io/organ-ize*","pos":"abajo","estilo":"nota url"}]}
+ ]
+}

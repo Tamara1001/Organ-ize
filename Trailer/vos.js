@@ -5,13 +5,17 @@ const O = ['M330 194a48 48 0 1 0 .1 0', 'rotate(6 330 242)'], ADM = ['M548 126V2
 const LETRAS = {
   vos: [['M78 206a.1.1 0 0 0 .1 0M78 264V362', 'rotate(9 78 284)', 1], ['M146 132L200 286L254 132', 'rotate(-5 200 208)'], O, ['M468 214Q450 190 422 197 396 206 402 226 408 241 434 246 466 253 461 274 452 296 420 291 400 287 390 270', 'rotate(-5 430 242)'], ADM],
   you: [['M134 132L194 212L254 132M194 212V288', 'rotate(-6 194 208)'], O, ['M418 198V246Q418 288 452 288 486 288 488 246V198M488 246V286', 'rotate(-3 452 242)'], ADM],
+  // la J y la u son nuevas; la g, la a y la n son las del logo
+  jugando: [['M112 206a.1.1 0 0 0 .1 0M112 264V350', 'rotate(9 112 284)', 1], ['M248 132V244Q248 290 212 290 184 290 176 264', 'rotate(-5 214 210)'], ['M298 198V246Q298 288 328 288 360 288 362 246V198M362 246V286', 'rotate(4 330 242)'], ['M452 197a43 43 0 1 0 .1 0M495 198V304Q495 350 450 350 424 350 410 335', 'rotate(-3 452 260)'], ['M582 194a46 46 0 1 0 .1 0M633 196V262Q633 284 652 283', 'rotate(4 601 240)'], ['M704 198V283M704 240Q706 198 740 198T776 240V283', 'rotate(-3 740 240)'], ['M868 194a46 46 0 1 0 .1 0M914 128V284', 'rotate(5 880 220)'], ['M1012 194a47 47 0 1 0 .1 0', 'rotate(6 1012 242)'], ['M1108 126V226M1108 286a.1.1 0 0 0 .1 0', 'rotate(9 1108 206)', 1]],
 }[palabra];
+/** Qué se ve del dibujo, su centro, dónde va el corazón y cuánto más lejos salen las chispas a los costados. */
+const [CAJA, CX, CORAZON, LARGO] = { vos: ['-80 -60 800 580', 318, 448, 1], you: ['-80 -60 800 580', 318, 330, 1], jugando: ['20 -190 1180 860', 610, 640, 1.62] }[palabra], CY = 226;
 const lim = (x) => Math.min(1, Math.max(0, x)), rebota = (u) => (u <= 0 ? 0 : u >= 1.6 ? 1 : 1 - Math.pow(2, -8 * u) * Math.cos(u * 11));
 const capa = (color, ancho, dy = 0) => `<g transform="translate(0 ${dy})">` + LETRAS.map(([d, t], i) => `<g data-l="${i}"><path d="${d}" transform="${t}" stroke="${typeof color === 'function' ? color(i) : color}" stroke-width="${ancho}"/></g>`).join('') + '</g>';
 const relleno = (i) => (LETRAS[i][2] ? 'url(#blanco)' : 'url(#rojo)'), chispa = (r) => `M0 ${-r}Q${r * 0.16} ${-r * 0.16} ${r} 0Q${r * 0.16} ${r * 0.16} 0 ${r}Q${-r * 0.16} ${r * 0.16} ${-r} 0Q${-r * 0.16} ${-r * 0.16} 0 ${-r}Z`;
 // ángulo, distancia, tamaño y cuándo sale cada una
-const CHISPAS = [[-2.75, 330, 30, 0.1], [-2.2, 285, 17, 0.2], [-1.35, 235, 24, 0.26], [-0.72, 330, 34, 0.32], [-0.2, 345, 16, 0.36], [0.45, 335, 25, 0.3], [1.5, 215, 15, 0.22], [2.5, 330, 22, 0.16]], CX = 318, CY = 226;
-document.body.innerHTML = `<canvas width="${W}" height="${H}"></canvas><svg viewBox="-80 -60 800 580"><defs>
+const CHISPAS = [[-2.75, 330, 30, 0.1], [-2.2, 285, 17, 0.2], [-1.35, 235, 24, 0.26], [-0.72, 330, 34, 0.32], [-0.2, 345, 16, 0.36], [0.45, 335, 25, 0.3], [1.5, 215, 15, 0.22], [2.5, 330, 22, 0.16]];
+document.body.innerHTML = `<canvas width="${W}" height="${H}"></canvas><svg viewBox="${CAJA}"><defs>
   <linearGradient id="rojo" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="330"><stop offset="0" stop-color="#ff7a6b"/><stop offset=".46" stop-color="#f5343f"/><stop offset=".47" stop-color="#e0162f"/><stop offset="1" stop-color="#c00a2a"/></linearGradient>
   <linearGradient id="blanco" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="350"><stop offset=".45" stop-color="#fff"/><stop offset=".46" stop-color="#ffe3e0"/><stop offset="1" stop-color="#ffc4c1"/></linearGradient>
   <radialGradient id="lg-corazon" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#ff7f73"/><stop offset=".55" stop-color="#f2303d"/><stop offset="1" stop-color="#cf1130"/></radialGradient>
@@ -29,7 +33,7 @@ window.seek = async (t) => {
   const a = t - ENTRA; svg.style.visibility = a < 0 ? 'hidden' : 'visible'; if (a < 0) return;
   letras.forEach((l, i) => { const u = (a - i * 0.075) / 0.42, k = rebota(u), [x, y] = medio[i], vive = lim((a - 0.6) * 3), giro = (1 - lim(u)) * (i % 2 ? 26 : -26) + Math.sin(a * 5 + i * 1.1) * 2.2 * vive, sube = Math.sin(a * 6.5 - i * 0.9) * 5 * vive; for (const e of l) e.setAttribute('transform', `translate(${x} ${y + sube}) rotate(${giro}) scale(${Math.max(0.001, k)} ${Math.max(0.001, k * (2 - k))}) translate(${-x} ${-y})`); });
   const r = lim(a / 0.35); rayos.setAttribute('transform', `translate(${CX} ${CY}) rotate(${a * 16}) scale(${0.4 + 0.62 * (1 - (1 - r) ** 3)})`); rayos.style.opacity = r * 0.85;
-  CHISPAS.forEach(([an, di, , t0], i) => { const u = lim((a - t0) / 0.38), s = 1 - (1 - u) ** 3, late = 0.82 + 0.3 * Math.sin(a * 8 + i * 1.7); chs[i].setAttribute('transform', `translate(${CX + Math.cos(an) * di * (0.45 + 0.55 * s)} ${CY + Math.sin(an) * di * 0.86 * (0.45 + 0.55 * s)}) rotate(${(1 - s) * 90 + Math.sin(a * 4 + i) * 9}) scale(${Math.max(0.001, s * late)})`); });
-  const k = rebota((a - 0.42) / 0.45), late = 1 + 0.07 * Math.max(0, Math.sin(a * 9)); cz.setAttribute('transform', `translate(${palabra === 'vos' ? 448 : 330} 76) rotate(${9 + Math.sin(a * 5) * 4}) scale(${Math.max(0.001, k * late * 0.62)})`);
+  CHISPAS.forEach(([an, di, , t0], i) => { const u = lim((a - t0) / 0.38), s = 1 - (1 - u) ** 3, late = 0.82 + 0.3 * Math.sin(a * 8 + i * 1.7); chs[i].setAttribute('transform', `translate(${CX + Math.cos(an) * di * LARGO * (0.45 + 0.55 * s)} ${CY + Math.sin(an) * di * 0.86 * (0.45 + 0.55 * s)}) rotate(${(1 - s) * 90 + Math.sin(a * 4 + i) * 9}) scale(${Math.max(0.001, s * late)})`); });
+  const k = rebota((a - 0.42) / 0.45), late = 1 + 0.07 * Math.max(0, Math.sin(a * 9)); cz.setAttribute('transform', `translate(${CORAZON} 76) rotate(${9 + Math.sin(a * 5) * 4}) scale(${Math.max(0.001, k * late * 0.62)})`);
 };
 window.listo = Promise.all([0, 15, 30].map(cuadro));

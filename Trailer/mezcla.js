@@ -5,14 +5,14 @@ const HZ = (m) => 440 * 2 ** ((m - 69) / 12), SR = 48000;
 // Sin los efectos que traen nota propia: encima de la música suenan a melodía desafinada.
 const CALLA = new Set(['musica', 'ambiente', 'iniciar', 'hover', 'maullido', 'nota', 'pista', 'compra', 'victoria']);
 // En estas tomas pasan decenas de cosas por segundo: los efectos se acomodan al pulso y queda uno de cada uno.
-const AL_PULSO = new Set(['ordena', 'sello1', 'sello2', 'sello3', 'sello4', 'mesa']);
+const AL_PULSO = new Set(['ordena', 'sello1', 'sello2', 'sello3', 'sello4', 'mesa']), AL_PULSO_CORTO = new Set([...AL_PULSO, 'lluvia', 'agarra', 'guarda']);
 /** Los acordes del juego, uno por compás, y una frase corta encima de algunos: [corchea, nota]. */
 const TEMA = [[41, 57, 60, 64, 67], [40, 55, 59, 62, 66], [38, 53, 57, 60, 64], [36, 52, 55, 59, 62], [45, 55, 60, 64, 71], [38, 53, 57, 60, 64], [43, 53, 57, 60, 64], [36, 52, 55, 59, 64]];
 const FRASE = [[[0, 76], [3, 79], [6, 76]], [[0, 74], [3, 71]], [[0, 72], [3, 76], [6, 74]], [[0, 71], [4, 67]], [[0, 72], [3, 76], [6, 79]], [[0, 77], [3, 76], [6, 72]], [[0, 74], [3, 77], [6, 74]], [[0, 76], [4, 72]]];
 
 // Se calcula de a ventanas de unos segundos y se suman: con todas las notas juntas en un solo contexto tarda minutos.
 const VENTANA = 5, COLA = 4;
-async function ventana(v, { escenas, bpm, fx = 0.3, mus = 0.8 }) {
+async function ventana(v, { escenas, bpm, corto, fx = 0.3, mus = 0.8 }) {
   const desde = v * VENTANA, hasta = desde + VENTANA, dentro = (t) => t >= desde && t < hasta;
   let sem = 20261224 + v * 7919; Math.random = () => ((sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0) / 4294967296);
   const ctx = new OfflineAudioContext(2, (VENTANA + COLA) * SR, SR); let ahora = 0;
@@ -25,10 +25,10 @@ async function ventana(v, { escenas, bpm, fx = 0.3, mus = 0.8 }) {
   const s = new Sonido(); s.volumenEfectos = fx; s.iniciar(); eco.delayTime.value = 120 / bpm; s.busMus.gain.cancelScheduledValues(0); s.busMus.gain.value = mus;
 
   // ---- efectos, tal como sonaron en cada toma
-  const C = 60 / bpm, cae = (b) => b * C + (b % 2 ? C * 0.14 : 0), ev = [], usado = new Set();
+  const C = 60 / bpm, cae = (b) => b * C + (!corto && b % 2 ? C * 0.14 : 0), paso = corto ? 0.5 : 1, ev = [], usado = new Set();
   for (const e of escenas) for (const [t, m, a] of e.sonidos ?? []) {
     let k = e.ini + (t - e.desde); if (CALLA.has(m) || k < e.ini - 0.001 || k >= e.ini + e.dur) continue;
-    if (AL_PULSO.has(e.id)) { k = cae(Math.round(k / C)); const q = k.toFixed(2) + m; if (usado.has(q)) continue; usado.add(q); }
+    if ((corto ? AL_PULSO_CORTO : AL_PULSO).has(e.id)) { k = cae(Math.round(k / C / paso) * paso); const q = k.toFixed(2) + m; if (usado.has(q)) continue; usado.add(q); }
     ev.push([k, m, a]);
   }
   ev.sort((a, b) => a[0] - b[0]); const ult = {}; let n = 0;
@@ -52,6 +52,8 @@ async function ventana(v, { escenas, bpm, fx = 0.3, mus = 0.8 }) {
       if (frase[i % 4]) for (const [q, m] of FRASE[k]) if (q === c) canto(p, m, (c ? 0.11 : 0.14) * v);
     }
   };
+  // el corto tiene su propia música, en epica.js: de acá salen solo los efectos
+  if (corto) { s.busFx = fx0; return { buf: ctx.startRendering(), n }; }
   // 1. el lío: acordes solos, con aire; el último compás empuja hacia el logo
   tema(en.lluvia, en.titulo - 8, { ritmo: 0, frase: [1, 0, 1, 0], desde: 2, v: 0.85 });
   for (const [q, v] of [[0, 0.12], [2, 0.14], [4, 0.2]]) bombo(en.titulo - 8 + q, v); acorde(en.titulo - 8, TEMA[6], 0.07, 2.2); bajo(en.titulo - 8, 43, 0.16); bajo(en.titulo - 4, 43, 0.19);
@@ -72,6 +74,7 @@ export async function mezclar(o) {
   const N = Math.ceil(o.dur * SR), c = [new Float32Array(N), new Float32Array(N)], azar = Math.random; let n = 0;
   const cola = [...Array(Math.ceil(o.dur / VENTANA)).keys()], hilo = async () => { for (let v; (v = cola.shift()) !== undefined; ) { const x = await ventana(v, o), b = await x.buf; n += x.n; for (const k of [0, 1]) { const d = b.getChannelData(k), a = v * VENTANA * SR; for (let i = 0; i < d.length && a + i < N; i++) c[k][a + i] += d[i]; } } };
   await Promise.all([hilo(), hilo(), hilo()]); Math.random = azar;
+  if (o.corto) { const f = new Float32Array(N * 2); for (let i = 0; i < N; i++) { f[i * 2] = c[0][i]; f[i * 2 + 1] = c[1][i]; } const u = new Uint8Array(f.buffer), p = []; for (let i = 0; i < u.length; i += 32766) p.push(btoa(String.fromCharCode(...u.subarray(i, i + 32766)))); return { crudo: p.join(''), n }; }
   // compresor suave: baja lo que pasa de 0,45 y deja respirar el resto
   let env = 0, pico = 0; const at = Math.exp(-1 / (SR * 0.006)), re = Math.exp(-1 / (SR * 0.16));
   for (let i = 0; i < N; i++) { const x = Math.max(Math.abs(c[0][i]), Math.abs(c[1][i])); env = x > env ? x + (env - x) * at : x + (env - x) * re; const g = env > 0.45 ? (0.45 * (env / 0.45) ** 0.5) / env : 1; c[0][i] *= g; c[1][i] *= g; pico = Math.max(pico, Math.abs(c[0][i]), Math.abs(c[1][i])); }

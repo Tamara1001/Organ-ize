@@ -1,12 +1,12 @@
 // Las tomas del trailer. Cada una arma su situación (`antes`) y después actúa (`hace`) mientras se graba.
 // Para sumar o cambiar una: tocarla acá y correr  node Trailer/trailer.mjs grabar nombre
 import { S, V, animar, apuntar, centro, cine, clic, curva, dicho, e, esperar, frente, guardarYa, interfaz, ir, llevar, llueven, lugar, mirar, mueble, ordenada, parado, pieza, quitarOlvidos, suLugar, tomar, turno } from './estudio.js';
-const d = () => S.dep, cerca = (x, z, r) => (p) => Math.hypot(p.nodo.position.x - x, p.nodo.position.z - z) < r, enMesa = (p) => p.nodo.position.y > 0.3;
-const plano = (dur, pag, id, poses, o = {}) => ({ dur, pag, antes: async () => { await turno(id); await o.antes?.(); cine(poses(), dur, o); }, hace: o.hace });
+const d = () => S.dep; export const cerca = (x, z, r) => (p) => Math.hypot(p.nodo.position.x - x, p.nodo.position.z - z) < r, enMesa = (p) => p.nodo.position.y > 0.3;
+export const plano = (dur, pag, id, poses, o = {}) => ({ dur, pag, antes: async () => { await turno(id); await o.antes?.(); cine(poses(), dur, o); }, hace: o.hace });
 /** Deja en la sala solo lo que falta para completar un lugar. */
-const falta = (rotulo, n = 1) => { const l = lugar(rotulo), ps = d().piezas.filter((p) => p.donde === 'sala' && suLugar(p) === l).slice(0, n); return { l, ps }; };
+export const falta = (rotulo, n = 1) => { const l = lugar(rotulo), ps = d().piezas.filter((p) => p.donde === 'sala' && suLugar(p) === l).slice(0, n); return { l, ps }; };
 /** Como lo dejaron los estudiantes: las piezas tiradas y, a la vista, lo que se olvidaron. */
-const dejados = () => { const [a, b, c] = d().olvidos; a?.o.position.set(-3.1, 0, 2.35); if (b) b.o.position.set(-2.6, 0, 1.9); if (c) c.o.position.set(-3.75, 0.78, 1.55); for (const o of d().olvidos) o.o.visible = true; d().sombras = true; };
+export const dejados = () => { const [a, b, c] = d().olvidos; a?.o.position.set(-3.1, 0, 2.35); if (b) b.o.position.set(-2.6, 0, 1.9); if (c) c.o.position.set(-3.75, 0.78, 1.55); for (const o of d().olvidos) o.o.visible = true; d().sombras = true; };
 
 /** Las últimas que faltan, tiradas en el piso atrás de las mesadas: desde adelante no se ven. */
 const ATRAS = [['higado', -3.45, -0.5], ['corazon', -4.45, -0.42], ['pulmon_d', -2.65, -0.62], ['encefalo', -0.45, -2.65], ['estomago', 0.5, -2.7], ['rinon_d', 3.1, -0.45], ['intestino_grueso', 3.9, -0.62], ['pancreas', 4.75, -0.45]];
@@ -76,7 +76,7 @@ export const TOMAS = {
 };
 /** La maqueta que hay sobre un mueble: dónde está, hacia dónde mira el mueble y su costado. */
 function mini(id) { const m = mueble(id), r = m.grupo.userData.repisa, a = (m.def.giro * Math.PI) / 2, n = V(Math.sin(a), 0, Math.cos(a)), t = V(Math.cos(a), 0, -Math.sin(a)); return [V(m.def.x, r.y, m.def.z).addScaledVector(t, r.x).addScaledVector(n, r.z), n, t]; }
-function centroLado(l) { const m = l.mueble.def, a = (m.giro * Math.PI) / 2, c = centro(l); return (c.x - m.x) * Math.cos(a) - (c.z - m.z) * Math.sin(a); }
+export function centroLado(l) { const m = l.mueble.def, a = (m.giro * Math.PI) / 2, c = centro(l); return (c.x - m.x) * Math.cos(a) - (c.z - m.z) * Math.sin(a); }
 function sellar(rotulo, pag, id) {
   return { dur: 2.6, pag, antes: async () => { await turno(id); quitarOlvidos(); d().terminar = () => {}; const l = (S.l = d().lugares.find((x) => x.def.rotulo.startsWith(dicho(rotulo)))), ps = (S.ps = d().piezas.filter((p) => suLugar(p) === l).slice(0, 1)); ordenada((p) => ps.includes(p)); d().abrir(l); const k = centroLado(l), y = centro(l).y, m = l.mueble.def.id; cine([{ p: frente(m, 1.5, k + 0.5, Math.max(1.25, y + 0.45)), m: frente(m, 0.35, k, y), f: 38 }, { p: frente(m, 1.35, k + 0.3, Math.max(1.2, y + 0.4)), m: frente(m, 0.35, k, y), f: 36 }], 2.6, { curva: curva.lineal }); }, previa: 0.6, hace: async () => { const D = d(), p = S.ps[0]; if (p) { p.nodo.position.copy(frente(S.l.mueble.def.id, 1.3, centroLado(S.l) - 0.5, centro(S.l).y + 0.7)); D.guardarEn(p, S.l); if (p.viaje) p.viaje.dur = 0.32; } await esperar(0.5); D.cerrar(S.l); }, despues: () => { delete S.dep.terminar; } };
 }

@@ -2,11 +2,12 @@
 //   node Trailer/grabar.mjs            todas          node Trailer/grabar.mjs guarda,mal     solo esas
 //   IDIOMA=en ...                      el juego en inglés, en Trailer/tomas-en
 //   LIMITE=360 ...                 segundos que puede tardar una toma; si se pasa o falla, se reintenta una vez con otro Chrome
+//   FORMA=v ...                    el corto vertical: tomas-v.js, en Trailer/tomas-v
 //   MUESTRA=6 ...                      6 cuadros por toma, para mirar        FPS=60, HILOS=3, MEMORIA=6
 import { createServer } from 'vite'; import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { freemem } from 'node:os'; import { abrir, dormir } from '../herramientas/promo/chrome.mjs';
-const AQUI = import.meta.dirname, FPS = +(process.env.FPS ?? 30), MUESTRA = +(process.env.MUESTRA ?? 0), SALE = join(AQUI, MUESTRA ? 'salida/muestra' : process.env.IDIOMA === 'en' ? 'tomas-en' : 'tomas'), W = 1920, H = 1080, PR = +(process.env.NITIDEZ ?? 1.5);
-// IDIOMA=en graba el juego en inglés, en su propia carpeta
-export const LANG = process.env.IDIOMA === 'en' ? 'en' : 'es', DONDE = LANG === 'en' ? 'tomas-en' : 'tomas';
+const AQUI = import.meta.dirname, FPS = +(process.env.FPS ?? 30), MUESTRA = +(process.env.MUESTRA ?? 0), SALE = join(AQUI, MUESTRA ? 'salida/muestra' : process.env.FORMA === 'v' ? 'tomas-v' : process.env.IDIOMA === 'en' ? 'tomas-en' : 'tomas'), PARADO = process.env.FORMA === 'v', W = PARADO ? 1080 : 1920, H = PARADO ? 1920 : 1080, PR = +(process.env.NITIDEZ ?? 1.5);
+// IDIOMA=en graba el juego en inglés, en su propia carpeta. El corto vertical está solo en español
+export const LANG = !PARADO && process.env.IDIOMA === 'en' ? 'en' : 'es', DONDE = LANG === 'en' ? 'tomas-en' : 'tomas';
 export async function servidor() { const s = await createServer({ root: join(AQUI, '..'), logLevel: 'error', server: { port: 5190, strictPort: false, hmr: false, watch: { ignored: ['**'] } }, cacheDir: 'node_modules/.vite-trailer' }); await s.listen(); return { url: s.resolvedUrls.local[0].replace(/\/$/, ''), cerrar: () => s.close() }; }
 const ESTILO = '#lienzo{filter:contrast(1.06) saturate(1.08)} body.sin-hud #hud,body.sin-hud #ui{visibility:hidden} body:not(.con-nota) .hd-consigna{display:none!important} #carga{display:none!important}';
 export async function pagina(url, pag) {
@@ -15,10 +16,10 @@ export async function pagina(url, pag) {
 async function prepara(c, url, pag) {
   await c.tam(W, H, 1); await c.q('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(join(AQUI, 'reloj.js'), 'utf8') });
   const listo = async (x) => { for (let i = 0; !(await c.js(`return !!(${x})`).catch(() => false)); i++) { if (i > 400) throw new Error(pag + ' no cargó: ' + c.errores.join()); await dormir(0.15); } };
-  if (pag === 'arte') { await c.ir(url + '/herramientas/promo/index.html?lang=' + LANG); await listo('window.listo'); await c.js(`await animada(${PR}, 'titulo')`); return c; }
+  if (pag === 'arte') { await c.ir(url + '/herramientas/promo/index.html?lang=' + LANG); await listo('window.listo'); await c.js(`await animada(${PR}, '${PARADO ? 'vertical' : 'titulo'}')`); return c; }
   await c.ir(url + '/?lang=' + LANG); await listo('window.juego');
   await c.js(`Object.defineProperty(window,'devicePixelRatio',{get:()=>${PR}}); const s=document.createElement('style'); s.textContent=${JSON.stringify(ESTILO)}; document.head.append(s); dispatchEvent(new Event('resize'));
-    window.EST = await import('/Trailer/estudio.js'); window.TOM = (await import('/Trailer/tomas.js')).TOMAS; await EST.abrirDeposito(); ${pag === 'menu' ? '' : 'await EST.entrar();'}`);
+    window.EST = await import('/Trailer/estudio.js'); window.TOM = (await import('/Trailer/${PARADO ? 'tomas-v' : 'tomas'}.js')).TOMAS; await EST.abrirDeposito(); ${pag === 'menu' ? '' : 'await EST.entrar();'}`);
   return c;
 }
 // el cajón revienta y aparece el logo; en el cierre, ya está todo afuera y flota
@@ -28,7 +29,7 @@ async function toma(c, id, T) {
   const n = Math.round(T.dur * FPS), ver = MUESTRA && new Set([...Array(MUESTRA).keys()].map((i) => Math.min(n - 1, Math.round(((i + 0.35) / MUESTRA) * n)))), dt = 1 / FPS, arte = T.pag === 'arte'; let k = 0;
   if (!arte) await c.js(`E.semilla(${[...id].reduce((a, x) => a * 31 + x.charCodeAt(0), 7) | 0}); const t = TOM[${JSON.stringify(id)}]; await t.antes(); E.falla = null; E.grabar(true); for (let i = 0; i < ${Math.round((T.previa ?? 0.4) * 30)}; i++) await E.paso(1 / 30); E.t0 = E.t; E.log.length = 0; Promise.resolve(t.hace?.()).catch((x) => { E.falla = x.stack; })`);
   for (let i = 0; i < n; i++) {
-    if (arte) { if (ver && !ver.has(i)) continue; await c.js(ARTE[id](i * dt) + '; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))'); }
+    if (arte) { if (ver && !ver.has(i)) continue; await c.js(ARTE[PARADO ? 'titulo' : id](i * dt) + '; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))'); }
     else if (await c.js(`await E.paso(${dt}); return document.getElementById('lienzo').getContext('webgl2').isContextLost()`)) throw new Error('Chrome perdió la imagen 3D en el cuadro ' + i);
     if (ver && !ver.has(i)) continue;
     const r = await c.q('Page.captureScreenshot', { format: 'jpeg', quality: 93, optimizeForSpeed: true }); writeFileSync(join(dir, `c${String(k++).padStart(6, '0')}.jpg`), Buffer.from(r.data, 'base64'));

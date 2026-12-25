@@ -74,6 +74,16 @@ ARTES['portada-gif'] = { ...ARTES.portada, logo: [0.5, 0.232, 0.93] };
 // para abrir y cerrar el trailer: el mismo cajón, en pantalla ancha
 ARTES.titulo = { ...ARTES.hero, vuelan: [...monton(0.29, 0.71, 0.665, 0.17, 9.4), ...ARTES.hero.vuelan.slice(RELLENO.filter((id) => PIEZA.has(id)).length, -8).filter(([id]) => id !== 'estomago'), ['rinon_d', 0.19, 0.79, 0.22, 7.2, [1.1, 0, 0.45]], ['pulmon_d', 0.8, 0.78, 0.26, 7.4, [1.1, 0.3, -0.35]]] };
 
+// para cerrar el corto vertical: el logo arriba, el cajón al medio y lugar abajo para la dirección
+ARTES.vertical = {
+  w: 1080, h: 1920, cam: [0, 5.2, 11], mira: [0, 1.3, -2.4], fov: 52, cajon: 5.2, logo: [0.5, 0.27, 0.9],
+  vuelan: [
+    ...monton(0.2, 0.8, 0.575, 0.105, 9.8),
+    ['deco_craneo', 0.5, 0.49, 0.2, 9, [0.06, -0.3, 0.05]], ['encefalo', 0.24, 0.5, 0.145, 9.2, [0.5, 0.5, 0.15]], ['higado', 0.77, 0.505, 0.15, 9.2, [0.9, -0.2, -0.1]],
+    ['femur_d', 0.1, 0.43, 0.27, 8.4, [1.35, 0.15, 0.3]], ['humero_d', 0.91, 0.42, 0.25, 8.4, [1.35, 0, -0.3]], ['rinon_d', 0.13, 0.66, 0.12, 7.6, [1.1, 0, 0.45]], ['pulmon_d', 0.87, 0.66, 0.14, 7.6, [1.1, 0.3, -0.35]],
+  ],
+};
+
 const nodo = (id: string) => { const m = new THREE.Mesh(MODELOS.get(id)!, materialPieza(PIEZA.get(id)?.tipo === 'organo')); m.castShadow = m.receiveShadow = true; return m; };
 const centrado = (id: string, r: [number, number, number]) => { const m = nodo(id), g = new THREE.Group(), s = m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere!); m.position.copy(s.center).multiplyScalar(-1); g.add(m); g.rotation.order = 'ZYX'; g.rotation.set(...r); return { g, radio: s.radius }; };
 const dibujante = (w: number, h: number, k: number, alfa = false) => { const r = new THREE.WebGLRenderer({ antialias: true, alpha: alfa, preserveDrawingBuffer: true }); r.setPixelRatio(k); r.setSize(w, h); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; return r; };
