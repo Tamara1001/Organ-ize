@@ -135,6 +135,8 @@ export interface PartidaDeposito {
   logros: Record<string, number>; cuentas: Cuentas;
   /** Ya eligió por dónde empezar. */
   presentado: boolean; tutorial: boolean;
+  /** Ya vio el recorrido de la sala de ayudantes. */
+  sala: boolean;
   /** Cuántas veces hizo cada acción: los carteles de teclas dejan de mostrar lo que ya se sabe. */
   sabe: Record<string, number>; carteles: 'siempre' | 'principio' | 'nunca'; mapita: boolean;
 }

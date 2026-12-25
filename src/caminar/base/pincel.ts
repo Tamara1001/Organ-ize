@@ -48,6 +48,8 @@ export function chapa(x: X, W: number, H: number) {
   x.fillStyle = CHAPA; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(40,0,0,.16)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = CREMA; x.lineWidth = H * 0.022; redondo(x, H * 0.07, H * 0.07, W - H * 0.14, H * 0.86, H * 0.07); x.stroke();
 }
+/** Chapa clara: para lo que está a la espalda y no tiene que llamar la atención. */
+export function suave(x: X, W: number, H: number) { x.fillStyle = '#e4d6b8'; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(90,60,20,.14)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(90,64,40,.55)'; x.lineWidth = H * 0.022; redondo(x, H * 0.08, H * 0.08, W - H * 0.16, H * 0.84, H * 0.07); x.stroke(); }
 let grano: HTMLCanvasElement | null = null;
 export function pizarra(x: X, W: number, H: number) {
   x.fillStyle = PIZARRA; x.fillRect(0, 0, W, H);

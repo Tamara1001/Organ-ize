@@ -7,15 +7,16 @@ import { MODELOS, materialPieza } from './modelos';
 import { Resorte, clamp, suave } from './util';
 
 export type Objeto = 'maniqui' | 'cuaderno' | 'calavera' | 'corazon' | 'hueso' | 'planta';
-export const OBJETOS: Objeto[] = ['maniqui', 'cuaderno', 'calavera', 'corazon', 'hueso', 'planta'];
+/** De izquierda a derecha. */
+export const OBJETOS: Objeto[] = ['maniqui', 'planta', 'calavera', 'corazon', 'hueso', 'cuaderno'];
 /** x, z y giro de cada uno, y lo que ocupa: ancho, alto y fondo. */
 const LUGAR: Record<Objeto, { x: number; z: number; r: number; tam: [number, number, number] }> = {
-  maniqui: { x: -5.7, z: -2.75, r: 0.32, tam: [1.25, 2.85, 0.9] }, cuaderno: { x: -3.55, z: -2.5, r: 0.12, tam: [1.5, 1.62, 1.1] }, calavera: { x: -1.3, z: -2.55, r: 0.2, tam: [1.35, 1.62, 1.35] },
-  corazon: { x: 0.95, z: -2.5, r: -0.12, tam: [1.2, 1.55, 0.95] }, hueso: { x: 3.3, z: -2.35, r: 0.1, tam: [2.3, 0.75, 0.9] }, planta: { x: 5.75, z: -2.8, r: 0, tam: [1.5, 2.5, 1.4] },
+  maniqui: { x: -5.7, z: -2.75, r: 0.32, tam: [1.25, 2.85, 0.9] }, planta: { x: -3.95, z: -2.9, r: 0, tam: [1.4, 2.5, 1.4] }, calavera: { x: -1.95, z: -2.55, r: 0.2, tam: [1.35, 1.62, 1.35] },
+  corazon: { x: 0.1, z: -2.5, r: 0, tam: [1.2, 1.55, 0.95] }, hueso: { x: 2.45, z: -2.35, r: 0.1, tam: [2.3, 0.75, 0.9] }, cuaderno: { x: 5.35, z: -2.55, r: -0.16, tam: [1.5, 1.62, 1.1] },
 };
 export const SITIO_MANIQUI = new THREE.Vector3(LUGAR.maniqui.x, TAPA, LUGAR.maniqui.z), GIRO_MANIQUI = LUGAR.maniqui.r;
 /** Segundos en que la calavera cierra la boca y en que late el corazón después de tocarlos: los usa también el sonido. */
-export const MORDIDAS = [0.16, 0.34, 0.5, 0.66, 0.92], LATIDOS = [0.02, 0.62, 1.22], REBOTES = [0.62, 0.93, 1.1];
+export const MORDIDAS = [0.09, 0.18, 0.27, 0.36, 0.5, 0.59, 0.68, 0.77, 0.86, 1.12], LATIDOS = [0.02, 0.62, 1.22], REBOTES = [0.62, 0.93, 1.1];
 
 /** La calavera viene en una sola malla: se separa la mandíbula, que es la parte suelta que apoya abajo y adelante. */
 function calavera(): { craneo: THREE.BufferGeometry; mandibula: THREE.BufferGeometry } {
@@ -129,6 +130,13 @@ export class ObjetosMenu {
     const v = malla(MODELOS.get('vertebra')!, h.material); v.scale.setScalar(0.85); v.rotation.y = -0.5; this.vertebra.add(v); this.vertebra.position.set(0.62, 0, -0.52); p.add(this.femur, this.vertebra);
   }
 
+  /** Tarjeta doblada delante de algo, con su nombre escrito. */
+  tarjeta(id: Objeto, texto: string) {
+    const l = LUGAR[id], W = 1.12, H = 0.34, g = new THREE.Group(), papel = std('#fbf6e8', 0.92, { side: THREE.DoubleSide });
+    const { t } = lienzo(560, 170, (x) => { x.fillStyle = '#fbf6e8'; x.fillRect(0, 0, 560, 170); x.fillStyle = '#b5202d'; x.fillRect(0, 0, 560, 14); x.fillStyle = '#1c2442'; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = 104; do x.font = `720 ${s}px Manuale, serif`; while (x.measureText(texto).width > 500 && (s -= 4) > 40); x.fillText(texto, 280, 96); });
+    for (const s of [-1, 1]) { const q = new THREE.PlaneGeometry(W, H); q.translate(0, -H / 2, 0); const k = malla(q, s > 0 ? std('#ffffff', 0.92, { map: t }) : papel, 0, H * 0.94, 0); k.rotation.x = -s * 0.34; g.add(k); }
+    g.position.set(l.x, TAPA, -1.55); g.rotation.y = l.r * 0.5; this.grupo.add(g);
+  }
   apuntar(ray: THREE.Raycaster): Objeto | undefined {
     const inv = new THREE.Matrix4(), r = new THREE.Ray(), q = new THREE.Vector3(), b = new THREE.Box3(); let mejor: Objeto | undefined, m = 1e9;
     for (const id of OBJETOS) { const [w, h, d] = LUGAR[id].tam; inv.copy(this.partes[id].g.matrixWorld).invert(); r.copy(ray.ray).applyMatrix4(inv); b.min.set(-w / 2, -0.05, -d / 2); b.max.set(w / 2, h, d / 2); if (!r.intersectBox(b, q)) continue; const t = q.distanceTo(r.origin); if (t < m) { m = t; mejor = id; } }
@@ -161,6 +169,6 @@ export class ObjetosMenu {
     const w = u - 0.12; this.vertebra.position.y = (w > 0 && w < 1.1 ? salto(w) * 0.55 : 0) + Math.max(0, s('hueso')) * 0.03; this.vertebra.rotation.y = suave(clamp(w / 0.7, 0, 1)) * Math.PI * 2;
     P.maniqui.g.position.y = TAPA + Math.max(0, s('maniqui')) * 0.06;
   }
-  /** Por encima de cada cosa, donde va su nombre. */
-  anclas() { return OBJETOS.map((id) => { return new THREE.Vector3(LUGAR[id].x, TAPA - 0.11, -0.95); }); }
+  /** Delante de cada cosa: ahí va el botón que se enfoca con el teclado. */
+  anclas() { return OBJETOS.map((id) => new THREE.Vector3(LUGAR[id].x, TAPA + 0.16, -1.5)); }
 }

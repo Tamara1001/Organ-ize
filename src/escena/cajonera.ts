@@ -27,6 +27,20 @@ export function tabla(w: number, h: number, d: number, m: THREE.Material, r = 0.
   return k;
 }
 
+const giraz = (g: THREE.BufferGeometry) => g.rotateX(Math.PI / 2);
+/** Tirador de bronce: un escudo calado, dos rosetas y el asa que cuelga, con una cuenta en el medio. `fijo` va al frente del cajón y `asa` gira desde sus rosetas. */
+export function tirador(m: THREE.Material, r: number): { fijo: THREE.Mesh[]; asa: THREE.Group } {
+  const w = r * 1.52, h = r * 0.42, s = new THREE.Shape(); s.moveTo(-w, 0); s.quadraticCurveTo(-w * 0.98, h * 0.75, -w * 0.72, h * 0.72); s.quadraticCurveTo(-w * 0.5, h * 0.35, -w * 0.3, h * 0.62); s.quadraticCurveTo(-w * 0.12, h * 0.72, 0, h * 1.35); s.quadraticCurveTo(w * 0.12, h * 0.72, w * 0.3, h * 0.62); s.quadraticCurveTo(w * 0.5, h * 0.35, w * 0.72, h * 0.72); s.quadraticCurveTo(w * 0.98, h * 0.75, w, 0);
+  s.quadraticCurveTo(w * 0.98, -h * 0.75, w * 0.72, -h * 0.72); s.quadraticCurveTo(w * 0.5, -h * 0.35, w * 0.3, -h * 0.62); s.quadraticCurveTo(w * 0.12, -h * 0.72, 0, -h * 1.1); s.quadraticCurveTo(-w * 0.12, -h * 0.72, -w * 0.3, -h * 0.62); s.quadraticCurveTo(-w * 0.5, -h * 0.35, -w * 0.72, -h * 0.72); s.quadraticCurveTo(-w * 0.98, -h * 0.75, -w, 0);
+  const de = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0) => { const k = new THREE.Mesh(g, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; return k; }, torno = (...p: [number, number][]) => giraz(new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a * r, b * r)), 22));
+  const fijo = [de(new THREE.ExtrudeGeometry(s, { depth: r * 0.05, bevelEnabled: true, bevelSize: r * 0.05, bevelThickness: r * 0.05, bevelSegments: 3, curveSegments: 10 }))];
+  for (const k of [-1, 1]) fijo.push(de(torno([0.3, 0], [0.3, 0.09], [0.22, 0.13], [0.12, 0.17], [0.11, 0.3], [0.19, 0.36], [0.2, 0.46], [0.13, 0.54], [0, 0.56]), k * r, 0, r * 0.06));
+  const V = (x: number, y: number, z = 0) => new THREE.Vector3(x * r, y * r, z * r), asa = new THREE.Group();
+  asa.add(de(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-1, 0), V(-1.1, -0.28, 0.04), V(-0.98, -0.62, 0.08), V(-0.62, -0.82, 0.1), V(-0.25, -0.86, 0.1), V(0.25, -0.86, 0.1), V(0.62, -0.82, 0.1), V(0.98, -0.62, 0.08), V(1.1, -0.28, 0.04), V(1, 0)]), 40, r * 0.105, 10)));
+  const cuenta = new THREE.LatheGeometry(([[0.1, -0.42], [0.17, -0.38], [0.17, -0.31], [0.12, -0.27], [0.2, -0.1], [0.22, 0], [0.2, 0.1], [0.12, 0.27], [0.17, 0.31], [0.17, 0.38], [0.1, 0.42]] as [number, number][]).map(([a, b]) => new THREE.Vector2(a * r, b * r)), 18).rotateZ(Math.PI / 2); asa.add(de(cuenta, 0, -0.86 * r, 0.1 * r));
+  return { fijo, asa };
+}
+
 export class Cajon {
   readonly grupo = new THREE.Group();
   readonly apertura = new Resorte(0, 95, 17);
@@ -36,7 +50,7 @@ export class Cajon {
   errores = 0;
   resalte = 0;
   private fieltro: THREE.MeshStandardMaterial;
-  private tirador: THREE.Mesh;
+  private tirador: THREE.Group;
   private placa: THREE.MeshStandardMaterial;
   private sello: THREE.Group;
   private selloS = new Resorte(0, 320, 15);
@@ -55,9 +69,7 @@ export class Cajon {
     this.placa = new THREE.MeshStandardMaterial({ map: rotulo(def.rotulo, aw), roughness: 0.85, emissive: '#ffd98a', emissiveIntensity: 0 });
     const marco = tabla(aw + 0.12, 0.5, 0.05, m.bronce, 0.02); marco.position.set(0, h / 2 + 0.17, PROF / 2 + 0.13);
     const papel = new THREE.Mesh(new THREE.PlaneGeometry(aw, 0.39), this.placa); papel.position.set(0, h / 2 + 0.17, PROF / 2 + 0.161);
-    this.tirador = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.034, 10, 20, Math.PI), m.bronce);
-    this.tirador.rotation.z = Math.PI; this.tirador.position.set(0, 0.24, PROF / 2 + 0.17); this.tirador.castShadow = true;
-    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 8), m.bronce); t.position.set(s * 0.17, 0.25, PROF / 2 + 0.14); g.add(t); }
+    const ti = tirador(m.bronce, 0.17); this.tirador = ti.asa; this.tirador.position.set(0, 0.21, PROF / 2 + 0.19); for (const q of ti.fijo) { q.position.y += 0.21; q.position.z += PROF / 2 + 0.12; g.add(q); }
     // sello verde que aparece al completar
     this.sello = new THREE.Group();
     const disco = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 28), new THREE.MeshPhysicalMaterial({ color: '#4f8a4b', roughness: 0.3, clearcoat: 1 }));

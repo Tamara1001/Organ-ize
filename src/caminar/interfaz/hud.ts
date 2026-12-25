@@ -15,6 +15,8 @@ import type { DefRastro, DefSala, PartidaDeposito, Resultado, TipoMira } from '.
 import * as armar from './armar';
 import { esc, miles, num } from './armar';
 import { donde, planta } from './planta';
+import type { Resumen } from '../base/carteles';
+import type { AccionBase, EstadoBase } from '../base/tipos';
 
 export interface OpcionesHud { efectos: number; musica: number; alta: boolean; imagen?: OpcionesImagen; sensibilidad: number; fichas: string[] }
 export interface Tecla { tecla: string; texto: string }
@@ -25,11 +27,11 @@ export interface AccionesHud {
   seguir(): void;
   salir(): void; /** A la sala de ayudantes, donde se eligen turnos. */ base(): void; opciones(): void; guardar(): void; tutorial(): void;
   foto(id: string): string; sonar(que: 'papel' | 'hover' | 'toca'): void;
-  pantalla(): void;
+  /** Cambia algo de la partida desde la planilla. */ elegir(x: AccionBase): void; /** Abre la planilla. */ armar(): void; /** Entra a jugar lo elegido. */ empezar(): void;
 }
 interface EnMano { id: string; nombre: string; latin: string }
 type Deslizable = 'efectos' | 'musica' | 'sensibilidad';
-type Panel = '' | 'rastro' | 'resultado' | 'confirmar' | 'pausa' | 'cuaderno' | 'plano' | 'logros' | 'bienvenida' | 'ajustes';
+type Panel = '' | 'rastro' | 'resultado' | 'confirmar' | 'pausa' | 'cuaderno' | 'plano' | 'logros' | 'bienvenida' | 'ajustes' | 'armar';
 
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** Paneles que vuelven a donde se abrieron. */
@@ -208,8 +210,9 @@ export class HudDeposito {
   }
   /** Cartel de la presentación, o null para sacarlo. */
   cine(sala: string | null, titulo = '') {
-    const c = this.$('.hd-cine'); c.hidden = !sala; if (!sala) return;
-    c.querySelector('p')!.textContent = sala; c.querySelector('h2')!.textContent = titulo;
+    const c = this.$('.hd-cine'); c.hidden = !sala; if (!sala) { this.claves.cine = ''; return; }
+    if (!this.cambio('cine', sala + titulo)) return;
+    c.querySelector('p')!.textContent = sala; const h = c.querySelector('h2')!; h.textContent = titulo; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = '';
   }
 
   consigna(titulo: string, texto: string) {
@@ -304,12 +307,25 @@ export class HudDeposito {
     this.mostrar('confirmar', 'Confirmar', `<div class="hoja hd-pregunta"><h2>¿Firmás así?</h2><p>${esc(texto)}</p><div class="fila"><button class="boton fuerte" data-a="seguir" data-foco>Todavía no</button><button class="boton" data-a="si">Firmar igual</button></div></div>`);
   }
 
+  /** Antes de cruzar la puerta: qué se va a jugar. */
+  entrar(r: Resumen) {
+    this.mostrar('confirmar', 'Confirmar', `<div class="hoja hd-entrar"><figure><img src="./salas/${r.id}.webp" alt=""><figcaption>${esc(r.sala)}</figcaption></figure><div><h2>${esc(r.turno)}</h2><p class="como">${esc(r.como)}</p><p>${esc(r.consigna)}</p>
+      <button class="boton fuerte" data-a="empezar" data-foco>Jugar</button><div class="fila"><button class="boton" data-a="armar">Cambiar la partida</button><button class="boton" data-a="seguir">Todavía no<kbd>Esc</kbd></button></div></div></div>`);
+  }
+  /** La planilla: todo lo que se elige en las paredes, junto. */
+  armar(e: EstadoBase) {
+    const repinta = this.panel === 'armar', foco = repinta ? (document.activeElement as HTMLElement | null)?.dataset : undefined, abiertas = !!this.capa.querySelector<HTMLDetailsElement>('.hd-finas')?.open, donde = ['.hd-niveles', '.hd-reglas'].map((s) => this.capa.querySelector(s)?.scrollTop ?? 0);
+    this.mostrar('armar', 'Armar la partida', armar.planilla(e, abiertas), repinta); if (!repinta) return;
+    ['.hd-niveles', '.hd-reglas'].forEach((s, i) => { this.$(s).scrollTop = donde[i]; });
+    if (foco?.a) this.capa.querySelector<HTMLElement>(`[data-a="${foco.a}"]${foco.k ? `[data-k="${foco.k}"]` : ''}${foco.v !== undefined ? `[data-v="${CSS.escape(foco.v)}"]` : ''}`)?.focus({ preventScroll: true });
+  }
+
   pausa() {
     if (this.panel && this.panel !== 'pausa' && this.panel !== 'ajustes') return; const enBase = this.raiz.classList.contains('en-base');
     const b = (a: string, t: string) => `<button class="boton" data-a="${a}">${t}</button>`;
     this.mostrar('pausa', 'Pausa', `<div class="hoja hd-menu"><header><h2>Pausa</h2></header>
-      <div class="apilado"><button class="boton fuerte" data-a="seguir" data-foco>${enBase ? 'Seguir' : 'Seguir ordenando'}<kbd>Esc</kbd></button>${b('ajustes', `${ICONO.ajustes}Ajustes`)}${b('cuaderno', `${ICONO.cuaderno}Cuaderno`)}</div>
-      <div class="apilado">${document.fullscreenEnabled ? b('pantalla', document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa') : ''}${enBase ? '' : b('repetir', 'Empezar el turno de nuevo') + b('mapa', 'Volver a la sala de ayudantes')}${b('salir', `${ICONO.volver}Volver al menú principal`)}</div></div>`);
+      <div class="apilado"><button class="boton fuerte" data-a="seguir" data-foco>Seguir jugando<kbd>Esc</kbd></button>${enBase ? '' : b('mapa', 'Volver a la sala de ayudantes')}${b('salir', `${ICONO.volver}Volver al menú principal`)}</div>
+      <div class="apilado">${b('cuaderno', `${ICONO.cuaderno}Abrir cuaderno`)}${b('ajustes', `${ICONO.ajustes}Ajustes`)}</div></div>`);
   }
   ajustes(repinta = false) {
     this.guardarVuelta(); const o = this.op, arriba = repinta ? this.capa.querySelector('.hoja')?.scrollTop ?? 0 : 0;
@@ -318,7 +334,7 @@ export class HudDeposito {
       <h3>Depósito</h3>${barra('sensibilidad', 'Sensibilidad del mouse', o.sensibilidad, Math.min(0.3, o.sensibilidad), Math.max(2.5, o.sensibilidad))}
       <div class="ajuste ancho"><span>Carteles de teclas</span><div class="opta" role="radiogroup" aria-label="Carteles de teclas">${([['siempre', 'Siempre'], ['principio', 'Hasta aprenderlas'], ['nunca', 'Nunca']] as const).map(([v, t]) => `<button role="radio" aria-checked="${this.partida.carteles === v}" data-a="carteles" data-v="${v}">${t}</button>`).join('')}</div></div>
       <label class="ajuste"><span>Mapita en la esquina</span><input type="checkbox" data-o="mapita" ${this.partida.mapita ? 'checked' : ''}></label>
-      ${this.vuelveA === 'pausa' ? '<div class="ajuste ancho"><span>Primeros pasos</span><button class="boton" data-a="tutorial">Repetirlos</button></div>' : ''}</div>`, repinta);
+      ${this.vuelveA === 'pausa' ? `<div class="ajuste ancho"><span>${this.raiz.classList.contains('en-base') ? 'Recorrido de la sala' : 'Primeros pasos'}</span><button class="boton" data-a="tutorial">${this.raiz.classList.contains('en-base') ? 'Verlo de nuevo' : 'Repetirlos'}</button></div>` : ''}</div>`, repinta);
     this.capa.querySelector('.hoja')!.scrollTop = arriba;
   }
 
@@ -363,8 +379,8 @@ export class HudDeposito {
     // El papel encontrado se cierra con un clic en cualquier lado (salvo el mismo clic que lo abrió).
     if (this.panel === 'rastro' && b?.dataset.a !== 'ver-ficha') { if (performance.now() - this.abiertoEn > 200 || b) { this.a.sonar('papel'); this.volver(); } return; }
     // afuera de la hoja: cierra, como con Esc
-    if (!b) { if ((e.target as Element).classList.contains('velo') && performance.now() - this.abiertoEn > 250 && ['pausa', 'confirmar', ...CON_VUELTA].includes(this.panel)) { this.a.sonar('papel'); if (CON_VUELTA.includes(this.panel)) this.regresar(); else this.volver(); } return; }
-    if (!['carteles'].includes(b.dataset.a!)) this.a.sonar('papel');
+    if (!b) { if ((e.target as Element).classList.contains('velo') && performance.now() - this.abiertoEn > 250 && ['pausa', 'confirmar', 'armar', ...CON_VUELTA].includes(this.panel)) { this.a.sonar('papel'); if (CON_VUELTA.includes(this.panel)) this.regresar(); else this.volver(); } return; }
+    if (!['carteles', 'armar', 'turno', 'extra', 'libre', 'preset', 'ajuste'].includes(b.dataset.a!)) this.a.sonar('papel');
     this.accion(b.dataset.a!, b.dataset.v, b.dataset.k);
   }
   private accion(a: string, v?: string, k?: string) {
@@ -379,7 +395,9 @@ export class HudDeposito {
       case 'mapa': this.cerrar(); this.a.base(); break;
       case 'menu': case 'salir': this.cerrar(); this.a.salir(); break;
       case 'repetir': this.cerrar(); this.a.repetir(); break;
-      case 'pantalla': this.a.pantalla(); this.volver(); break;
+      case 'armar': this.a.sonar('papel'); this.a.armar(); break;
+      case 'empezar': this.cerrar(); this.a.empezar(); break;
+      case 'turno': case 'extra': case 'libre': case 'preset': case 'ajuste': this.a.elegir({ a, k, v: a === 'extra' || a === 'preset' ? v : JSON.parse(v!) } as AccionBase); break;
       case 'tutorial': this.volver(); this.a.tutorial(); break;
       case 'carteles': p.carteles = v as PartidaDeposito['carteles']; this.a.guardar(); this.ajustes(true); this.capa.querySelector<HTMLElement>(`[data-v="${v}"]`)?.focus(); break;
       case 'seguir': case 'dejar': this.volver(); break;

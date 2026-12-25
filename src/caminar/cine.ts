@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OJOS, type DefSala } from './tipos';
 
 type Pose = { p: [number, number, number]; m: [number, number, number] };
-export interface Toma { dur: number; de: Pose; a: Pose }
+export interface Toma { dur: number; de: Pose; a: Pose; /** Lo que se lee: un renglón chico y uno grande. */ texto?: [string, string] }
 export function tomas(s: DefSala): Toma[] {
   const w = s.ancho / 2, f = s.fondo / 2, hub = s.apoyos.find((a) => a.hub)!, y = Math.min(s.alto - 0.75, 3.5), ini = f - 1.15;
   return [
@@ -17,6 +17,8 @@ export class Cine {
   private t = 0;
   readonly largo: number;
   constructor(private lista: Toma[]) { this.largo = lista.reduce((a, x) => a + x.dur, 0); }
+  /** En qué toma va. */
+  get toma(): Toma { let t = Math.min(this.t, this.largo - 1e-4), k = 0; while (t >= this.lista[k].dur && k < this.lista.length - 1) t -= this.lista[k++].dur; return this.lista[k]; }
   get listo() { return this.t >= this.largo; }
   paso(dt: number) { this.t += dt; }
   poner(cam: THREE.PerspectiveCamera) {

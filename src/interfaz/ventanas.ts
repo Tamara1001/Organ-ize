@@ -9,7 +9,19 @@ export const barra = (k: string, nombre: string, valor: number, min = 0, max = 1
   `<label class="ajuste"><span>${nombre}</span><input type="range" min="${min}" max="${max}" step=".05" value="${valor}" data-o="${k}"><output>${Math.round(valor * 100)}%</output></label>`;
 /** Lo que se puede ajustar en cualquier modo. */
 export const comunes = (o: Sonidos) => `<h3>Sonido</h3>${barra('efectos', 'Efectos', o.efectos)}${barra('musica', 'Música', o.musica)}
-  <h3>Imagen</h3>${seccionImagen(sanear(o.imagen, o.alta))}<div class="ajuste ancho"><span>Tamaño del texto</span>${selectorTexto()}</div>`;
+  <h3>Imagen</h3>${typeof document !== 'undefined' && document.fullscreenEnabled ? `<div class="ajuste ancho"><span>Pantalla completa</span><div class="opta" role="radiogroup" aria-label="Pantalla completa">${([[0, 'No'], [1, 'Sí']] as const).map(([v, t]) => `<button role="radio" data-pantalla="${v}" aria-checked="${!!document.fullscreenElement === !!v}">${t}</button>`).join('')}</div></div>` : ''}${seccionImagen(sanear(o.imagen, o.alta))}<div class="ajuste ancho"><span>Tamaño del texto</span>${selectorTexto()}</div>`;
+
+/** En pantalla completa el navegador deja usar Control + W sin cerrar la pestaña. */
+async function pantalla(si: boolean) {
+  try {
+    if (!si) { if (document.fullscreenElement) await document.exitFullscreen(); return; }
+    await document.documentElement.requestFullscreen(); await (navigator as { keyboard?: { lock?(k: string[]): Promise<void> } }).keyboard?.lock?.(['KeyW', 'KeyS', 'KeyD', 'KeyA', 'KeyR', 'KeyT', 'KeyN', 'Tab']);
+  } catch { /* el navegador o la página que lo contiene no lo permiten */ }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => { const b = (e.target as Element).closest?.<HTMLElement>('[data-pantalla]'); if (b) void pantalla(b.dataset.pantalla === '1'); });
+  document.addEventListener('fullscreenchange', () => document.querySelectorAll<HTMLElement>('[data-pantalla]').forEach((b) => b.setAttribute('aria-checked', String(!!document.fullscreenElement === (b.dataset.pantalla === '1')))));
+}
 
 type Fila = [clave: keyof OpcionesImagen, nombre: string, que: string, valores: [string | number, string][]];
 const SI_NO: [number, string][] = [[0, 'No'], [1, 'Sí']];

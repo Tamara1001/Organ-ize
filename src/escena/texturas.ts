@@ -31,9 +31,10 @@ export function madera(oscuro: string, claro: string, semilla: number, tablas = 
     const tabla = Math.floor((j / H) * tablas), enTabla = ((j / H) * tablas) % 1, borde = tablas > 1 ? Math.min(enTabla, 1 - enTabla) * (H / tablas) : 99;
     for (let i = 0; i < W; i++) {
       const u = i / W, v = j / H, corr = tabla * 37;
-      const onda = n(u * 4 + corr, v * 6, 256, 256) * 0.5 + n(u * 9 + corr, v * 14, 256, 256) * 0.2;
-      const anillo = Math.sin((v * 34 + onda * 13 + corr) * 2.1) * 0.5 + 0.5;
-      const fibra = n(u * 22 + corr, v * 230, 256, 230), poro = n(u * 128, v * 512, 128, 256), grano = n(u * 70 + corr, v * 512, 256, 256);
+      // cada ruido da vueltas enteras y los anillos también: el final de la imagen empalma con el principio
+      const onda = n(u * 4 + corr, v * 6, 4, 6) * 0.5 + n(u * 9 + corr, v * 14, 9, 14) * 0.2;
+      const anillo = Math.sin(v * Math.PI * 22 + (onda * 13 + corr) * 2.1) * 0.5 + 0.5;
+      const fibra = n(u * 22 + corr, v * 230, 22, 230), poro = n(u * 128, v * 512, 128, 256), grano = n(u * 70 + corr, v * 512, 70, 256);
       let t = 0.3 + anillo * 0.2 + fibra * 0.22 + grano * 0.16 + (n(corr + 3, tabla + 1, 256, 256) - 0.5) * 0.36;
       if (poro > 0.9) t -= 0.09;
       const s = borde < 2 ? 0.35 : borde < 4 ? 0.8 : 1, k = (j * W + i) * 4;

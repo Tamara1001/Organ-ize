@@ -28,7 +28,7 @@ export class Ecos {
           float a=atan(p.y,p.x)+e*.45, rayos=pow(max(0.,cos(a*4.)),26.)*exp(-r*(5.5-2.*late))*(.25+.75*late);
           float fin=1.-smoothstep(.82,1.,r);
           vec3 c=mix(vec3(1.,.3,.05),vec3(1.,.82,.3),clamp(halo+rayos,0.,1.));
-          float k=min(1.,halo*.85+ondas*.75+golpe+rayos)*uA*entra*fin;
+          float k=min(1.,halo*.42+ondas*.24+golpe*.45+rayos*.4)*uA*entra*fin;
           gl_FragColor=vec4(c*k,k*.62); }` // mitad luz y mitad tinta: se nota también sobre los azulejos blancos,
     }));
     this.puntos.frustumCulled = false; this.puntos.renderOrder = 17; this.puntos.visible = false;

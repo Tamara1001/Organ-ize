@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MASCOTA } from '../interfaz/logo';
-import { FRENTE, PROF, tabla, type Maderas } from './cajonera';
+import { FRENTE, PROF, tabla, tirador, type Maderas } from './cajonera';
 import { MODELOS, materialPieza } from './modelos';
 import { aTextura } from './texturas';
 import { Resorte, clamp, suave } from './util';
@@ -72,7 +72,11 @@ const corazoncito = (x: CanvasRenderingContext2D) => {
   x.strokeStyle = 'rgba(255,235,235,.9)'; x.lineWidth = 10; x.beginPath(); x.moveTo(90, 142); x.quadraticCurveTo(86, 112, 110, 102); x.stroke();
 };
 
+/** Lo que dice el papel de un cajón. */
+export interface Rotulo { titulo: string; que: string; va: string }
+const PUNTOS = 250, CLARO = new THREE.Color('#ffffff'), TENUE = new THREE.Color('#ddd2ba');
 class CajonMenu {
+  private papel = std('#ffffff', 0.9); private hoja: { c: HTMLCanvasElement; t: THREE.CanvasTexture };
   readonly grupo = new THREE.Group();
   readonly apertura = new Resorte(0, 95, 16);
   /** Lo que hay adentro: se asoma cuando el cajón ya salió. */
@@ -82,7 +86,7 @@ class CajonMenu {
   readonly w: number; readonly h: number;
   /** Medio ancho y medio alto del cartel, y dónde está su centro. */
   readonly cartel: { a: number; b: number; y: number };
-  constructor(readonly id: Modo, readonly x: number, readonly y: number, w: number, h: number, m: Maderas, papel: THREE.Material, fieltro: string, postit?: THREE.Mesh) {
+  constructor(readonly id: Modo, readonly x: number, readonly y: number, w: number, h: number, m: Maderas, fieltro: string, postit?: THREE.Mesh) {
     const g = new THREE.Group(), W = (this.w = w - 0.07), H = (this.h = h - 0.07), chico = !!postit, P = 2.3, pared = H * 0.66, suelo = -H / 2 + 0.07;
     // cajón
     const piso = tabla(W - 0.16, 0.06, P, std(fieltro, 1), 0); g.add(pon(piso, 0, suelo, -P / 2 - 0.06));
@@ -94,17 +98,27 @@ class CajonMenu {
     // cartel en un marco de bronce
     const c = (this.cartel = chico ? { a: 1.13, b: 0.27, y: -0.33 } : id === 'historia' ? { a: 2.72, b: 0.66, y: 0 } : { a: 2.35, b: 0.46, y: 0 }), f = 0.075;
     for (const s of [-1, 1]) { g.add(pon(tabla(c.a * 2 + f * 2, f, 0.07, m.bronce, 0.02), 0, c.y + s * (c.b + f / 2 - 0.01), Z + 0.025), pon(tabla(f, c.b * 2, 0.07, m.bronce, 0.02), s * (c.a + f / 2 - 0.01), c.y, Z + 0.025)); }
-    g.add(pon(new THREE.Mesh(new THREE.BoxGeometry(c.a * 2, c.b * 2, 0.06), papel), 0, c.y, Z + 0.018));
+    this.hoja = lienzo(Math.round(c.a * 2 * PUNTOS), Math.round(c.b * 2 * PUNTOS), () => {}); this.papel.map = this.hoja.t; const pa = pon(new THREE.Mesh(new THREE.PlaneGeometry(c.a * 2, c.b * 2), this.papel), 0, c.y, Z + 0.036); pa.receiveShadow = true;
     // tiradores: uno abajo en los chicos, dos a los costados en los demás
-    const r = id === 'historia' ? 0.21 : 0.17, xs = chico ? [0] : [-1, 1].map((s) => s * (W / 2 - (W / 2 - 0.15 - c.a) / 2 - 0.02)), y0 = chico ? -0.7 : 0.08;
+    const r = id === 'historia' ? 0.22 : 0.18, xs = chico ? [0] : [-1, 1].map((s) => s * (W / 2 - (W / 2 - 0.15 - c.a) / 2 - 0.02)), y0 = chico ? -0.71 : 0.09;
     for (const a of xs) {
-      for (const s of [-1, 1]) g.add(malla(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 16).rotateX(Math.PI / 2), m.bronce, a + s * r, y0, Z + 0.02), malla(new THREE.SphereGeometry(0.045, 14, 10), m.bronce, a + s * r, y0, Z + 0.06));
-      const t = malla(new THREE.TorusGeometry(r, 0.034, 10, 24, Math.PI).rotateZ(Math.PI), m.bronce, a, 0, 0); this.tiradores.add(t);
+      const t = tirador(m.bronce, r); for (const q of t.fijo) { q.position.x += a; q.position.y += y0; q.position.z += Z; g.add(q); } t.asa.position.x = a; this.tiradores.add(t.asa);
     }
-    this.tiradores.position.set(0, y0, Z + 0.07);
-    const q = juntar(g); this.grupo.add(q, this.tiradores, this.dentro);
+    this.tiradores.position.set(0, y0, Z + r * 0.42);
+    const q = juntar(g); this.grupo.add(q, pa, this.tiradores, this.dentro);
     if (postit) { postit.position.set(-0.05, 0.5, Z + 0.004); this.grupo.add(postit); }
     this.grupo.position.set(x, y, CARA); this.dentro.position.set(0, suelo + 0.04, -0.12); this.dentro.visible = false;
+  }
+  /** Escribe el papel. Va adentro del marco, así que sale y entra con el cajón. */
+  rotular(r: Rotulo) {
+    const { c, t } = this.hoja, x = c.getContext('2d')!, W = c.width, H = c.height, chico = !r.que, M = H * 0.17;
+    x.fillStyle = '#fbf6e8'; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(110,75,30,.20)'); g.addColorStop(0.14, 'rgba(110,75,30,0)'); g.addColorStop(1, 'rgba(110,75,30,.08)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const pone = (s: string, a: number, y: number, tam: number, peso: number, letra: string, color: string, max: number, al: CanvasTextAlign = 'left') => { x.font = `${peso} ${tam}px ${letra}`; const w = x.measureText(s).width; if (w > max) x.font = `${peso} ${(tam * max) / w}px ${letra}`; x.fillStyle = color; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(s, a, y); };
+    const T = 'Manuale, serif', L = 'Archivo, sans-serif', AZUL = '#1c2442', ROJO = '#b5202d';
+    if (chico) pone(r.titulo, W / 2, H * 0.53, H * 0.62, 720, T, AZUL, W - M * 2, 'center');
+    else if (this.id === 'historia') { pone(r.titulo, M, H * (r.va ? 0.29 : 0.38), H * 0.4, 720, T, AZUL, W - M * 2); pone(r.que, M, H * (r.va ? 0.6 : 0.71), H * 0.185, 560, L, '#3d4666', W - M * 2); if (r.va) pone(r.va, M, H * 0.83, H * 0.165, 700, L, ROJO, W - M * 2); }
+    else { pone(r.titulo, M, H * 0.35, H * 0.44, 720, T, AZUL, W * (r.va ? 0.5 : 1) - M * 2); pone(r.que, M, H * 0.745, H * 0.225, 560, L, '#3d4666', W - M * 2); if (r.va) pone(r.va, W - M, H * 0.37, H * 0.21, 700, L, ROJO, W * 0.46, 'right'); }
+    t.needsUpdate = true;
   }
   /** Agrega algo adentro; `alto` es lo que tiene abajo, que no se ve: el cajón está lleno. */
   mete(o: THREE.Object3D, x: number, z = -0.42, giro = 0, vuelco = 0, alto = 0) { const g = new THREE.Group(); g.add(o); g.position.set(x, alto, z); g.rotation.set(0, giro, vuelco); this.dentro.add(g); }
@@ -113,6 +127,7 @@ class CajonMenu {
     const a = this.apertura.x, z = a * 1.95; this.grupo.position.z = CARA + z;
     this.dentro.visible = a > 0.03; this.aire = suave(clamp((a - 0.3) / 0.22, 0, 1));
     this.dentro.position.y = -this.h / 2 + 0.11 + this.aire * this.h * (this.y > 2 ? 0.42 : 0.3);
+    this.papel.color.lerp(tocado ? CLARO : TENUE, Math.min(1, dt * 12));
     this.tiradores.rotation.x += ((tocado ? -0.55 : 0) - this.tiradores.rotation.x) * Math.min(1, dt * 14);
   }
 }
@@ -133,10 +148,10 @@ export class Armario {
     c.add(pon(new THREE.Mesh(new THREE.PlaneGeometry(ANCHO - 0.1, alto), std('#1c120c', 1)), 0, alto / 2, FONDO + 0.4));
     this.grupo.add(juntar(c));
 
-    const papel = std('#fbf6e8', 0.9), fieltros = { ajustes: '#4a6a94', historia: '#8f2a2c', creditos: '#865580', quiz: '#c08a35', categorizar: '#4f7d63' };
+    const fieltros = { ajustes: '#4a6a94', historia: '#8f2a2c', creditos: '#865580', quiz: '#c08a35', categorizar: '#4f7d63' };
     const notas: Partial<Record<Modo, THREE.Mesh>> = { ajustes: papelito('#ffd968', 0.94, perillas), creditos: papelito('#ffc4ba', 0.94, corazoncito) };
     notas.ajustes!.rotation.z = 0.07; notas.creditos!.rotation.z = -0.055;
-    this.cajones = CAJONES.map(({ id, f, x, w }) => new CajonMenu(id, x, f.y + f.h / 2, w, f.h, m, papel, fieltros[id], notas[id]));
+    this.cajones = CAJONES.map(({ id, f, x, w }) => new CajonMenu(id, x, f.y + f.h / 2, w, f.h, m, fieltros[id], notas[id]));
     for (const k of this.cajones) this.grupo.add(k.grupo);
     this.llenar(m);
   }
@@ -169,6 +184,7 @@ export class Armario {
     const marco = new THREE.Group(), L = 1.3; for (const [w, a, x, y] of [[L, 0.14, 0, L / 2 - 0.07], [L, 0.14, 0, -L / 2 + 0.07], [0.14, L - 0.26, -L / 2 + 0.07, 0], [0.14, L - 0.26, L / 2 - 0.07, 0]]) marco.add(pon(tabla(w, a, 0.12, m.bronce, 0.03), x, y, 0));
     marco.add(malla(new THREE.BoxGeometry(L - 0.2, L - 0.2, 0.03), std('#ffffff', 0.6, { map: foto.t }), 0, 0, 0)); marco.rotation.x = -0.12; marco.position.y = 0.68; const mg = new THREE.Group(); mg.add(marco); de('creditos').mete(juntar(mg), 0, -0.42, -0.1);
   }
+  rotular(l: Partial<Record<Modo, Rotulo>>) { for (const c of this.cajones) if (l[c.id]) c.rotular(l[c.id]!); }
   /** 1 arriba, 0 hundido en la mesa. */
   get arriba() { return this.sube.x; }
   levantar(si: boolean, ya = false) { this.sube.obj = si ? 1 : 0; if (ya) this.sube.fijar(this.sube.obj); }
@@ -188,6 +204,6 @@ export class Armario {
     this.grupo.visible = s.x > 0.01; this.grupo.position.y = (Math.min(1, s.x) - 1) * 8.2;
     if (this.grupo.visible) this.cajones.forEach((c, i) => c.paso(dt, i === this.elegido));
   }
-  /** Las esquinas del cartel de cada cajón, para pegarle la etiqueta. */
+  /** Las esquinas del cartel de cada cajón, para poner encima el botón que se enfoca con el teclado. */
   carteles() { return this.cajones.map((c) => { const z = c.grupo.position.z + 0.184; return [new THREE.Vector3(c.x - c.cartel.a, c.y + c.cartel.y + c.cartel.b, z), new THREE.Vector3(c.x + c.cartel.a, c.y + c.cartel.y - c.cartel.b, z)] as const; }); }
 }

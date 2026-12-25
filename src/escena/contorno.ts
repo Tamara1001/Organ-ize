@@ -17,9 +17,11 @@ export class Contorno {
   private moldes: THREE.Mesh[] = []; private tapa = new THREE.MeshBasicMaterial();
   constructor(private r: THREE.WebGLRenderer, private c: THREE.PerspectiveCamera, medida: number) {
     const u = { ...vista(), tM: { value: null as THREE.Texture | null }, tZ: { value: null as THREE.Texture | null }, uPx: { value: new THREE.Vector2() }, uAncho: { value: 3 }, uA: { value: 0 }, uMed: { value: medida }, uDerecho: { value: false }, uCaja: { value: new THREE.Vector4(-1, -1, 1, 1) }, uC: { value: new THREE.Color() }, uF: { value: new THREE.Color() } };
-    this.borde = new Pasada(u, `uniform sampler2D tM,tZ; uniform vec2 uPx; uniform float uAncho,uA,uMed; uniform bool uDerecho; uniform vec3 uC,uF; ${VISTA}
-      void main(){ vec2 uv=gl_FragCoord.xy*uPx, a=texture2D(tM,uv).xy; float todo=a.x, crema=a.x, cerca=a.x>.04?a.y/a.x:0.;
-        for(int i=0;i<16;i++){ float g=float(i)*.39269908; vec2 d=vec2(cos(g),sin(g))*uPx*uAncho, p=texture2D(tM,uv+d).xy, q=texture2D(tM,uv+d*.52).xy; todo=max(todo,max(p.x,q.x)); crema=max(crema,q.x); if(p.x>.04) cerca=max(cerca,p.y/p.x); if(q.x>.04) cerca=max(cerca,q.y/q.x); }
+    this.borde = new Pasada(u, `uniform sampler2D tM,tZ; uniform vec2 uPx; uniform float uAncho,uA,uMed; uniform bool uDerecho; uniform vec3 uC,uF; uniform vec4 uCaja; ${VISTA}
+      // fuera de la caja quedan siluetas de lo que se apuntaba antes: esas no cuentan
+      vec2 M(vec2 q){ vec2 p=q*2.-1., t=step(uCaja.xy,p)*step(p,uCaja.zw); return texture2D(tM,q).xy*t.x*t.y; }
+      void main(){ vec2 uv=gl_FragCoord.xy*uPx, a=M(uv); float todo=a.x, crema=a.x, cerca=a.x>.04?a.y/a.x:0.;
+        for(int i=0;i<16;i++){ float g=float(i)*.39269908; vec2 d=vec2(cos(g),sin(g))*uPx*uAncho, p=M(uv+d), q=M(uv+d*.52); todo=max(todo,max(p.x,q.x)); crema=max(crema,q.x); if(p.x>.04) cerca=max(cerca,p.y/p.x); if(q.x>.04) cerca=max(cerca,q.y/q.x); }
         float f=todo*(1.-a.x)*uA; if(f<.004) discard;
         // se acerca un poco: el piso donde apoya el objeto queda delante de su base y taparia el borde
         float z=1./cerca, n=z/uMed; z=max(z-uMed*(.03+.004*n*n),uCerca.x*1.01);

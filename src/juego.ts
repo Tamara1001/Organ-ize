@@ -89,14 +89,14 @@ export class Juego {
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.98;
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.dep = new Deposito(this.r, this.escena);
-    this.armario = new Armario(this.dep.maderas); this.cosas = new ObjetosMenu(this.dep.maderas); this.armario.grupo.add(this.cosas.grupo);
+    this.armario = new Armario(this.dep.maderas); this.cosas = new ObjetosMenu(this.dep.maderas); this.armario.grupo.add(this.cosas.grupo); this.cosas.tarjeta('maniqui', 'Maniquí'); this.cosas.tarjeta('cuaderno', 'Cuaderno');
     this.visor = new VisorManiqui(this.cosas.lugarManiqui, this.escena);
     this.escena.add(this.fx.grupo, this.cam, this.armario.grupo); this.cam.add(this.telon);
     this.telon.position.z = -7.5; this.telon.visible = false;
     this.post = new Post(this.r, this.escena, this.cam);
     iniciarVista(this.partida, () => guardar(this.partida));
     this.ui = new UI({
-      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (id, abrir, callado) => this.cajonMenu(id, abrir, callado), objeto: (id) => this.cosas.resaltar(id), tocar: (id) => this.tocarCosa(id),
+      deposito: () => void this.alDeposito(), quiz: () => this.abrirQuiz(), cajon: (id, abrir, callado) => this.cajonMenu(id, abrir, callado), rotular: (l) => this.armario.rotular(l), objeto: (id) => this.cosas.resaltar(id), tocar: (id) => this.tocarCosa(id),
       maniqui: (q) => { if (q === 'salir') this.dejarManiqui(); else if (q === 'leer') this.leerPieza(); else this.pasarPieza(q === 'sigue' ? 1 : -1); }, jugar: (n) => this.jugar(n), guardia: (o) => this.jugar(guardia(Math.random, o)), menu: () => this.menu(), pista: () => this.pista(),
       reiniciar: () => this.jugar(this.nivel),
       siguiente: () => this.siguiente(), opciones: () => this.aplicarOpciones(), foto: (id) => this.miniatura(id),

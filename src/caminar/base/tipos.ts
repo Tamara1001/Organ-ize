@@ -2,13 +2,14 @@
 import type { OpcionesImagen } from '../../escena/imagen';
 import type * as THREE from 'three';
 import type { Ajustes, Preset } from '../ajustes';
+import type { Toma } from '../cine';
 import type { Caja, IdMejora, IdSala, PartidaDeposito } from '../tipos';
 
 export type AccionBase =
   | { a: 'turno'; v: number } | { a: 'extra'; v: IdSala } | { a: 'libre'; v: boolean }
   | { a: 'preset'; v: Preset } | { a: 'ajuste'; k: keyof Ajustes; v: unknown }
   | { a: 'comprar'; v: IdMejora } | { a: 'hallazgo'; v: string } | { a: 'ficha'; v: string }
-  | { a: 'cuaderno' } | { a: 'logros' } | { a: 'radio' } | { a: 'empezar' } | { a: 'salir' };
+  | { a: 'cuaderno' } | { a: 'logros' } | { a: 'radio' } | { a: 'empezar' } | { a: 'armar' } | { a: 'salir' };
 export interface EstadoBase { partida: PartidaDeposito; elegido: number; /** Sala del turno al azar, si se eligió ese. */ extra: IdSala | null; musica: boolean }
 export interface ApuntadoBase {
   accion: AccionBase; d: number;
@@ -26,6 +27,8 @@ export interface Base {
   cajas: Caja[];
   ancho: number; fondo: number; inicio: { x: number; z: number; yaw: number };
   piso: 'madera';
+  /** Las tomas de la primera visita. */
+  recorrido: Toma[];
   /** Se cumple cuando llegaron las fotos y el maniquí. Se puede entrar antes. */
   listo: Promise<void>;
   apuntar(ray: THREE.Raycaster): ApuntadoBase | null;

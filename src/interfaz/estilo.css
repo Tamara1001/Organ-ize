@@ -90,18 +90,10 @@ input[type=range], input[type=checkbox] { accent-color: var(--fuerte); } input[t
 #examen p { margin-top: 6px; } #examen .teclas { font-size: 14px; color: var(--tinta2); }
 
 #inicio { display: block; padding: 0; pointer-events: none !important; }
-/* cada etiqueta es el papel del cartel de su cajón: la letra se mide con el alto del cartel */
-#inicio .cajones > button { position: absolute; left: 0; top: 0; pointer-events: auto; container-type: size; padding: 0; background: #fbf6e8; transition: background .16s, opacity .3s; animation: aparecer .4s .1s both; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: baseline; }
-#inicio .cajones b { font: var(--titulo); font-size: 39cqh; line-height: 1.12; padding-left: 4.5cqw; white-space: nowrap; }
-#inicio .cajones em { font: 650 17cqh/1.2 var(--ui); color: var(--rojo); padding-right: 4.5cqw; white-space: nowrap; }
-#inicio .cajones small { grid-column: 1 / -1; font-size: min(23cqh, 4.05cqw); line-height: 1.25; color: var(--tinta2); padding: .22em 4.5cqw 0; white-space: nowrap; }
-#inicio .cajones .chico b { grid-column: 1 / -1; text-align: center; font-size: 56cqh; padding: 0; }
-#inicio .cajones [data-cajon="historia"] b { font-size: 38cqh; } #inicio .cajones [data-cajon="historia"] small { font-size: 18cqh; } #inicio .cajones [data-cajon="historia"] em { font-size: 15cqh; grid-column: 1 / -1; grid-row: 3; padding: .3em 4.5cqw 0; }
-#inicio .cajones .si { background: var(--fuerte); color: #fff; } #inicio .cajones .si :is(small, em) { color: #fff; }
-#inicio .cajones button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-/* los nombres de lo que está arriba: tarjetitas sobre el canto del mueble. Dos se ven siempre; las demás, al señalarlas */
-#inicio .cosas > button { position: absolute; left: 0; top: 0; pointer-events: auto; zoom: var(--esc, 1); padding: 2px 12px 3px; background: #fbf6e8; border-radius: 2px; box-shadow: 0 2px 5px rgba(12, 16, 36, .4); font: var(--titulo); font-size: 17px; white-space: nowrap; opacity: 0; transition: background .16s, color .16s, opacity .15s; }
-#inicio .cosas .fija { opacity: 1; } #inicio .cosas .si { opacity: 1; background: var(--fuerte); color: #fff; } #inicio .cosas button:focus-visible { opacity: 1; outline: 3px solid #fff; outline-offset: 3px; }
+/* el texto está pintado en el papel de cada cajón; estos botones van encima, sin verse, para el teclado */
+#inicio :is(.cajones, .cosas) > button { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 0; border-radius: 4px; }
+#inicio .cosas > button { width: 92px; height: 34px; pointer-events: none; }
+#inicio :is(.cajones, .cosas) > button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--fuerte); }
 #inicio .idioma { position: absolute; right: 18px; top: 16px; pointer-events: auto; zoom: var(--esc, 1); font-size: 14.5px; }
 #inicio .logo { position: absolute; left: 50%; top: 0; zoom: 1; transition: opacity .3s; }
 #inicio.llegando :is(.logo, .cosas button, .cajones button) { opacity: 0; transition: none; }

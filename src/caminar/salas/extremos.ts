@@ -192,7 +192,7 @@ export function salaExtremos(def: DefSala, r: THREE.WebGLRenderer, escena: THREE
     o.cartel('Una mano tiene 27 huesos.|Un pie, 26.|*Contalos antes de irte.', -3.98, 1.95, 0.85, 0.52, { fondo: '#f6efdc', marco: '#2f8f80', fuente: 'serif' });
   }); o.solido(-A / 2 + 0.1, 2.55, 0.22, 1.76, 2.5, 0.5, 0.1);
   // canasto de pelotas para hacer fuerza con la mano
-  l.dentro(en(-8.45, 0, 5.4), () => { for (let i = 0; i < 5; i++) l.pon('madera', new THREE.TorusGeometry(0.25 + i * 0.013, 0.02, 5, 20), i % 2 ? '#e6bd84' : '#cf9f64', 0, 0.05 + i * 0.075, 0, 0, PI / 2); l.pon('mate', cil(0.24, 0.22, 0.34, 18, true), '#b98a55', 0, 0.18, 0); for (let i = 0; i < 9; i++) { const a = i * 2.4, k = i ? 0.15 : 0; l.pon('brillo', esf(0.085, 12, 9), ['#e0a83c', '#d9694a', '#4f9f90', '#5f8fb8', '#f3e6c6'][i % 5], Math.cos(a) * k, 0.33 + (i ? 0 : 0.1) + (i % 3) * 0.015, Math.sin(a) * k); } l.pon('brillo', esf(0.085, 12, 9), '#d9694a', 0.55, 0.085, -0.3); }); o.solido(-8.45, 5.4, 0.62, 0.62, 0.45, 0.7, 0.1);
+  l.dentro(en(-8.45, 0, 5.4), () => { for (let i = 0; i < 5; i++) l.pon('madera', new THREE.TorusGeometry(0.25 + i * 0.013, 0.02, 5, 20), i % 2 ? '#e6bd84' : '#cf9f64', 0, 0.05 + i * 0.075, 0, 0, PI / 2); l.pon('tela', cil(0.24, 0.22, 0.34, 18, true), '#b98a55', 0, 0.18, 0); for (let i = 0; i < 9; i++) { const a = i * 2.4, k = i ? 0.15 : 0; l.pon('brillo', esf(0.085, 12, 9), ['#e0a83c', '#d9694a', '#4f9f90', '#5f8fb8', '#f3e6c6'][i % 5], Math.cos(a) * k, 0.33 + (i ? 0 : 0.1) + (i % 3) * 0.015, Math.sin(a) * k); } l.pon('brillo', esf(0.085, 12, 9), '#d9694a', 0.55, 0.085, -0.3); }); o.solido(-8.45, 5.4, 0.62, 0.62, 0.45, 0.7, 0.1);
 
   // ---------- camilla bajo la ventana grande ----------
   l.dentro(en(A / 2 - 0.42, 0, 3.7), () => {

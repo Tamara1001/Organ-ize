@@ -9,8 +9,9 @@ import type { Partida } from '../guardado';
 import type { Sonido } from '../sonido';
 import { nivelDe, PRESETS, PUNTOS, REGALO, sanear, tiempoPara, type Ajustes, type Nivel } from './ajustes';
 import { Cine, tomas } from './cine';
-import { armarBase, type AccionBase, type ApuntadoBase, type Base } from './base';
+import { armarBase, type AccionBase, type ApuntadoBase, type Base, type EstadoBase } from './base';
 import { abierto, CUPO, MEJORAS, SALAS, salaPara, TURNOS, turnoLibre } from './contenido';
+import { resumen } from './base/carteles';
 import { armarHub, type CosaHub, type Hub } from './hub';
 import { HudDeposito, type Tecla } from './interfaz/hud';
 import { Jugador } from './jugador';
@@ -39,7 +40,7 @@ interface Dependencias { r: THREE.WebGLRenderer; lienzo: HTMLCanvasElement; son:
 /** Completa lo guardado por versiones anteriores. */
 function completar({ horas, ...p }: Partial<PartidaDeposito> & { horas?: number } = {}): PartidaDeposito {
   const canjeado = MEJORAS.reduce((a, m) => a + m.precios.slice(0, p.mejoras?.[m.id] ?? 0).reduce((x, y) => x + y, 0), 0);
-  const r = { mejoras: {}, ...desdeHoras(horas ?? 0, canjeado), rastros: [], libre: false, logros: {}, presentado: false, tutorial: false, sabe: {}, carteles: 'principio' as const, mapita: true, ...p, turnos: { ...p.turnos }, cuentas: { ...SIN_CUENTAS(), ...p.cuentas }, ajustes: sanear(p.ajustes) };
+  const r = { mejoras: {}, ...desdeHoras(horas ?? 0, canjeado), rastros: [], libre: false, logros: {}, presentado: false, tutorial: false, sala: false, sabe: {}, carteles: 'principio' as const, mapita: true, ...p, turnos: { ...p.turnos }, cuentas: { ...SIN_CUENTAS(), ...p.cuentas }, ajustes: sanear(p.ajustes) };
   // cambiaron las teclas: los carteles vuelven a salir
   if (!r.sabe.v4) r.sabe = { v4: 1 };
   for (const h of Object.values(r.turnos)) h.nivel ??= h.dificil ? 2 : 1;
@@ -153,8 +154,9 @@ export class ModoDeposito {
     this.hud = new HudDeposito({
       repetir: () => void this.empezar(this.turno, true), seguir: () => this.atrapar(), salir: () => void this.salir(), base: () => void this.aBase(),
       opciones: () => { this.opciones(); this.d.guardar(); }, guardar: () => this.d.guardar(),
-      tutorial: () => { this.save.tutorial = false; this.d.guardar(); this.empezarTutorial(); },
-      foto: d.foto, sonar: (q) => { d.son.iniciar(); d.son[q](); }, pantalla: () => void this.pantalla(),
+      tutorial: () => { if (this.estado === 'base') { this.recorrer(); return; } this.save.tutorial = false; this.d.guardar(); this.empezarTutorial(); },
+      elegir: (x) => { this.elegirPartida(x); this.hud.armar(this.estadoBase); }, armar: () => this.hud.armar(this.estadoBase), empezar: () => this.jugarElegido(),
+      foto: d.foto, sonar: (q) => { d.son.iniciar(); d.son[q](); },
     }, this.save, p);
     // los efectos de la mesa están en otra escala; el polvo ambiental lo pone cada sala
     this.fx.grupo.scale.setScalar(ESCALA); this.fx.grupo.children[1].visible = this.fx.grupo.children[2].visible = false;
@@ -170,14 +172,14 @@ export class ModoDeposito {
     this.vivo = true; this.d.r.shadowMap.autoUpdate = false; this.opciones(); this.tamano();
     this.antes = performance.now(); this.d.r.setAnimationLoop((t) => this.cuadro(t));
     this.d.lienzo.style.cursor = 'default';
-    this.armarBase(); if (this.save.presentado) this.atrapar(); else this.hud.bienvenida();
+    this.armarBase(); if (!this.save.presentado) { this.hud.bienvenida(); return; } this.atrapar(); if (!this.save.sala) this.recorrer();
   }
   private proximo() { const i = TURNOS.findIndex((t) => !(t.id in this.save.turnos)); return i < 0 ? 0 : i; }
   /** De vuelta en la sala de ayudantes, con el próximo turno ya elegido. */
   private async aBase() {
     // el mouse se pide mientras el clic todavía cuenta como gesto
     this.atrapar(); this.estado = 'fuera'; this.manosG.visible = false; this.d.son.ruedas(0); this.d.son.ambiente(null);
-    await this.hud.telon(true, 'Sala de ayudantes'); this.hud.cerrar(); this.armarBase(); await this.post.compilar(); this.antes = performance.now(); await this.hud.telon(false);
+    await this.hud.telon(true, 'Sala de ayudantes'); this.hud.cerrar(); this.armarBase(); await this.post.compilar(); this.antes = performance.now(); if (!this.save.sala) this.recorrer(); await this.hud.telon(false);
   }
   private armarBase() {
     this.limpiar(); this.desmontar(); if (!this.extra) this.elegido = this.proximo();
@@ -185,27 +187,50 @@ export class ModoDeposito {
     this.estado = 'base'; this.manosG.visible = false; this.sombras = true; this.dibujarBase(); void b.listo.then(() => { this.sombras = true; });
     this.hud.enBase(true); this.hud.jugando(true); this.d.son.musica(this.musicaSi);
   }
+  /** La primera visita: la cámara muestra qué hay en cada pared y termina en los ojos de quien juega. */
+  private recorrer() {
+    const l = this.base!.recorrido; this.cine = new Cine(movimientoReducido() ? l.map((t) => ({ ...t, de: t.a })) : l); this.estado = 'cine'; this.hud.jugando(false); this.contarToma();
+  }
+  private contarToma() { const x = this.cine?.toma.texto; if (x) this.hud.cine(x[0], x[1]); }
+  private terminarRecorrido() {
+    this.cine = null; this.hud.cine(null); this.estado = 'base'; this.hud.jugando(true); const i = this.base!.inicio; this.jug.colocar(i.x, i.z, i.yaw);
+    this.save.sala = true; this.d.guardar(); this.hud.aviso('Caminá con W, A, S y D. Apuntá a lo que quieras y hacé clic.', 'pista', 8);
+  }
+  /** La presentación terminó, sola o porque la saltearon. */
+  private saltar() { if (this.base) this.terminarRecorrido(); else this.jugar(); }
+  private get estadoBase(): EstadoBase { return { partida: this.save, elegido: this.elegido, extra: this.extra, musica: this.musicaSi }; }
   private dibujarBase() {
-    this.base!.dibujar({ partida: this.save, elegido: this.elegido, extra: this.extra, musica: this.musicaSi }); this.sombras = true;
+    this.base!.dibujar(this.estadoBase); this.sombras = true;
     const t = TURNOS[this.elegido], s = SALAS.find((x) => x.id === (this.extra ?? t.sala))!; this.hud.resumen(this.extra ? 'Turno al azar' : t.titulo, s.nombre, nivelDe(this.save.ajustes), this.save.puntos);
   }
-  /** Hace lo que se está mirando en la sala de ayudantes. */
-  private hacer(q: ApuntadoBase) {
-    const x: AccionBase = q.accion, p = this.save, son = this.d.son, b = this.base!;
-    if (!q.puede) { son.error(); b.toque(x, false); if (q.detalle) this.hud.aviso(`${q.titulo}. ${q.detalle}`, 'mal', 3.5); return; }
+  /** Cambia algo de la partida, desde los carteles o desde la planilla. */
+  private elegirPartida(x: AccionBase): boolean {
+    const p = this.save, son = this.d.son;
     switch (x.a) {
       case 'turno': this.elegido = x.v; this.extra = null; son.papel(); break;
       case 'extra': this.extra = x.v; son.papel(); break;
       case 'libre': p.libre = x.v; if (!x.v) this.extra = null; if (!abierto(p, this.elegido)) this.elegido = this.proximo(); son.papel(); break;
       case 'preset': Object.assign(p.ajustes, PRESETS[x.v].ajustes); son.toca(); break;
       case 'ajuste': (p.ajustes as unknown as Record<string, unknown>)[x.k] = x.v; son.toca(); break;
+      default: return false;
+    }
+    this.d.guardar(); this.dibujarBase(); return true;
+  }
+  private jugarElegido() { this.base!.toque({ a: 'empezar' }, true); void this.empezar(this.extra ? turnoLibre(SALAS.find((s) => s.id === this.extra)!, 80) : TURNOS[this.elegido]); }
+  /** Hace lo que se está mirando en la sala de ayudantes. */
+  private hacer(q: ApuntadoBase) {
+    const x: AccionBase = q.accion, son = this.d.son, b = this.base!;
+    if (!q.puede) { son.error(); b.toque(x, false); if (q.detalle) this.hud.aviso(x.a === 'comprar' ? 'No te alcanzan los puntos.' : `${q.titulo}. ${q.detalle}`, 'mal', 3.5); return; }
+    if (this.elegirPartida(x)) { b.toque(x, true); return; }
+    switch (x.a) {
       case 'comprar': this.comprar(x.v); this.hud.aviso(`Ahora tenés: ${minuscula(q.titulo)}.`, 'bien', 3.5); break;
       case 'hallazgo': { const r = TURNOS.flatMap((t) => t.rastros).find((r) => r.id === x.v)!; this.soltarMouse(); this.hud.rastro(r, true); return; }
       case 'ficha': this.abrirCuaderno(x.v); return;
       case 'cuaderno': this.abrirCuaderno(); return;
       case 'logros': this.soltarMouse(); son.papel(); this.hud.logros(); return;
       case 'radio': this.usarHub('radio'); break;
-      case 'empezar': b.toque(x, true); void this.empezar(this.extra ? turnoLibre(SALAS.find((s) => s.id === this.extra)!, 80) : TURNOS[this.elegido]); return;
+      case 'empezar': this.soltarMouse(); son.papel(); this.hud.entrar(resumen(this.estadoBase)); return;
+      case 'armar': this.soltarMouse(); son.papel(); b.toque(x, true); this.hud.armar(this.estadoBase); return;
       case 'salir': void this.salir(); return;
     }
     b.toque(x, true); this.d.guardar(); this.dibujarBase();
@@ -214,7 +239,7 @@ export class ModoDeposito {
     const juega = this.enJuego; this.ray.setFromCamera(MITAD, this.cam); this.ray.far = 6; const q = (this.enBase = juega ? this.base!.apuntar(this.ray) : null);
     this.base!.resaltar(q); if (q?.objetos[0] !== this.marcado) { this.marcado = q?.objetos[0]; if (q) this.d.son.hover(); } this.contorno(q?.objetos.filter((o) => o.visible) ?? []); this.hud.teclas([]);
     if (!q) { this.hud.mira('nada'); return; }
-    const [tipo, verbo] = ({ turno: ['elegir', 'Elegir'], extra: ['elegir', 'Elegir'], libre: ['elegir', 'Elegir'], preset: ['elegir', 'Elegir'], ajuste: ['elegir', 'Elegir'], comprar: ['comprar', 'Canjear'], hallazgo: ['ver', 'Mirar'], ficha: ['ver', 'Ver la ficha'], cuaderno: ['ver', 'Abrir'], logros: ['ver', 'Mirar'], radio: ['tocar', this.musicaSi ? 'Apagar' : 'Prender'], empezar: ['salir', 'Empezar'], salir: ['salir', 'Volver al menú'] } as Record<AccionBase['a'], [TipoMira, string]>)[q.accion.a];
+    const [tipo, verbo] = ({ turno: ['elegir', 'Elegir'], extra: ['elegir', 'Elegir'], libre: ['elegir', 'Elegir'], preset: ['elegir', 'Elegir'], ajuste: ['elegir', 'Elegir'], comprar: ['comprar', 'Canjear'], hallazgo: ['ver', 'Mirar'], ficha: ['ver', 'Ver la ficha'], cuaderno: ['ver', 'Abrir'], logros: ['ver', 'Mirar'], radio: ['tocar', this.musicaSi ? 'Apagar' : 'Prender'], empezar: ['salir', 'Jugar'], armar: ['elegir', 'Cambiar'], salir: ['salir', 'Volver al menú'] } as Record<AccionBase['a'], [TipoMira, string]>)[q.accion.a];
     this.hud.mira(q.puede ? tipo : 'lleno', q.puede ? verbo : q.accion.a === 'comprar' ? 'No te alcanza' : 'Cerrado', q.titulo === verbo ? '' : q.titulo, '', q.accion.a === 'ficha' || q.accion.a === 'preset' ? '' : q.detalle);
   }
   private async salir() {
@@ -806,13 +831,6 @@ export class ModoDeposito {
     try { void Promise.resolve(this.d.lienzo.requestPointerLock()).catch(otra); } catch { /* sin captura se mira arrastrando */ }
   }
   private sueltoEn = 0;
-  /** En pantalla completa el navegador deja usar Control + W sin cerrar la pestaña. */
-  private async pantalla() {
-    try {
-      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
-      await document.documentElement.requestFullscreen(); await (navigator as { keyboard?: { lock?(k: string[]): Promise<void> } }).keyboard?.lock?.(['KeyW', 'KeyS', 'KeyD', 'KeyA', 'KeyR', 'KeyT', 'KeyN', 'Tab']);
-    } catch { /* el navegador o la página que lo contiene no lo permiten */ }
-  }
   private soltarMouse() { this.apretado = false; this.jug.teclas.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
   private escuchar() {
     const l = this.d.lienzo;
@@ -824,7 +842,7 @@ export class ModoDeposito {
     });
     addEventListener('blur', () => { this.jug.teclas.clear(); this.apretado = false; });
     l.addEventListener('pointerdown', (e) => {
-      if (this.vivo && this.estado === 'cine') { this.jugar(); return; }
+      if (this.vivo && this.estado === 'cine') { if (!this.atrapado && this.base && e.isTrusted) this.atrapar(); this.saltar(); return; }
       if (!this.vivo || !this.enJuego) return;
       this.d.son.iniciar();
       if (!this.atrapado && e.isTrusted) { this.atrapar(); this.arrastra = true; }
@@ -846,7 +864,7 @@ export class ModoDeposito {
     // agachado con Control, avanzar con la W le pide al navegador cerrar la pestaña: que al menos pregunte
     addEventListener('beforeunload', (e) => { if (this.vivo && this.estado !== 'fuera' && this.jug.teclas.has('control')) e.preventDefault(); });
     addEventListener('keydown', (e) => {
-      if (this.vivo && this.estado === 'cine' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.jugar(); return; }
+      if (this.vivo && this.estado === 'cine' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.saltar(); return; }
       if (!this.vivo || !this.enJuego || e.metaKey) return;
       const k = e.key.toLowerCase(); this.jug.teclas.add(k); if (e.ctrlKey || k.startsWith('arrow') || k === ' ' || k === 'tab') e.preventDefault();
       if (e.repeat) return;
@@ -947,12 +965,12 @@ export class ModoDeposito {
   }
   /** La cámara recorre la sala y el desorden cae de a poco. */
   private presentar(dt: number) {
-    const c = this.cine!; c.paso(dt); this.caido += dt;
+    const c = this.cine!; c.paso(dt); this.caido += dt; if (this.base && !c.listo) this.contarToma();
     while (this.lluvia.length && this.lluvia[0].t <= this.caido) {
       const x = this.lluvia.shift()!; x.p.nodo.visible = true; x.p.nodo.position.y += 1.5;
       x.p.irA(this.escena, x.q, giroY(x.giro), ESCALA, 0.34, 0, () => { if (this.hora - this.sono > 0.07) { this.sono = this.hora; this.d.son.soltarMesa(x.p.material, 0.45); } });
     }
-    if (c.listo) this.jugar();
+    if (c.listo) this.saltar();
   }
   private caido = 0; private sono = 0;
   private pintar(dt: number) {

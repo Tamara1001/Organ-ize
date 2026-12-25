@@ -10,7 +10,7 @@ import { ICONO } from './iconos';
 import { LOGO, MASCOTA } from './logo';
 import { comunes, creditos, selectorIdioma, tocarImagen } from './ventanas';
 import { PIEZA } from '../contenido/piezas';
-import type { Modo } from '../escena/armario';
+import type { Modo, Rotulo } from '../escena/armario';
 import type { Objeto } from '../escena/objetos';
 import { AL_AZAR, CRITERIOS, veredicto, type AlAzar } from '../reglas/clasificar';
 
@@ -18,6 +18,8 @@ export interface Acciones {
   deposito(): void; quiz(): void;
   /** El menú marcó un cajón; `abrir` cuando se entra. */
   cajon(id: Modo | null, abrir: boolean, callado?: boolean): void;
+  /** Escribe el papel de cada cajón. */
+  rotular(l: Partial<Record<Modo, Rotulo>>): void;
   /** Lo mismo con las cosas que están arriba del mueble; `tocar` cuando se les hace clic. */
   objeto(id: Objeto | null): void; tocar(id: Objeto): void;
   /** Botones de la vista del maniquí. */
@@ -27,7 +29,7 @@ export interface Acciones {
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Cómo están puestos los cajones y las cosas del menú, para moverse con las flechas. */
-const FILAS: [Objeto[], Modo[], Modo[]] = [['maniqui', 'cuaderno', 'calavera', 'corazon', 'hueso', 'planta'], ['ajustes', 'historia', 'creditos'], ['quiz', 'categorizar']];
+const FILAS: [Objeto[], Modo[], Modo[]] = [['maniqui', 'planta', 'calavera', 'corazon', 'hueso', 'cuaderno'], ['ajustes', 'historia', 'creditos'], ['quiz', 'categorizar']];
 const COSAS: Record<Objeto, string> = { maniqui: 'Maniquí', cuaderno: 'Cuaderno', calavera: 'Calavera', corazon: 'Corazón', hueso: 'Fémur', planta: 'Planta' };
 const VOLVER = (t: string) => `<button class="boton cerrar" data-a="volver">${t}</button>`;
 
@@ -100,7 +102,9 @@ export class UI {
       ['quiz', 'quiz', 'Quiz', this.p.quiz?.seg === 0 ? 'Sin reloj: escribí el nombre de cada pieza' : 'Contra reloj: escribí el nombre de cada pieza', q ? `${q} de ${ENTRADAS.length} de memoria` : ''],
       ['categorizar', 'niveles', 'Categorizar', 'Piezas en una mesa, para separarlas por categoría', mesa ? `${mesa} de ${NIVELES.length} prácticos` : ''],
     ];
-    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([k, a, t, x, n]) => `<button data-cajon="${k}" data-ir="${a}"${x ? '' : ' class="chico"'}><b>${t}</b>${n ? `<em>${n}</em>` : ''}${x ? `<small>${x}</small>` : ''}</button>`).join('')}</nav><nav class="cosas" aria-label="Arriba del mueble">${FILAS[0].map((k) => `<button data-cosa="${k}"${k === 'cuaderno' || k === 'maniqui' ? ' class="fija"' : ''}>${COSAS[k]}</button>`).join('')}</nav><div class="idioma">${selectorIdioma()}</div></div>`);
+    this.capa(`<div class="panel" id="inicio">${LOGO}<nav class="cajones" aria-label="Modos de juego">${op.map(([k, a, t, x, n]) => `<button data-cajon="${k}" data-ir="${a}" aria-label="${[t, x, n].filter(Boolean).join('. ')}"></button>`).join('')}</nav><nav class="cosas" aria-label="Arriba del mueble">${FILAS[0].map((k) => `<button data-cosa="${k}" aria-label="${COSAS[k]}"></button>`).join('')}</nav><div class="idioma">${selectorIdioma()}</div></div>`);
+    // lo que se lee está escrito en el papel de cada cajón: estos botones no se ven, son para el teclado y los lectores de pantalla
+    this.a.rotular(Object.fromEntries(op.map(([k, , titulo, que, va]) => [k, { titulo, que, va }])));
     const o = this.$('.cosas');
     for (const [ev, si] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]] as const) o.addEventListener(ev, (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cosa]'); if (b) this.senalar(si ? (b.dataset.cosa as Objeto) : null); });
     o.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-cosa]'); if (b) this.tocarCosa(b.dataset.cosa as Objeto); });
@@ -228,8 +232,8 @@ export class UI {
   get enCuaderno() { return !!this.raiz.querySelector('#cuaderno') && !this.enMenu && !this.vuelveA; }
   pausa() {
     const b = (a: string, t: string) => `<button class="boton" data-a="${a}">${t}</button>`;
-    this.capa(`<div class="panel velo" id="pausa"><div class="hoja"><header><h2>Pausa</h2></header><div class="apilado"><button class="boton fuerte cerrar" data-a="seguir">Seguir ordenando<kbd>Esc</kbd></button>${b('ajustes', `${ICONO.ajustes}Ajustes`)}${b('cuaderno', `${ICONO.cuaderno}Cuaderno`)}</div>
-      <div class="apilado">${b('reiniciar', 'Desordenar de nuevo')}${b('niveles', 'Elegir otro práctico')}${b('menu', `${ICONO.volver}Volver al menú principal`)}</div></div></div>`);
+    this.capa(`<div class="panel velo" id="pausa"><div class="hoja"><header><h2>Pausa</h2></header><div class="apilado"><button class="boton fuerte cerrar" data-a="seguir">Seguir jugando<kbd>Esc</kbd></button>${b('reiniciar', 'Desordenar de nuevo')}${b('niveles', 'Elegir otro práctico')}${b('menu', `${ICONO.volver}Volver al menú principal`)}</div>
+      <div class="apilado">${b('cuaderno', `${ICONO.cuaderno}Abrir cuaderno`)}${b('ajustes', `${ICONO.ajustes}Ajustes`)}</div></div></div>`);
     this.$('[data-a="seguir"]').focus({ preventScroll: true });
   }
   private ajustes() {

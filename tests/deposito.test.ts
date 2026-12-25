@@ -108,7 +108,7 @@ describe('depósito: resultado', () => {
     expect(rango(9e9).sigue).toBeNull(); for (let i = 1; i < RANGOS.length; i++) expect(RANGOS[i][0]).toBeGreaterThan(RANGOS[i - 1][0]);
     expect(desdeHoras(3, 1000)).toEqual({ puntos: 1800, total: 2800 });
   });
-  const partida = (): PartidaDeposito => ({ turnos: {}, mejoras: {}, puntos: 0, total: 0, rastros: [], ajustes: INICIAL, libre: false, logros: {}, cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sabe: {}, carteles: 'principio', mapita: true });
+  const partida = (): PartidaDeposito => ({ turnos: {}, mejoras: {}, puntos: 0, total: 0, rastros: [], ajustes: INICIAL, libre: false, logros: {}, cuentas: SIN_CUENTAS(), presentado: true, tutorial: true, sala: true, sabe: {}, carteles: 'principio', mapita: true });
   const res = (x: Partial<Resultado>): Resultado => ({ turno: TURNOS[0], ajustes: { ...INICIAL, ...PRESETS.medio.ajustes }, nivel: 2, meta: 'tranquilo', nota: 10, segundos: 300, guardadas: 80, total: 80, pistas: 0, rechazos: 0, rachaMax: 80, puntos: 0, antes: null, record: false, seAcabo: false, errores: [], ganados: 1, detalle: [], subio: null, rastros: [], abreSala: null, haySiguiente: true, logros: [], ...x });
   const jugar = (p: PartidaDeposito, x: Partial<Resultado>) => premiar({ r: res(x), p, bien: new Set(), usoCarro: true, sobra: 0 }, 1);
   it('el desglose suma exactamente el total, renglón por renglón', () => {

@@ -18,7 +18,7 @@ export async function abrirDeposito() {
 export async function entrar() {
   const j = S.juego; if (S.dep) return;
   await j.alDeposito(); const d = (S.dep = j.caminar); d.cuidar = () => {}; d.automatica = false; d.pasoEcoOriginal = d.pasoEco;
-  Object.assign(d.save, { presentado: true, tutorial: true, mapita: true }); for (const k of ['caminar', 'agarrar', 'abrir', 'guardar', 'cerrar', 'cuaderno', 'mapa', 'empujar', 'cerca', 'pista', 'otra', 'sacar', 'cargar', 'elegir', 'soltar', 'agacharse', 'conE', 'leer', 'v4']) d.save.sabe[k] = 9;
+  Object.assign(d.save, { presentado: true, tutorial: true, sala: true, mapita: true }); for (const k of ['caminar', 'agarrar', 'abrir', 'guardar', 'cerrar', 'cuaderno', 'mapa', 'empujar', 'cerca', 'pista', 'otra', 'sacar', 'cargar', 'elegir', 'soltar', 'agacharse', 'conE', 'leer', 'v4']) d.save.sabe[k] = 9;
   const buscar = d.buscar.bind(d); d.buscar = () => (S.cine ? null : S.forzar === 'nada' ? null : S.forzar ? entero(S.forzar) : buscar());
   const jug = d.jug, av = jug.avanzar.bind(jug), cam = jug.camara.bind(jug);
   jug.avanzar = (dt, cajas, libre) => {
