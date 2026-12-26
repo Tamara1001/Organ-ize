@@ -16,7 +16,8 @@ Todo sale de los modelos, la luz y el logo del propio juego. Para regenerarlo: `
 | `logo.png`, `logo.svg` | 2420×920 | Logo sin fondo |
 | `mascota.png`, `mascota.svg` | 940×1160 | El corazón solo, sin fondo |
 | `icono.png` | 1024×1024 | Foto de perfil o ícono |
-| `capturas/` | 1920×1080 | itch.io, *Screenshots* |
+| `capturas/` | 1920×1080 | itch.io, *Screenshots*. Se sacan con `node Trailer/capturas.mjs`; las situaciones están en `Trailer/capturas.js` |
+| `itch-descripcion.html` | | itch.io, *Description*: abrir el editor en modo HTML (`<>`) y pegarlo entero |
 
 ## Página de itch.io
 

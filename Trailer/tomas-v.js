@@ -1,6 +1,6 @@
 // Las tomas del corto vertical (1080x1920). Usan las situaciones de tomas.js, pero con encuadre parado, sin interfaz y mucho más rápidas.
 // Para sumar o cambiar una: tocarla acá y correr  FORMA=v node Trailer/trailer.mjs grabar nombre
-import { S, V, animar, centro, cerrar, cine, clic, curva, e, esperar, frente, llevar, llueven, lugar, mirar, mueble, ordenada, parado, pieza, quitarOlvidos, suLugar, tomar, turno, interfaz } from './estudio.js';
+import { S, V, animar, centro, cerrar, cine, clic, curva, dicho, e, esperar, frente, llevar, llueven, lugar, mirar, mueble, ordenada, parado, pieza, quitarOlvidos, sala, suLugar, tomar, turno, interfaz } from './estudio.js';
 import { TOMAS as H, centroLado, cerca, dejados, enMesa, falta, plano } from './tomas.js';
 const d = () => S.dep, rapida = { curva: curva.lineal };
 /** La misma situación de una toma horizontal, con otra cámara. */
@@ -28,7 +28,15 @@ const pon = (k, v) => document.documentElement.style.setProperty(k, v);
 /** Una toma con el cuaderno abierto sobre la sala. */
 const libro = (dur, id, css, hace) => ({ dur, pag: 'huesos', previa: 1.2, antes: async () => { await turno('d1'); quitarOlvidos(); interfaz(true); parado(-1.2, 4.6, V(-3.4, 1, 1)); S.forzar = 'nada'; papel(css); pon('--k', 0); pon('--z', 1); d().abrirCuaderno(id && pieza(id).datos.id); if (!id) document.querySelector('.cu [data-indice]')?.click(); }, hace: async () => { void animar(0.32, (k) => pon('--k', k), curva.frena); void animar(dur, (k) => pon('--z', 1 + k * 0.035), curva.lineal); await hace(document.querySelector('.cu-hoja')); }, despues: () => { papel(''); d().hud.cerrar(); } });
 
+/** Toca algo de la sala de ayudantes, como si se lo estuviera mirando. */
+const toca = (accion) => d().hacer({ accion, titulo: '', puede: true, objetos: [] });
+const enLaSala = (dur, poses, hace) => ({ dur, pag: 'huesos', antes: async () => { const D = d(); D.save.turnos = {}; for (const [i, t] of ['d1', 'd2', 'e1', 'e2', 'd3', 'd4', 'c1'].entries()) D.save.turnos[t] = { nota: [9, 8.5, 10, 9.5, 8, 9, 10][i], dificil: false, nivel: 2, puntos: 1500 }; D.save.puntos = 9200; await sala(0, 1.8); cine(poses, dur, rapida); D.manosG.visible = false; }, hace });
+
 export const TOMAS = {
+  // ---------- el mueble del menú y la sala de ayudantes ----------
+  menu: { ...H.menu, dur: 2, antes: async () => { window.juego.ui.raiz.querySelector('.idiomas')?.remove(); }, hace: async () => { const b = (q) => document.querySelector(q), en = (q) => b(q).dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); en('[data-cosa="calavera"]'); b('[data-cosa="calavera"]').click(); en('[data-cajon="quiz"]'); await esperar(0.75); en('[data-cajon="categorizar"]'); } },
+  nivel: enLaSala(1.8, [{ p: [-1.9, 1.6, 0.1], m: [-1.9, 1.5, -3.1], f: 64 }, { p: [-0.35, 1.6, -0.35], m: [-0.3, 1.5, -3.1], f: 62 }], async () => { await esperar(0.35); toca({ a: 'turno', v: 4 }); await esperar(0.5); toca({ a: 'turno', v: 7 }); }),
+  nivel2: enLaSala(1.8, [{ p: [2.3, 1.65, 0.35], m: [2.5, 1.5, -3.1], f: 64 }, { p: [2.5, 1.62, -0.35], m: [2.56, 1.5, -3.1], f: 62 }], async () => { await esperar(0.3); toca({ a: 'preset', v: 'medio' }); await esperar(0.5); toca({ a: 'preset', v: 'dificil' }); }),
   // ---------- el lío ----------
   lluvia: { ...H.organos, dur: 3, antes: async () => { await H.organos.antes(); cine([{ p: [-6.6, 2.5, 4.4], m: [-3.4, 0.9, -0.2], f: 74 }, { p: [-3.5, 2, 3], m: [-3.6, 0.72, 0], f: 66 }], 2.4, rapida); }, hace: () => { llueven((p) => cerca(-3.9, 0.4, 4)(p), 1.25, 1.6); } },
   huesos: plano(1.6, 'huesos', 'd2', () => [{ p: [0.4, 3.1, 5.6], m: [-2.4, 0.3, 0.4], f: 76 }, { p: [-2.4, 1.65, 3.7], m: [-3.7, 0.7, 0.9], f: 70 }], { ...rapida, antes: () => { dejados(); d().carro.visible = false; } }),
@@ -42,7 +50,7 @@ export const TOMAS = {
   // ---------- si no la sabés ----------
   indice: libro(2.6, '', ':root{--arriba:285px;--alto:735px}', async (h) => { await esperar(0.35); await animar(2.1, (k) => { h.scrollTop = k * 1900; }, curva.suave); }),
   ficha: libro(5, 'Fémur', ':root{--arriba:58px;--alto:690px}', async (h) => { pon('--m', 0); await esperar(1.15); const f = h.querySelector('footer'), y = h.scrollTop + f.getBoundingClientRect().top / 1.62 - h.getBoundingClientRect().top / 1.62 - 60; await animar(1.05, (k) => { h.scrollTop = k * y; }, curva.suave); await animar(0.7, (k) => pon('--m', k), curva.frena); }),
-  quiz: { ...H.quiz, dur: 3.4, previa: 1.1, antes: async () => { papel('.hoja{}'); await H.quiz.antes(); const j = window.juego, q = j.quiz; q.e.correr = () => {}; q.ronda.cola[0].id = 'corazon'; q.pregunta(); j.cam.zoom = 1.3; j.cam.updateProjectionMatrix(); }, hace: async () => { const q = window.juego.quiz; await esperar(0.35); const c = document.querySelector('#qz-campo'); for (const x of 'Corazón') { c.value += x; c.dispatchEvent(new Event('input', { bubbles: true })); await esperar(0.075); } await esperar(0.12); q.enviar(); }, despues: () => { papel(''); window.juego.cam.zoom = 1; } },
+  quiz: { ...H.quiz, dur: 3.4, previa: 1.1, antes: async () => { papel('.hoja{}'); await H.quiz.antes(); const j = window.juego, q = j.quiz; q.e.correr = () => {}; q.ronda.cola[0].id = 'corazon'; q.pregunta(); j.cam.zoom = 1.3; j.cam.updateProjectionMatrix(); }, hace: async () => { const q = window.juego.quiz; await esperar(0.35); const c = document.querySelector('#qz-campo'); const n = dicho('Corazón'); for (const x of n) { c.value += x; c.dispatchEvent(new Event('input', { bubbles: true })); await esperar(0.525 / n.length); } await esperar(0.12); q.enviar(); }, despues: () => { papel(''); window.juego.cam.zoom = 1; } },
   // ---------- las salas, de a un segundo ----------
   s1: otra(H.s1, 1.35, () => [{ p: [-0.9,2.7,5.9], m: [-3.7,0.55,0.4], f: 76 }, { p: [-5.7,2.6,4.9], m: [-1.4,0.75,-1.6], f: 76 }]),
   s2: otra(H.s2, 1.35, () => [{ p: [0.6,2.5,5.3], m: [3.6,0.55,0.4], f: 76 }, { p: [6.5,2.5,4.5], m: [1.4,0.75,-1.6], f: 76 }]),

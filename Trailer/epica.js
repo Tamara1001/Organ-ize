@@ -28,13 +28,13 @@ export function componer(pedido) {
   const falla = pasa('mal', 'error')[0] ?? mal + 2.25; pared(mal, falla - mal + 1, 'C', 0.044); camina(mal, falla + 1, 'C'); quiebra(mal, falla);
   const vuelve = en.indice;
   // 5. el cuaderno: la misma idea en grande y con aire, que crece hasta el quiz
-  const q = en.indice, fi = en.ficha, qz = en.quiz, l2 = ['Bb', 'C', 'Dm', 'F', 'C']; golpazo(q, 1); choque(fi, 0.7); parche(fi, 0.8);
+  const q = en.indice, fi = en.ficha, qz = en.quiz, l2 = ['Bb', 'C', 'Dm', 'F', 'Bb', 'C']; golpazo(q, 1); choque(fi, 0.7); parche(fi, 0.8);
   for (let p = q, i = 0; p < qz; p += 4, i++) {
-    const k = l2[i % 5], n = AC[k], x = (p - q) / (qz - q); for (const m of n.slice(1, 4)) coro(p, 4, m, 0.05); pared(p, 4, k, 0.026, 0.35 + x * 0.6); bajo(p, 3.7, n[0], 0.27, 0.25 + x * 0.6); if (i > 2) machaca(p, p + 4, k, 0.06);
+    const k = l2[i % 6], n = AC[k], x = (p - q) / (qz - q); for (const m of n.slice(1, 4)) coro(p, 4, m, 0.05); pared(p, 4, k, 0.026, 0.35 + x * 0.6); bajo(p, 3.7, n[0], 0.27, 0.25 + x * 0.6); if (i > 2) machaca(p, p + 4, k, 0.06);
     const ar = [n[1], n[3], n[4], n[2] + 12, n[3] + 12, n[2] + 12, n[4], n[3]]; for (let s = 0; s < 16; s++) pulsa(p + s * 0.25, ar[s % 8], 0.075 + (s % 4 ? 0 : 0.03), s % 2 ? 0.5 : -0.5, 0.4 + x * 0.7);
     bombo(p, 0.9); if (i) bombo(p + 2.5, 0.6); caja(p + 2, 0.75); palmas(p + 2, 0.9); for (let s = 0; s < 8; s++) platillo(p + s / 2, s % 2 ? 0.9 : 0.45);
   }
-  canta(q, [[0, 74, 1.5], [1.5, 77, 0.5], [2, 82, 2], [4, 79, 1.5], [5.5, 81, 0.5], [6, 84, 2], [8, 81, 1.5], [9.5, 77, 0.5], [10, 86, 2], [12, 84, 1.5], [13.5, 81, 0.5], [14, 84, 2]], 0, 0.085);
+  canta(q, [[0, 74, 1.5], [1.5, 77, 0.5], [2, 82, 2], [4, 79, 1.5], [5.5, 81, 0.5], [6, 84, 2], [8, 81, 1.5], [9.5, 77, 0.5], [10, 86, 2], [12, 84, 1.5], [13.5, 81, 0.5], [14, 84, 2], [16, 86, 1.5], [17.5, 82, 0.5], [18, 81, 1], [19, 82, 1]], 0, 0.085); golpazo(en.menu, 0.7); brilla(en.menu, 86, 0.1, 0.8);
   // el resaltador pasa por las fuentes
   const marca = fi + 2.15 / C; for (let i = 0; i < 10; i++) brilla(marca + i * 0.25, [77, 79, 81, 84, 86, 89, 91, 93, 96, 98][i], 0.075, 0.7, i % 2 ? 0.6 : -0.6);
   for (let p = qz - 8; p < qz; p++) bombo(p, 0.75); sube(qz - 6, qz - 0.5, 0.9); redoble(qz - 4, qz - 0.5, 0.75);
@@ -47,7 +47,9 @@ export function componer(pedido) {
   const salas = [['s1', 'Em', [[0, 88, 1], [1, 83, 0.5], [1.5, 79, 0.5], [2, 83, 1]]], ['s2', 'CM', [[0, 84, 1], [1, 79, 0.5], [1.5, 84, 0.5], [2, 88, 1]]], ['s3', 'G', [[0, 86, 1], [1, 83, 0.5], [1.5, 79, 0.5], [2, 86, 1]]], ['s4', 'D', [[0, 90, 1], [1, 86, 0.5], [1.5, 81, 0.5], [2, 90, 1]]]];
   for (const [id, k, m] of salas) { const p = en[id]; golpazo(p, 1); pared(p, 3, k, 0.056); fanfarria(p, 1.3, k, 0.1); machaca(p, p + 3, k, 0.055); for (const [x, d] of [[0, 0.7], [0.75, 0.45], [1.5, 0.45], [2, 0.45], [2.5, 0.45]]) bajo(p + x, d, AC[k][0], 0.3); canta(p, m, 0, 0.14); for (const x of [1.5]) bombo(p + x, 0.9); for (const x of [1, 2.5]) { caja(p + x, 1); palmas(p + x, 0.5); } caja(p + 1.75, 0.2); for (let x = 0; x < 3; x += 0.25) platillo(p + x, x % 0.5 ? 0.4 : 1, x % 1 === 0.5); }
   const s5 = en.s5, ca = en.carro, or = en.ordena, li = en.listo;
-  golpazo(s5, 1.1); pared(s5, 4, 'Em', 0.046); fanfarria(s5, 2, 'Em', 0.11); camina(s5, ca, 'Em'); quiebra(s5, ca); machaca(s5, ca, 'Em', 0.055); canta(s5, [[0, 91, 1.5], [1.5, 90, 0.5], [2, 88, 1], [3, 83, 1]], 0, 0.14);
+  golpazo(s5, 1.1); pared(s5, 4, 'Em', 0.046); fanfarria(s5, 2, 'Em', 0.11); camina(s5, s5 + 4, 'Em'); quiebra(s5, ca); machaca(s5, s5 + 4, 'Em', 0.055); canta(s5, [[0, 91, 1.5], [1.5, 90, 0.5], [2, 88, 1], [3, 83, 1]], 0, 0.14);
+  // la sala de ayudantes: un acorde por cartel y un brillo por cada cosa elegida
+  for (const [id, k, m] of [['nivel', 'G', [[0, 91, 1], [1, 86, 0.5], [1.5, 83, 0.5], [2, 91, 1.5]]], ['nivel2', 'D', [[0, 93, 1], [1, 90, 0.5], [1.5, 86, 0.5], [2, 93, 1.5]]]]) { const p = en[id]; golpazo(p, 0.9); pared(p, 4, k, 0.046); fanfarria(p, 1.6, k, 0.1); camina(p, p + 4, k); machaca(p, p + 4, k, 0.05); canta(p, m, 0, 0.13); }
   golpazo(ca, 0.8); pared(ca, 2, 'CM', 0.046); pared(ca + 2, 1.5, 'D', 0.046); camina(ca, ca + 2, 'CM'); camina(ca + 2, or - 0.5, 'D'); quiebra(ca, ca + 2); redoble(ca + 2, or - 0.5, 1.1); sube(ca, or - 0.5, 1.1); canta(ca, [[0, 84, 0.5], [0.5, 86, 0.5], [1, 88, 0.5], [1.5, 91, 0.5], [2, 90, 0.5], [2.5, 91, 0.5], [3, 93, 0.5]], 0, 0.14);
   // 8. todo a su lugar: coro, metales y melodía juntos; el último cajón corta de golpe
   for (const [x, d, k, m] of [[0, 2, 'CM', [[0, 91, 1], [1, 88, 1]]], [2, 2, 'D', [[0, 90, 1], [1, 93, 1]]], [4, 2, 'Em', [[0, 95, 1.5], [1.5, 91, 0.5]]], [6, 2, 'G', [[0, 95, 1], [1, 98, 1]]], [8, 2, 'D', [[0, 98, 0.5], [0.5, 97, 0.5], [1, 98, 0.75]]]]) { const p = or + x; golpazo(p, x % 4 ? 0.7 : 1.1); pared(p, d, k, 0.043); fanfarria(p, d * 0.9, k, 0.12); for (const n of AC[k].slice(1, 4)) coro(p, d, n + 12, 0.05); canta(p, m, -12, 0.17); canta(p, m, 0, 0.075); machaca(p, p + d, k, 0.06); for (const y of [0, 0.75, 1.5]) bajo(p + y, 0.45, AC[k][0], 0.3); }

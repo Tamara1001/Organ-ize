@@ -12,7 +12,9 @@ Juego web tranquilo de ordenar maquetas de huesos y órganos en el depósito de 
 <img src="arte/promo/capturas/10-campanita.jpg" width="49%" alt="La campanita hace brillar las piezas sueltas">
 <img src="arte/promo/capturas/07-quiz.jpg" width="49%" alt="Quiz: decir qué pieza es">
 <img src="arte/promo/capturas/08-cuaderno.jpg" width="49%" alt="Ficha del corazón en el cuaderno">
-<img src="arte/promo/capturas/06-ordenar-en-la-mesa.jpg" width="49%" alt="Ordenar órganos por sistema en la mesa">
+<img src="arte/promo/capturas/06-categorizar.jpg" width="49%" alt="Separar huesos por forma en los cajones">
+<img src="arte/promo/capturas/11-sala-de-ayudantes.jpg" width="49%" alt="Sala de ayudantes: carteles para elegir el nivel y la dificultad">
+<img src="arte/promo/capturas/09-carrito.jpg" width="49%" alt="Carrito con piezas entre las mesas del aula">
 </p>
 
 Prototipo web. Para jugarlo hace falta [Node.js](https://nodejs.org) 22.12 o más nuevo. En la carpeta del proyecto:

@@ -5,9 +5,9 @@
 //   FORMA=v ...                    el corto vertical: tomas-v.js, en Trailer/tomas-v
 //   MUESTRA=6 ...                      6 cuadros por toma, para mirar        FPS=60, HILOS=3, MEMORIA=6
 import { createServer } from 'vite'; import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { freemem } from 'node:os'; import { abrir, dormir } from '../herramientas/promo/chrome.mjs';
-const AQUI = import.meta.dirname, FPS = +(process.env.FPS ?? 30), MUESTRA = +(process.env.MUESTRA ?? 0), SALE = join(AQUI, MUESTRA ? 'salida/muestra' : process.env.FORMA === 'v' ? 'tomas-v' : process.env.IDIOMA === 'en' ? 'tomas-en' : 'tomas'), PARADO = process.env.FORMA === 'v', W = PARADO ? 1080 : 1920, H = PARADO ? 1920 : 1080, PR = +(process.env.NITIDEZ ?? 1.5);
-// IDIOMA=en graba el juego en inglés, en su propia carpeta. El corto vertical está solo en español
-export const LANG = !PARADO && process.env.IDIOMA === 'en' ? 'en' : 'es', DONDE = LANG === 'en' ? 'tomas-en' : 'tomas';
+const AQUI = import.meta.dirname, FPS = +(process.env.FPS ?? 30), MUESTRA = +(process.env.MUESTRA ?? 0), SALE = join(AQUI, MUESTRA ? (process.env.MUESTRARIO ?? 'salida/muestra') : (process.env.FORMA === 'v' ? 'tomas-v' : 'tomas') + (process.env.IDIOMA === 'en' ? '-en' : '')), PARADO = process.env.FORMA === 'v', W = PARADO ? 1080 : 1920, H = PARADO ? 1920 : 1080, PR = +(process.env.NITIDEZ ?? 1.5);
+// IDIOMA=en graba el juego en inglés, en su propia carpeta: tomas-en, o tomas-v-en para el corto
+export const LANG = process.env.IDIOMA === 'en' ? 'en' : 'es';
 export async function servidor() { const s = await createServer({ root: join(AQUI, '..'), logLevel: 'error', server: { port: 5190, strictPort: false, hmr: false, watch: { ignored: ['**'] } }, cacheDir: 'node_modules/.vite-trailer' }); await s.listen(); return { url: s.resolvedUrls.local[0].replace(/\/$/, ''), cerrar: () => s.close() }; }
 const ESTILO = '#lienzo{filter:contrast(1.06) saturate(1.08)} body.sin-hud #hud,body.sin-hud #ui{visibility:hidden} body:not(.con-nota) .hd-consigna{display:none!important} #carga{display:none!important}';
 export async function pagina(url, pag) {

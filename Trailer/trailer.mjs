@@ -3,17 +3,17 @@
 //   node Trailer/trailer.mjs grabar guarda,mal    vuelve a grabar solo esas tomas
 //   node Trailer/trailer.mjs musica               rehace la banda sonora
 //   IDIOMA=en node Trailer/trailer.mjs ...        lo mismo en inglés: sale de plan.json y carteles-en.json
-//   FORMA=v node Trailer/trailer.mjs ...         el corto vertical: sale de plan-corto.json y tomas-v.js
+//   FORMA=v node Trailer/trailer.mjs ...         el corto vertical: sale de plan-corto.json y tomas-v.js. Con IDIOMA=en además, el corto en inglés
 //   node Trailer/trailer.mjs hoja|animatic|final|guion|revisar     lo hace el motor de montaje
 // El montaje usa la skill «trailers»; si está en otra carpeta, definir TRAILERS.
 import { execFileSync } from 'node:child_process'; import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { homedir } from 'node:os'; import { join } from 'node:path'; import { pathToFileURL } from 'node:url';
 import { grabar, servidor, LANG } from './grabar.mjs'; import { componer as epica } from './epica.js'; import { componer as movida } from './movida.js'; import { abrir } from '../herramientas/promo/chrome.mjs';
-const AQUI = import.meta.dirname, MOTOR = join(process.env.TRAILERS ?? join(homedir(), '.claude/skills/trailers'), 'motor'), CORTO = process.env.FORMA === 'v', EN = !CORTO && LANG === 'en', FORMATO = CORTO ? 'v' : 'h';
-const [NOMBRE, MUSICA, SALIO, COPIA] = CORTO ? ['plan-corto.json', 'salida/musica-corto.wav', 'salida/plan-corto-v.mp4', 'salida/organ-ize-corto.mp4'] : EN ? ['plan-en.json', 'salida/musica-en.wav', 'salida/plan-en-h.mp4', 'salida/organ-ize-trailer-en.mp4'] : ['plan.json', 'salida/musica.wav', 'salida/Trailer-h.mp4', 'salida/organ-ize-trailer.mp4'], PLAN = join(AQUI, NOMBRE);
-// el plan en inglés se arma cada vez: hay un solo plan para corregir
+const AQUI = import.meta.dirname, MOTOR = join(process.env.TRAILERS ?? join(homedir(), '.claude/skills/trailers'), 'motor'), CORTO = process.env.FORMA === 'v', EN = LANG === 'en', FORMATO = CORTO ? 'v' : 'h';
+const [NOMBRE, MUSICA, SALIO, COPIA] = CORTO && EN ? ['plan-corto-en.json', 'salida/musica-corto-en.wav', 'salida/plan-corto-en-v.mp4', 'salida/organ-ize-corto-en.mp4'] : CORTO ? ['plan-corto.json', 'salida/musica-corto.wav', 'salida/plan-corto-v.mp4', 'salida/organ-ize-corto.mp4'] : EN ? ['plan-en.json', 'salida/musica-en.wav', 'salida/plan-en-h.mp4', 'salida/organ-ize-trailer-en.mp4'] : ['plan.json', 'salida/musica.wav', 'salida/Trailer-h.mp4', 'salida/organ-ize-trailer.mp4'], PLAN = join(AQUI, NOMBRE);
+// los planes en inglés se arman cada vez: hay un solo plan de cada formato para corregir
 if (EN) {
-  const dic = JSON.parse(readFileSync(join(AQUI, 'carteles-en.json'), 'utf8')), p = JSON.parse(readFileSync(join(AQUI, 'plan.json'), 'utf8').replaceAll('"tomas/', '"tomas-en/').replaceAll('"vos.html"', '"you.html"').replaceAll('salida/musica.wav', MUSICA));
-  p.titulo = 'Organ-ize: who tidies up?'; for (const e of p.escenas) for (const x of e.textos ?? []) { if (!dic[x.texto]) throw Error('falta en carteles-en.json: ' + x.texto); x.texto = dic[x.texto]; }
+  const dic = JSON.parse(readFileSync(join(AQUI, 'carteles-en.json'), 'utf8')), p = JSON.parse(readFileSync(join(AQUI, CORTO ? 'plan-corto.json' : 'plan.json'), 'utf8').replaceAll('"tomas/', '"tomas-en/').replaceAll('"tomas-v/', '"tomas-v-en/').replaceAll('"vos.html"', '"you.html"').replaceAll('"jugando-v.html"', '"playing-v.html"').replaceAll('salida/musica.wav', MUSICA).replaceAll('salida/musica-corto.wav', MUSICA));
+  p.titulo = CORTO ? 'Organ-ize: learn by playing' : 'Organ-ize: who tidies up?'; for (const e of p.escenas) for (const x of e.textos ?? []) { if (!dic[x.texto]) throw Error('falta en carteles-en.json: ' + x.texto); x.texto = dic[x.texto]; }
   writeFileSync(PLAN, JSON.stringify(p, null, 1));
 }
 // «¡Vos!» es una página que dibuja encima de una toma: suena esa toma
